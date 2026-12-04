@@ -126,7 +126,7 @@ textarea { min-height: 70px; resize: vertical; }
 <datalist id="dlTey"></datalist><datalist id="dlKont"></datalist>
 <script>
 'use strict';
-const SURUM = '0.3.16 · 23.11.2026';
+const SURUM = '0.3.17 · 04.12.2026';
 const LIB = 'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.3/dist/iife/ponyfill.min.js';
 const FORMATLAR = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code', 'data_matrix'];
 const NOV_AD = {MEDAXIL: 'Mədaxil', MEXARIC: 'Çıxış'};
@@ -614,12 +614,18 @@ async function capIzle(j, yer, bitdi) {                                    // so
   }
   if (bitdi) bitdi(son);
 }
+const anbarQisa = a => String(a || '').split('-')[0];
 function capForm(m, bk, qeyd) {
   const bl = barkodlari(m.k); if (bk && !bl.includes(bk)) bl.unshift(bk);
   if (!bl.length) return toast('Bu malın barkodu yoxdur');
   const emAd = b => { const e = barkodEmsal(b); return e !== 1 ? `${b} — qutu (1 = ${say(e)} ${m.v || 'vahid'})` : b; };
   const sec = el('select', null, bl.map(b => el('option', {value: b, text: emAd(b), selected: b === (bk || bl[0])})));
   const n = el('input', {inputmode: 'numeric', value: '1', autocomplete: 'off'});
+  // 0.3.17 (04.12 istifadəçi: «barkoda anbar yazısı — hər yerdə vahid»): etiketdə anbar kodu (+ qısa yazı — mərkəzdə anbara görə: 124 YTP, 124.01 YEDEK …; yer azdırsa yalnız kod)
+  const anbarlar = (S.db && S.db.anbarlar) || [];
+  const secA = el('select', null, [el('option', {value: '', text: 'Anbar yazısı olmasın'}), ...anbarlar.map(a => el('option', {value: anbarQisa(a), text: a}))]);
+  { const mevcud = anbarQisa(S.ayar.qAnbar || S.ayar.anbar || ''); const son = S.ayar.capAnbar;
+    secA.value = [mevcud, son].find(v => v && anbarlar.some(a => anbarQisa(a) === v)) || ''; }
   const cem = cemQ(m), tam = Number.isInteger(cem) && cem > 1 && cem <= 500 ? cem : 0;
   const hal = el('div');
   const btn = el('button', {class: 'b esas', type: 'button', text: '🖨 Çap et', onclick: async () => {
@@ -630,14 +636,15 @@ function capForm(m, bk, qeyd) {
     btn.disabled = true;
     try {
       if (S.barkYeni.length) await barkNovbe();                            // telefonda bağlanıb, hələ mərkəzə getməyib
-      const r = await api('api_cap_elave', tok(), {barkod: sec.value, say: k, cihaz: S.ayar.cihaz});
+      S.ayar.capAnbar = secA.value; saxla('ayar');
+      const r = await api('api_cap_elave', tok(), {barkod: sec.value, say: k, cihaz: S.ayar.cihaz, anbar: secA.value});
       capIzle(r, hal, () => { btn.disabled = false; btn.textContent = '🖨 Yenə çap et'; });
     } catch (e) { btn.disabled = false; hal.replaceChildren(el('div', {class: 'xeta', text: e.message})); }
   }});
   pdAc(el('div', null,
     el('div', {class: 'kart'}, el('div', {class: 'ad', text: m.a}), el('div', {class: 'alt', text: m.k + ' · etiket 58×40'}),
       qeyd ? el('div', {class: 'okm', text: qeyd}) : null,
-      el('label', {class: 'sahe'}, 'Barkod', sec), el('label', {class: 'sahe'}, 'Neçə etiket', n),
+      el('label', {class: 'sahe'}, 'Barkod', sec), el('label', {class: 'sahe'}, 'Etiketdə anbar yazısı', secA), el('label', {class: 'sahe'}, 'Neçə etiket', n),
       el('div', {class: 'row tez'}, ...[1, 5, 10].map(x => el('button', {class: 'b', type: 'button', text: String(x), onclick: () => { n.value = x; }})),
         tam ? el('button', {class: 'b', type: 'button', text: `Qalıq qədər (${tam})`, onclick: () => { n.value = tam; }}) : null),
       el('div', {class: 'qeyd', text: 'Etiketi kompüterə qoşulu Zebra çap edir (proqram açıq olmalıdır).'}), hal),
@@ -698,13 +705,12 @@ async function topluBarkod(mallar) {
   if (!await sorus(`${verildi.length} mala barkod verildi.\n\nEtiketlər indi çap edilsin? (hərəsindən 1 ədəd — kompüterdəki Zebra-da)`, 'Çap et', 'Sonra')) return;
   let ok = 0;
   for (const b of verildi) {
-    try { await api('api_cap_elave', tok(), {barkod: b, say: 1, cihaz: S.ayar.cihaz}); ok++; } catch (e) { toast(e.message, 5); break; }
+    try { await api('api_cap_elave', tok(), {barkod: b, say: 1, cihaz: S.ayar.cihaz, anbar: anbarQisa(S.ayar.qAnbar || '')}); ok++; } catch (e) { toast(e.message, 5); break; }
   }
   if (ok) toast(`${ok} etiket çapa göndərildi — kompüter çap edəcək`, 4);
 }
 
 // ---------------------------------------------------------------- stok hərəkətləri / malın tarixçəsi (Telegram-dakı kimi; mərkəz sql/026)
-const anbarQisa = a => String(a || '').split('-')[0];
 function hereketSetri(x, malGoster) {                                      // [row, tarix, anbar, növ, sənəd, kontragent, mal, kod, vahid, gəlir, çıxır, təyinat, şərh, H]
   const g = +x[9] || 0, c = +x[10] || 0;
   return el('div', {class: 'sr'},
