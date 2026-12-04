@@ -126,7 +126,7 @@ textarea { min-height: 70px; resize: vertical; }
 <datalist id="dlTey"></datalist><datalist id="dlKont"></datalist>
 <script>
 'use strict';
-const SURUM = '0.3.17 · 04.12.2026';
+const SURUM = '0.3.18 · 04.12.2026';
 const LIB = 'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.3/dist/iife/ponyfill.min.js';
 const FORMATLAR = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code', 'data_matrix'];
 const NOV_AD = {MEDAXIL: 'Mədaxil', MEXARIC: 'Çıxış'};
@@ -623,10 +623,11 @@ function capForm(m, bk, qeyd) {
   const sec = el('select', null, bl.map(b => el('option', {value: b, text: emAd(b), selected: b === (bk || bl[0])})));
   const n = el('input', {inputmode: 'numeric', value: '1', autocomplete: 'off'});
   // 0.3.17 (04.12 istifadəçi: «barkoda anbar yazısı — hər yerdə vahid»): etiketdə anbar kodu (+ qısa yazı — mərkəzdə anbara görə: 124 YTP, 124.01 YEDEK …; yer azdırsa yalnız kod)
+  // 0.3.18 (04.12 istifadəçi: «çap edəndə anbar kodu bəllidir — bu kodlar yazılmalıdır»): «Anbar yazısı olmasın» seçimi ləğv — etiketdə anbar HƏMİŞƏ olur
   const anbarlar = (S.db && S.db.anbarlar) || [];
-  const secA = el('select', null, [el('option', {value: '', text: 'Anbar yazısı olmasın'}), ...anbarlar.map(a => el('option', {value: anbarQisa(a), text: a}))]);
-  { const mevcud = cariAnbar(); const son = S.ayar.capAnbar;
-    secA.value = [mevcud, son].find(v => v && anbarlar.some(a => anbarQisa(a) === v)) || ''; }
+  const secA = el('select', null, anbarlar.map(a => el('option', {value: anbarQisa(a), text: a})));
+  { const mevcud = cariAnbar(), son = S.ayar.capAnbar;
+    secA.value = [mevcud, son].find(v => v && anbarlar.some(a => anbarQisa(a) === v)) || (anbarlar[0] ? anbarQisa(anbarlar[0]) : ''); }
   const cem = cemQ(m), tam = Number.isInteger(cem) && cem > 1 && cem <= 500 ? cem : 0;
   const hal = el('div');
   const btn = el('button', {class: 'b esas', type: 'button', text: '🖨 Çap et', onclick: async () => {
@@ -637,8 +638,8 @@ function capForm(m, bk, qeyd) {
     btn.disabled = true;
     try {
       if (S.barkYeni.length) await barkNovbe();                            // telefonda bağlanıb, hələ mərkəzə getməyib
-      S.ayar.capAnbar = secA.value; saxla('ayar');
-      const r = await api('api_cap_elave', tok(), {barkod: sec.value, say: k, cihaz: S.ayar.cihaz, anbar: secA.value});
+      if (secA.value) { S.ayar.capAnbar = secA.value; saxla('ayar'); }
+      const r = await api('api_cap_elave', tok(), {barkod: sec.value, say: k, cihaz: S.ayar.cihaz, anbar: secA.value || cariAnbar()});
       capIzle(r, hal, () => { btn.disabled = false; btn.textContent = '🖨 Yenə çap et'; });
     } catch (e) { btn.disabled = false; hal.replaceChildren(el('div', {class: 'xeta', text: e.message})); }
   }});
