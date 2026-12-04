@@ -615,6 +615,7 @@ async function capIzle(j, yer, bitdi) {                                    // so
   if (bitdi) bitdi(son);
 }
 const anbarQisa = a => String(a || '').split('-')[0];
+const cariAnbar = () => { const o = $('#qAnbar') && $('#qAnbar').selectedOptions[0]; return anbarQisa((o && o.text) || S.ayar.qAnbar || S.ayar.anbar || ''); };   // «Qalıq»da seçilmiş anbarın kodu
 function capForm(m, bk, qeyd) {
   const bl = barkodlari(m.k); if (bk && !bl.includes(bk)) bl.unshift(bk);
   if (!bl.length) return toast('Bu malın barkodu yoxdur');
@@ -624,7 +625,7 @@ function capForm(m, bk, qeyd) {
   // 0.3.17 (04.12 istifadəçi: «barkoda anbar yazısı — hər yerdə vahid»): etiketdə anbar kodu (+ qısa yazı — mərkəzdə anbara görə: 124 YTP, 124.01 YEDEK …; yer azdırsa yalnız kod)
   const anbarlar = (S.db && S.db.anbarlar) || [];
   const secA = el('select', null, [el('option', {value: '', text: 'Anbar yazısı olmasın'}), ...anbarlar.map(a => el('option', {value: anbarQisa(a), text: a}))]);
-  { const mevcud = anbarQisa(S.ayar.qAnbar || S.ayar.anbar || ''); const son = S.ayar.capAnbar;
+  { const mevcud = cariAnbar(); const son = S.ayar.capAnbar;
     secA.value = [mevcud, son].find(v => v && anbarlar.some(a => anbarQisa(a) === v)) || ''; }
   const cem = cemQ(m), tam = Number.isInteger(cem) && cem > 1 && cem <= 500 ? cem : 0;
   const hal = el('div');
@@ -705,7 +706,7 @@ async function topluBarkod(mallar) {
   if (!await sorus(`${verildi.length} mala barkod verildi.\n\nEtiketlər indi çap edilsin? (hərəsindən 1 ədəd — kompüterdəki Zebra-da)`, 'Çap et', 'Sonra')) return;
   let ok = 0;
   for (const b of verildi) {
-    try { await api('api_cap_elave', tok(), {barkod: b, say: 1, cihaz: S.ayar.cihaz, anbar: anbarQisa(S.ayar.qAnbar || '')}); ok++; } catch (e) { toast(e.message, 5); break; }
+    try { await api('api_cap_elave', tok(), {barkod: b, say: 1, cihaz: S.ayar.cihaz, anbar: cariAnbar()}); ok++; } catch (e) { toast(e.message, 5); break; }
   }
   if (ok) toast(`${ok} etiket çapa göndərildi — kompüter çap edəcək`, 4);
 }
