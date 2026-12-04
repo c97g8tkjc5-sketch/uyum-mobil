@@ -615,6 +615,7 @@ async function capIzle(j, yer, bitdi) {                                    // so
   if (bitdi) bitdi(son);
 }
 const anbarQisa = a => String(a || '').split('-')[0];
+const ilkAnbar = l => l.find(a => anbarQisa(a) === '124') || l.find(a => anbarQisa(a).startsWith('124.')) || l[0];   // anbar bilinmirsə: 124, yoxsa 124.xx, yoxsa siyahının ilki (sıra «sort, kod» — adminin siyahısında 106 / 173 əvvəldə ola bilər)
 const cariAnbar = () => { const o = $('#qAnbar') && $('#qAnbar').selectedOptions[0]; return anbarQisa((o && o.text) || S.ayar.qAnbar || S.ayar.anbar || ''); };   // «Qalıq»da seçilmiş anbarın kodu
 function capForm(m, bk, qeyd) {
   const bl = barkodlari(m.k); if (bk && !bl.includes(bk)) bl.unshift(bk);
@@ -627,7 +628,7 @@ function capForm(m, bk, qeyd) {
   const anbarlar = (S.db && S.db.anbarlar) || [];
   const secA = el('select', null, anbarlar.map(a => el('option', {value: anbarQisa(a), text: a})));
   { const mevcud = cariAnbar(), son = S.ayar.capAnbar;
-    secA.value = [mevcud, son].find(v => v && anbarlar.some(a => anbarQisa(a) === v)) || (anbarlar[0] ? anbarQisa(anbarlar[0]) : ''); }
+    secA.value = [mevcud, son].find(v => v && anbarlar.some(a => anbarQisa(a) === v)) || (anbarlar.length ? anbarQisa(ilkAnbar(anbarlar)) : ''); }
   const cem = cemQ(m), tam = Number.isInteger(cem) && cem > 1 && cem <= 500 ? cem : 0;
   const hal = el('div');
   const btn = el('button', {class: 'b esas', type: 'button', text: '🖨 Çap et', onclick: async () => {
