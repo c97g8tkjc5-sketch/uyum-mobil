@@ -126,13 +126,13 @@ textarea { min-height: 70px; resize: vertical; }
 <datalist id="dlTey"></datalist><datalist id="dlKont"></datalist>
 <script>
 'use strict';
-const SURUM = '0.3.19 · 05.12.2026';
+const SURUM = '0.3.20 · 05.12.2026';
 const LIB = 'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.3/dist/iife/ponyfill.min.js';
 const FORMATLAR = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code', 'data_matrix'];
 const NOV_AD = {MEDAXIL: 'Mədaxil', MEXARIC: 'Çıxış'};
 const novAd = d => d.nov === 'MEDAXIL' ? 'Mədaxil' : (d.tip || 'Silinmə');         // çıxışda — növün özü (Silinmə, Satış, …)
 function cixTipleri() {                                                    // Telegram-dakı kimi: Yerdəyişmə Uyumsoft-dan gəlir, Mədaxil ayrıca
-  const l = ((S.db && S.db.tipler) || []).filter(t => t && t !== 'Mədaxil' && t !== 'Yerdəyişmə' && t !== 'Silinmə');
+  const l = ((S.db && S.db.tipler) || []).filter(t => t && t !== 'Mədaxil' && t !== 'Yerdəyişmə' && t !== 'Silinmə' && !(S.qaytVar === true && t === 'Geri qaytarma'));   // 0.3.20: 037 varsa — satıcıya qaytarma Silinmə səhifəsindədir
   return ['Silinmə', ...l];
 }
 const $ = s => document.querySelector(s);
@@ -177,7 +177,7 @@ const KV = (() => {
 })();
 
 // ---------------------------------------------------------------- vəziyyət
-const S = {db: null, ix: new Map(), bark: {}, barkE: {}, barkYeni: [], sened: [], kassa: null, sonSetir: '', det: null, detAd: '', hedef: null,
+const S = {db: null, ix: new Map(), bark: {}, barkE: {}, barkYeni: [], sened: [], kassa: null, sonSetir: '', det: null, detAd: '', hedef: null, qaytVar: null,
   qos: null, giris: null, srv: [], yenilenir: false, gonderilir: false, sonYenileme: 0,
   ayar: {cihaz: '', ad: '', anbar: '', gkey: '', gmodel: '', sayac: 0}};
 const saxla = k => KV.set(k, S[k]);
@@ -360,9 +360,10 @@ async function cixis() {
 
 // ---------------------------------------------------------------- məlumat
 async function yukle() {
-  const ac = ['db', 'bark', 'barkE', 'barkYeni', 'sened', 'ayar', 'kassa', 'qos', 'giris', 'srv', 'hedef'];
-  const [db, bark, barkE, barkYeni, sened, ayar, kassa, qos, giris, srv, hedef] = await Promise.all(ac.map(k => KV.get(k)));
+  const ac = ['db', 'bark', 'barkE', 'barkYeni', 'sened', 'ayar', 'kassa', 'qos', 'giris', 'srv', 'hedef', 'qaytVar'];
+  const [db, bark, barkE, barkYeni, sened, ayar, kassa, qos, giris, srv, hedef, qaytVar] = await Promise.all(ac.map(k => KV.get(k)));
   if (Array.isArray(hedef)) S.hedef = hedef;
+  if (typeof qaytVar === 'boolean') S.qaytVar = qaytVar;
   if (bark) S.bark = bark; if (barkE) S.barkE = barkE; if (barkYeni) S.barkYeni = barkYeni; if (sened) S.sened = sened; if (ayar) Object.assign(S.ayar, ayar); if (kassa) S.kassa = kassa;
   if (qos) S.qos = qos; if (giris) S.giris = giris; if (srv) S.srv = srv;
   if (!(ayar && ayar.gSur)) { S.ayar.gmodel = ''; S.ayar.gSur = 1; await saxla('ayar'); }   // 21.11: əvvəl seçilmiş (gec) model sıfırlanır — ən sürətlisi seçilsin
@@ -377,6 +378,10 @@ function dbQur(db) {
   doldur('#dlTey', db.teyinatlar); doldur('#dlKont', db.kontragentler);
   for (const b in S.bark) if (db.barkodlar && db.barkodlar[b] === S.bark[b] && !S.barkYeni.some(x => x.b === b)) { delete S.bark[b]; delete S.barkE[b]; }   // mərkəz artıq bilir
   durumYaz();
+}
+async function qaytYukle() {                                            // 0.3.20 (sql/037): satıcıya geri qaytarma — mərkəzdə 037 yoxdursa false (seçim görünmür, köhnə «Çıxış → Geri qaytarma» qalır)
+  try { const r = await api('api_mobil_saticilar', tok(), ''); return !!(r && r.v === 1); }
+  catch (e) { if (e.kod === 'KOHNE') return false; return null; }        // internet / başqa xəta — əvvəlki qərar qalır
 }
 async function hedefYukle() {                                            // 0.3.19 (sql/036): yerdəyişmənin giriş anbarları — mərkəzdə 036 yoxdursa boş siyahı (yerdəyişmə seçimi görünmür)
   try { const r = await api('api_mobil_hedefler', tok()); return (r && r.anbarlar) || []; }
@@ -399,9 +404,11 @@ async function yenile(sakit) {                                            // mə
   try {
     await gonder(true);
     if (!S.giris) return;
-    const [d, srv, hd] = await Promise.all([api('api_mobil_pull', tok()), api('api_mobil_senedler', tok()), hedefYukle()]);
+    const [d, srv, hd, qv] = await Promise.all([api('api_mobil_pull', tok()), api('api_mobil_senedler', tok()), hedefYukle(), qaytYukle()]);
     await KV.set('db', d); dbQur(d); srvQur(srv); S.sonYenileme = Date.now();
     if (hd) { S.hedef = hd; saxla('hedef'); }
+    if (qv != null) { S.qaytVar = qv; saxla('qaytVar'); }
+    qsKohne();                                                          // satıcı siyahıları yenilənmiş qalıqla birlikdə yenidən oxunur
     if (!sakit) toast(`Yeniləndi: ${d.mallar.length} mal`, 1.8);
   } catch (e) {
     if (e.kod === 'AUTH') girisForm('Sessiya bitib — yenidən daxil olun.');
@@ -1068,8 +1075,8 @@ async function aiGoster(m, b, yer) {
 
 // ---------------------------------------------------------------- sənədlər
 function qaralama(nov, anbar, yarat, tip, hedef) {                       // bir sənəd = bir növ + bir anbar (çıxışda növlər ayrı sənədlərdir; yerdəyişmədə — həm də giriş anbarı)
-  const t = nov === 'MEDAXIL' ? 'Mədaxil' : (tip || 'Silinmə'), k = t === 'Yerdəyişmə' ? (hedef || '') : '';
-  let d = S.sened.find(x => x.status === 'QAR' && x.nov === nov && x.anbar === anbar && !x.no && (nov === 'MEDAXIL' || ((x.tip || 'Silinmə') === t && (t !== 'Yerdəyişmə' || (x.kont || '') === k))));
+  const t = nov === 'MEDAXIL' ? 'Mədaxil' : (tip || 'Silinmə'), bagli = t === 'Yerdəyişmə' || (t === 'Geri qaytarma' && !!hedef), k = bagli ? (hedef || '') : '';
+  let d = S.sened.find(x => x.status === 'QAR' && x.nov === nov && x.anbar === anbar && !x.no && (nov === 'MEDAXIL' || ((x.tip || 'Silinmə') === t && (!bagli || (x.kont || '') === k))));
   if (!d && yarat) {
     d = {id: 'D' + String(++S.ayar.sayac).padStart(6, '0'), nov, tip: t, anbar, tarix: bugun(), sened: '', kont: k, aciq: '',
       yaradildi: indi(), status: 'QAR', n: 0, setir: []};
@@ -1175,7 +1182,7 @@ function senedKarti(d) {
   return el('button', {type: 'button', class: sec && secim.has(d.id) ? 'secili' : null, onclick: () => sec ? secDeyis(d) : senedDetal(d)},
     sec ? el('span', {class: 'qutu', text: secim.has(d.id) ? '☑' : '☐'}) : null,
     el('span', null, el('div', null, d.no || d.id, el('span', {class: 'nis ' + (d.nov === 'MEXARIC' ? 'mex' : 'med'), text: novAd(d)}), stNisan(d)),
-      el('div', {class: 'alt', text: `${tarixAz(d.tarix)} · ${d.anbar}` + (d.tip === 'Yerdəyişmə' && d.kont ? ' → ' + d.kont : '')}),
+      el('div', {class: 'alt', text: `${tarixAz(d.tarix)} · ${d.anbar}` + (d.tip === 'Yerdəyişmə' && d.kont ? ' → ' + d.kont : d.tip === 'Geri qaytarma' && d.kont && S.qaytVar === true ? ' → satıcı: ' + d.kont : '')}),
       d.xeta && d.status !== 'GON' ? el('div', {class: 'xeta', text: d.xeta}) : null,
       d.status === 'GON' && d.serh ? el('div', {class: 'alt', text: 'Şərh: ' + d.serh}) : null),
     el('b', {class: 'q', text: d.setir.length + ' sətir'}));
@@ -1215,10 +1222,10 @@ function senedDetal(d) {
   const qr = d.status === 'QAR', cix = d.nov === 'MEXARIC';
   const tar = el('input', {type: 'date', value: d.tarix, max: bugun(), disabled: !qr});
   const tl = cixTipleri(); if (d.tip && !tl.includes(d.tip)) tl.push(d.tip);
-  const trf = d.tip === 'Yerdəyişmə';                                          // yerdəyişmədə növ dəyişmir (giriş anbarı sənədə bağlıdır)
-  const tip = el('select', {disabled: !qr || trf}, tl.map(t => el('option', {value: t, text: t, selected: t === (d.tip || 'Silinmə')})));
+  const trf = d.tip === 'Yerdəyişmə', qyt = d.tip === 'Geri qaytarma' && !!d.kont && S.qaytVar === true;   // yerdəyişmədə / satıcıya qaytarmada növ dəyişmir (giriş anbarı / satıcı sənədə bağlıdır)
+  const tip = el('select', {disabled: !qr || trf || qyt}, tl.map(t => el('option', {value: t, text: t, selected: t === (d.tip || 'Silinmə')})));
   const sno = el('input', {value: d.sened, placeholder: 'Qaimə №', disabled: !qr, autocomplete: 'off'});
-  const kont = el('input', {value: d.kont, placeholder: 'Kontragent', list: 'dlKont', disabled: !qr, autocomplete: 'off'});
+  const kont = el('input', {value: d.kont, placeholder: qyt ? 'Satıcı' : 'Kontragent', list: 'dlKont', disabled: !qr || qyt, autocomplete: 'off'});
   const aciq = el('input', {value: d.aciq, placeholder: 'Ümumi qeyd', disabled: !qr, autocomplete: 'off'});
   const yaz = () => { if (!qr) return; d.tarix = tar.value || bugun(); if (cix) d.tip = tip.value; d.sened = sno.value.trim(); d.kont = kont.value.trim(); d.aciq = aciq.value.trim(); saxla('sened'); };
   [tar, sno, kont, aciq].forEach(x => x.addEventListener('change', yaz));
@@ -1231,7 +1238,7 @@ function senedDetal(d) {
   };
   pdAc(el('div', null,
     el('div', {class: 'kart'}, el('div', {class: 'ad'}, d.no || d.id, el('span', {class: 'nis ' + (cix ? 'mex' : 'med'), text: novAd(d)}), stNisan(d)),
-      el('div', {class: 'alt', text: d.anbar + (trf && d.kont ? ' → ' + d.kont : '') + (d.no && qr ? ' · düzəliş (yeni versiya kimi gedəcək)' : '')}),
+      el('div', {class: 'alt', text: d.anbar + (trf && d.kont ? ' → ' + d.kont : qyt ? ' → satıcı: ' + d.kont : '') + (d.no && qr ? ' · düzəliş (yeni versiya kimi gedəcək)' : '')}),
       trf && hedefBaska(d.kont) ? el('div', {class: 'qeyd', text: 'Bu anbar başqa layihənindir — yalnız çıxış yazılacaq, giriş yazılmayacaq.'}) : null,
       d.status === 'GON' && d.serh ? el('div', {class: 'qeyd', text: 'Təsdiqçinin şərhi: ' + d.serh}) : null,
       d.status === 'GON' && d.icra && /xəta/i.test(d.st || '') ? el('div', {class: 'xeta', text: d.icra.replace(/^XETA\|/, '')}) : null,
@@ -1388,19 +1395,22 @@ const kontSiyahi = inp => yazdiqcaSiyahi(inp, () => (S.db && S.db.kontragentler)
 // Sənəd adi qaralamadır (Çıxış · Silinmə · anbar) — Jurnalda da görünür, mərkəzdə «Telefon sənədləri»nə gedir.
 const MS = {mal: null, barkod: '', sayim: false, tarix: '', aciq: '', axtar: ''};
 const masaAnbar = () => { const a = yazAnbar(); return a.includes(S.ayar.masaAnbar) ? S.ayar.masaAnbar : a.includes(S.ayar.anbar) ? S.ayar.anbar : a[0]; };
-const masaNov = () => S.ayar.masaNov === 'Yerdəyişmə' && hedefVar() ? 'Yerdəyişmə' : 'Silinmə';        // 0.3.19: Silinmə | Yerdəyişmə
+const qaytVar = () => S.qaytVar === true;
+const masaNov = () => S.ayar.masaNov === 'Yerdəyişmə' && hedefVar() ? 'Yerdəyişmə' : S.ayar.masaNov === 'Geri qaytarma' && qaytVar() ? 'Geri qaytarma' : 'Silinmə';        // 0.3.19: Silinmə | Yerdəyişmə; 0.3.20: | Satıcıya qaytarma
+const masaSatici = () => S.ayar.masaSatici || '';
 const masaHedef = () => { const h = hedefTap(S.ayar.masaHedef); return h && h.ad !== masaAnbar() ? h.ad : ''; };
-const masaSened = () => masaNov() === 'Yerdəyişmə' ? (masaHedef() ? qaralama('MEXARIC', masaAnbar(), false, 'Yerdəyişmə', masaHedef()) : null) : qaralama('MEXARIC', masaAnbar(), false, 'Silinmə');
+const masaSened = () => masaNov() === 'Yerdəyişmə' ? (masaHedef() ? qaralama('MEXARIC', masaAnbar(), false, 'Yerdəyişmə', masaHedef()) : null)
+  : masaNov() === 'Geri qaytarma' ? (masaSatici() ? qaralama('MEXARIC', masaAnbar(), false, 'Geri qaytarma', masaSatici()) : null) : qaralama('MEXARIC', masaAnbar(), false, 'Silinmə');
 function masaSec(m, barkod) { MS.mal = m; MS.barkod = barkod || ''; MS.sayim = false; S.masaSkan = false; gorunus('silinme'); }
 function masaSkanEt() { S.masaSkan = true; gorunus('skan'); if (!K.aktiv) kamAc(); toast('Barkodu skan edin — mal silinmə sənədinə gələcək', 2.5); }
 function masaCiz() {
   const v = $('#v-silinme');
   if (!S.db) { v.replaceChildren(el('div', {class: 'qeyd', text: 'Əvvəlcə mərkəzə qoşulub daxil olun (Ayarlar).'})); return; }
   if (!yazAnbar().length) { v.replaceChildren(el('div', {class: 'qeyd', text: 'Sənəd yazmaq hüququnuz yoxdur.'})); return; }
-  const anbar = masaAnbar(), nov = masaNov(), trf = nov === 'Yerdəyişmə', hedef = trf ? masaHedef() : '', d = masaSened();
+  const anbar = masaAnbar(), nov = masaNov(), trf = nov === 'Yerdəyişmə', qyt = nov === 'Geri qaytarma', hedef = trf ? masaHedef() : '', sat = qyt ? masaSatici() : '', d = masaSened();
   const anb = el('select', {'aria-label': 'Anbar'}, yazAnbar().map(a => el('option', {value: a, text: a, selected: a === anbar})));
-  anb.addEventListener('change', () => { S.ayar.masaAnbar = anb.value; saxla('ayar'); MS.mal = null; masaCiz(); });
-  const novSec = hedefVar() ? el('div', {class: 'row filt'}, ['Silinmə', 'Yerdəyişmə'].map(n => el('button', {class: 'b' + (n === nov ? ' sec' : ''), type: 'button', text: n,
+  anb.addEventListener('change', () => { S.ayar.masaAnbar = anb.value; S.ayar.masaSatici = ''; saxla('ayar'); MS.mal = null; masaCiz(); });
+  const novSec = hedefVar() || qaytVar() ? el('div', {class: 'row filt'}, ['Silinmə', hedefVar() ? 'Yerdəyişmə' : '', qaytVar() ? 'Geri qaytarma' : ''].filter(Boolean).map(n => el('button', {class: 'b' + (n === nov ? ' sec' : ''), type: 'button', text: n === 'Geri qaytarma' ? 'Satıcıya qaytarma' : n,
     onclick: () => { S.ayar.masaNov = n; saxla('ayar'); MS.mal = null; masaCiz(); }}))) : null;
   const hed = trf ? el('input', {placeholder: 'Hara köçürülür: anbarın kodu / adı', autocomplete: 'off', value: hedef || S.ayar.masaHedef || ''}) : null;
   if (hed) hed.addEventListener('change', () => {
@@ -1410,19 +1420,94 @@ function masaCiz() {
     S.ayar.masaHedef = h.ad; saxla('ayar'); MS.mal = null; masaCiz();
   });
   const hedL = hed ? yazdiqcaSiyahi(hed, () => hedefler().filter(x => x.ad !== anbar).map(x => x.ad), 10) : null;
+  const satX = qyt ? el('input', {placeholder: 'Satıcı: adını yazın (siyahıdan seçin)', autocomplete: 'off', value: sat}) : null, satQ = qyt ? el('div', {class: 'qeyd satqeyd'}) : null;
+  if (satX) {
+    const sl = () => qsOxu(QS.sat, anbar, () => api('api_mobil_saticilar', tok(), anbar).then(r => (r && r.saticilar) || []));
+    const qeydYaz = () => {
+      const c = sl();
+      satQ.replaceChildren(c.yuk && !c.l.length ? 'Satıcılar yüklənir…' : c.xeta ? `Satıcı siyahısı yüklənmədi: ${c.xeta}` : !c.l.length ? 'Bu anbara hələ mal gətirən satıcı yoxdur.' : `${c.l.length} satıcı (bu anbara mal gətirənlər)` + (c.xeta ? ' · yenilənmədi' : ''),
+        c.xeta ? el('button', {class: 'lnk', type: 'button', text: ' Yenidən cəhd et', onclick: () => { QS.sat = {}; qeydYaz(); }}) : '');
+    };
+    satQ._yaz = qeydYaz; qeydYaz();
+    satX.addEventListener('change', () => {
+      const a = norm(satX.value), s = a ? sl().l.find(x => norm(x.ad) === a) : null;
+      if (!s) { if (satX.value.trim()) toast('Siyahıdan satıcı seçin (yazdıqca siyahı çıxır)', 3); return; }
+      if (S.ayar.masaSatici === s.ad) return;                          // xana silinəndə blur → təkrar «change» (iç-içə masaCiz) — eyni seçim
+      S.ayar.masaSatici = s.ad; saxla('ayar'); MS.mal = null; MS.axtar = ''; masaCiz();
+    });
+    satX.satL = yazdiqcaSiyahi(satX, () => sl().l.map(x => x.ad), 10);
+  }
   const tar = el('input', {type: 'date', max: bugun(), value: d ? d.tarix : (MS.tarix || bugun())});
   const aciq = el('input', {placeholder: 'Ümumi qeyd (istəyə görə)', autocomplete: 'off', value: d ? d.aciq || '' : MS.aciq});
   tar.addEventListener('change', () => { if (d) { d.tarix = tar.value || bugun(); saxla('sened'); } else MS.tarix = tar.value; });
   aciq.addEventListener('change', () => { if (d) { d.aciq = aciq.value.trim(); saxla('sened'); } else MS.aciq = aciq.value.trim(); });
   v.replaceChildren(
-    el('div', {class: 'kart'}, el('div', {class: 'ad'}, trf ? 'Yerdəyişmə sənədi' : 'Silinmə sənədi', el('span', {class: 'nis mex', text: d && d.setir.length ? d.setir.length + ' sətir' : 'yeni'})),
+    el('div', {class: 'kart'}, el('div', {class: 'ad'}, trf ? 'Yerdəyişmə sənədi' : qyt ? 'Satıcıya geri qaytarma sənədi' : 'Silinmə sənədi', el('span', {class: 'nis mex', text: d && d.setir.length ? d.setir.length + ' sətir' : 'yeni'})),
       el('div', {class: 'alt', text: d && d.no ? `${d.no} · düzəliş (yeni versiya kimi gedəcək)` : 'Malları əlavə edin, sonra «Təsdiqə göndər».'}),
-      novSec, el('label', {class: 'sahe'}, trf ? 'Hardan (çıxış anbarı)' : 'Anbar', anb),
+      novSec, el('label', {class: 'sahe'}, trf ? 'Hardan (çıxış anbarı)' : qyt ? 'Hardan qaytarılır (anbar)' : 'Anbar', anb),
+      satX ? [el('label', {class: 'sahe'}, 'Satıcı', satX, satX.satL), satQ] : null,
       hed ? [el('label', {class: 'sahe'}, 'Hara (giriş anbarı)', hed, hedL),
         hedef && hedefBaska(hedef) ? el('div', {class: 'qeyd', text: `${hedef} başqa layihənin anbarıdır: yalnız bizim anbardan ÇIXIŞ yazılacaq, o anbara giriş yazılmayacaq.`}) : null] : null,
       el('label', {class: 'sahe'}, 'Tarix', tar), el('label', {class: 'sahe'}, 'Qeyd', aciq)),
-    trf && !hedef ? el('div', {class: 'qeyd', text: 'Əvvəlcə «Hara (giriş anbarı)» seçin — sonra malları əlavə edin.'}) : (MS.mal ? masaRedaktor(MS.mal, anbar) : masaAxtar()),
+    trf && !hedef ? el('div', {class: 'qeyd', text: 'Əvvəlcə «Hara (giriş anbarı)» seçin — sonra malları əlavə edin.'})
+      : qyt && !sat ? el('div', {class: 'qeyd', text: 'Əvvəlcə satıcını seçin — sonra onun bu anbara gətirdiyi mallar çıxacaq.'})
+      : (MS.mal ? masaRedaktor(MS.mal, anbar) : qyt ? qaytMalKart(anbar, sat) : masaAxtar()),
     masaSetirler(d));
+  const sk = v.querySelector('.satqeyd'), qk = v.querySelector('.qaytkart');                 // fonda gələn nəticə ekrandakı elementləri yeniləyir (iç-içə masaCiz-dən sonra da düzgün)
+  MS.satQeyd = sk ? sk._yaz : null; MS.qaytDoldur = qk ? qk._doldur : null;
+}
+// ---------------------------------------------------------------- satıcıya geri qaytarma (0.3.20 · 05.12 istifadəçi: «anbar seçəcəyik hardan geri qayıdır və satıcını seçəcəyik, həmin anbarda həmin satıcıdan gələn malları seçib yazmaq olsun»)
+// Mərkəz (sql/037) satıcıları və onların bu anbara gətirdiyi malları verir: gəlib / qaytarılıb / gözləyir (təsdiqdə olan sənədlər) → qalır. Telefondakı göndərilməmiş qaralamalar yerli çıxılır.
+// Satıcıdan çox yazmaq — xəbərdarlıqdır («Yenə də yaz»), bloklamır; anbarın qalığından çoxunu mərkəz təsdiqdə qəbul etmir.
+const QS = {sat: {}, mal: {}}, QS_VAXT = 90000;
+function qsOxu(yer, acar, yukle) {                                         // keşdən; köhnədirsə fonda yenidən yüklənir (nəticə gələndə ekran yerindəcə yenilənir)
+  let c = yer[acar];
+  if (c && (c.yuk || Date.now() - c.t < QS_VAXT)) return c;
+  const kohne = c ? c.l : [];
+  c = yer[acar] = {l: kohne, t: Date.now(), yuk: true, xeta: ''};
+  yukle().then(l => { yer[acar] = {l, t: Date.now(), yuk: false, xeta: ''}; }, e => { yer[acar] = {l: kohne, t: Date.now(), yuk: false, xeta: (e && e.message) || String(e)}; }).then(qaytYenile);
+  return c;
+}
+const qsKohne = () => { for (const y of [QS.sat, QS.mal]) for (const k in y) y[k].t = 0; };            // keş köhnəlir (siyahı yerində qalır, fonda yenidən oxunur)
+function qaytYenile() {
+  if (!$('#v-silinme').classList.contains('sec')) return;
+  if (MS.satQeyd) { try { MS.satQeyd(); } catch (e) { console.error('qaytYenile/satıcı', e); } }
+  if (MS.qaytDoldur) { try { MS.qaytDoldur(); } catch (e) { console.error('qaytYenile/mallar', e); } }
+}
+const qaytMalTap = x => (x.kod && S.ix.get(String(x.kod).toLowerCase())) || (S.db && S.db.mallar.find(m => norm(m.a) === norm(x.ad))) || null;       // satıcının malı → telefondakı mal (kod, yoxsa ad)
+function qaytTap(anbar, sat, m) {                                          // telefondakı mal → satıcının bu anbara gətirdiyi qeyd (yoxdursa null)
+  const c = (QS.mal[anbar + '\n' + sat] || {l: []}).l, k = norm(m.k), a = norm(m.a);
+  return c.find(x => x.kod && norm(x.kod) === k) || c.find(x => norm(x.ad) === a) || null;
+}
+function yerliQayt(anbar, sat, kod) {                                       // telefondakı hələ göndərilməmiş (qaralama / hazır) qaytarmalar: mərkəz onları bilmir
+  let t = 0; const f = norm(sat);
+  for (const d of S.sened) if (d.status !== 'GON' && d.nov === 'MEXARIC' && d.tip === 'Geri qaytarma' && d.anbar === anbar && norm(d.kont) === f) for (const s of d.setir) if (s.k === kod) t += s.m;
+  return t;
+}
+function qaytMalKart(anbar, sat) {
+  const ax = el('input', {type: 'search', placeholder: 'Satıcının malı: adı və ya kodu', autocomplete: 'off', value: MS.axtar});
+  const siy = el('div', {class: 'siy'}), qeyd = el('div', {class: 'qeyd'});
+  const doldur = () => {
+    MS.axtar = ax.value;
+    const c = qsOxu(QS.mal, anbar + '\n' + sat, () => api('api_mobil_satici_mallar', tok(), anbar, sat).then(r => (r && r.mallar) || []));
+    const w = norm(ax.value).split(' ').filter(Boolean);
+    const l = c.l.filter(x => { const t = norm(x.ad + ' ' + (x.kod || '')); return w.every(z => t.includes(z)); });
+    qeyd.replaceChildren(c.yuk && !c.l.length ? 'Satıcının malları yüklənir…' : c.xeta ? `Mallar yüklənmədi: ${c.xeta}` + (c.l.length ? ' (köhnə siyahı göstərilir)' : '') : !c.l.length ? `${sat} bu anbara mal gətirməyib.`
+      : !l.length ? 'Tapılmadı — başqa cür yazın.' : `${c.l.length} mal · «qalır» = satıcının gətirdiyindən qaytarılmamış`,
+      c.xeta ? el('button', {class: 'lnk', type: 'button', text: ' Yenidən cəhd et', onclick: () => { QS.mal = {}; doldur(); }}) : '');
+    siy.replaceChildren(...l.slice(0, 80).map(x => {
+      const m = qaytMalTap(x), qal = Math.max(0, x.qalir - (m ? yerliQayt(anbar, sat, m.k) : 0));
+      return el('button', {type: 'button', onclick: () => { if (!m) { toast('Bu mal telefondakı siyahıda tapılmadı — kompüterdən yazın', 4); return; } MS.axtar = ''; MS.mal = m; MS.barkod = ''; masaCiz(); }},
+        el('span', null, el('div', {text: x.ad}), el('div', {class: 'alt', text: [x.kod, 'gəlib ' + say(x.gelib), x.qayt ? 'qaytarılıb ' + say(x.qayt) : '', x.goz ? 'gözləyir ' + say(x.goz) : ''].filter(Boolean).join(' · ')})),
+        el('b', {class: 'q' + (qal > 1e-9 ? '' : ' sif'), text: say(qal) + (x.vah ? ' ' + x.vah : '')}));
+    }));
+  };
+  ax.addEventListener('input', doldur);
+  doldur();
+  const kart = el('div', {class: 'kart qaytkart'}, el('div', {class: 'ad', text: 'Satıcının gətirdiyi mallar'}),
+    el('form', {class: 'axr', onsubmit: e => e.preventDefault()}, ax, el('button', {class: 'b', type: 'button', 'aria-label': 'Skan', text: '📷', onclick: masaSkanEt})), qeyd, siy);
+  kart._doldur = doldur;
+  return kart;
 }
 function masaAxtar() {
   const ax = el('input', {type: 'search', placeholder: 'Mal: adı, kodu və ya barkodu', autocomplete: 'off', enterkeyhint: 'search', value: MS.axtar});
@@ -1445,8 +1530,9 @@ function masaAxtar() {
     qeyd, siy);
 }
 function masaRedaktor(m, anbar) {
-  const trf = masaNov() === 'Yerdəyişmə', hedef = trf ? masaHedef() : '';
-  if (trf) MS.sayim = false;                                               // yerdəyişmədə sayım və səbəb yoxdur
+  const trf = masaNov() === 'Yerdəyişmə', qyt = masaNov() === 'Geri qaytarma', hedef = trf ? masaHedef() : '', sat = qyt ? masaSatici() : '';
+  if (trf || qyt) MS.sayim = false;                                        // yerdəyişmədə və satıcıya qaytarmada sayım və səbəb yoxdur
+  const sr = qyt ? qaytTap(anbar, sat, m) : null, qalSat = () => sr ? Math.max(0, sr.qalir - yerliQayt(anbar, sat, m.k)) : 0;
   const miq = el('input', {inputmode: 'decimal', placeholder: '0', autocomplete: 'off'});
   const tey = el('input', {placeholder: 'Səbəb / hara (məs: yararsız, 1-ci blok)', autocomplete: 'off', value: S.ayar.masaTey || ''});
   const tl = teySiyahi(tey);
@@ -1457,12 +1543,14 @@ function masaRedaktor(m, anbar) {
     tMiq.textContent = MS.sayim ? 'Faktiki qalıq — saydığınız' + (m.v ? ' (' + m.v + ')' : '') : `Miqdar${m.v ? ' (' + m.v + ')' : ''}`;
     const x = silinecek();
     ferq.textContent = MS.sayim && isFinite(x) ? (x > 1e-9 ? `Silinəcək: ${say(x)} ${m.v || ''}` : x < -1e-9 ? '' : 'Fərq yoxdur') : '';
-    if (trf) { rejim.replaceChildren(); return; }
+    if (trf || qyt) { rejim.replaceChildren(); return; }
     rejim.replaceChildren(el('button', {class: 'b' + (MS.sayim ? '' : ' sec'), type: 'button', text: 'Miqdarla', onclick: () => { MS.sayim = false; yaz(); miq.focus(); }}),
       el('button', {class: 'b' + (MS.sayim ? ' sec' : ''), type: 'button', text: 'Sayımla', onclick: () => { MS.sayim = true; yaz(); miq.focus(); }}));
   };
   const hedQal = () => { const i = hedef ? S.db.anbarlar.indexOf(hedef) : -1; return i >= 0 ? ` · ${hedef}-də: ${say(((m.q || {})[i] || 0) + (telFerq(m.k)[hedef] || 0))} ${m.v || ''}` : ''; };
   qal.textContent = `Bu anbarda: ${say(movcud())} ${m.v || ''}` + (trf ? hedQal() : '');
+  const satInfo = qyt ? el('div', {class: 'qeyd', text: sr ? `${sat} gətirib: ${say(sr.gelib)} · qaytarılıb: ${say(sr.qayt)}` + (sr.goz ? ` · gözləyir: ${say(sr.goz)}` : '') + ` · qalır: ${say(qalSat())} ${m.v || ''}`
+    : `${sat} bu malı bu anbara gətirməyib (siyahıda yoxdur).`}) : null;
   miq.addEventListener('input', yaz); yaz();
   const elave = async () => {
     let x = ededOxu(miq.value), fakt = null; xeta.textContent = '';
@@ -1475,15 +1563,18 @@ function masaRedaktor(m, anbar) {
     }
     if (!(x > 0)) { xeta.textContent = 'Miqdarı yazın (sıfırdan böyük).'; miq.focus(); return; }
     if (trf && !hedef) { xeta.textContent = 'Əvvəlcə «Hara (giriş anbarı)» seçin.'; return; }
-    if (!trf && !tey.value.trim()) { xeta.textContent = 'Səbəbi yazın: niyə / hara silinir.'; tey.focus(); return; }
-    if (x > q + 1e-9 && !await sorus(`Bu anbarda cəmi ${say(q)} ${m.v || ''} var, siz ${say(x)} yazırsınız.\n\nTəsdiqdə belə ${trf ? 'yerdəyişmə' : 'silinmə'} qəbul olunmayacaq. Yenə də yazılsın?`, 'Yaz', 'Düzəlt')) return;
-    const yeni = !masaSened(), d = qaralama('MEXARIC', anbar, true, trf ? 'Yerdəyişmə' : 'Silinmə', hedef);
+    if (qyt && !sat) { xeta.textContent = 'Əvvəlcə satıcını seçin.'; return; }
+    if (!trf && !qyt && !tey.value.trim()) { xeta.textContent = 'Səbəbi yazın: niyə / hara silinir.'; tey.focus(); return; }
+    if (qyt && x > qalSat() + 1e-9 && !await sorus(sr ? `${sat} bu anbara bu maldan yalnız ${say(qalSat())} ${m.v || ''} gətirib (qaytarılmamış qalan), siz ${say(x)} yazırsınız.\n\nYenə də yazılsın?`
+      : `${sat} bu malı bu anbara gətirməyib.\n\nYenə də yazılsın?`, 'Yenə də yaz', 'Düzəlt')) return;
+    if (x > q + 1e-9 && !await sorus(`Bu anbarda cəmi ${say(q)} ${m.v || ''} var, siz ${say(x)} yazırsınız.\n\nTəsdiqdə belə ${trf ? 'yerdəyişmə' : qyt ? 'geri qaytarma' : 'silinmə'} qəbul olunmayacaq. Yenə də yazılsın?`, 'Yaz', 'Düzəlt')) return;
+    const yeni = !masaSened(), d = qaralama('MEXARIC', anbar, true, trf ? 'Yerdəyişmə' : qyt ? 'Geri qaytarma' : 'Silinmə', trf ? hedef : sat);
     if (yeni) { d.tarix = MS.tarix || bugun(); d.aciq = MS.aciq || ''; MS.tarix = ''; MS.aciq = ''; }
-    const t = trf ? '' : tey.value.trim();
+    const t = trf || qyt ? '' : tey.value.trim();
     let st = fakt == null ? d.setir.find(s => s.k === m.k && s.t === t && s.f == null) : null;     // eyni mal + eyni səbəb — miqdar toplanır
     if (st) st.m = Math.round((st.m + x) * 1000) / 1000;
     else { d.n = (d.n || 0) + 1; st = {k: m.k, a: m.a, v: m.v || '', m: x, t, b: MS.barkod || '', uid: d.id + '-' + d.n}; if (fakt != null) st.f = fakt; d.setir.push(st); }
-    if (!trf) { S.ayar.masaTey = t; S.ayar.sonTip = 'Silinmə'; }
+    if (!trf && !qyt) { S.ayar.masaTey = t; S.ayar.sonTip = 'Silinmə'; }
     S.sonSetir = st.uid;
     await saxla('sened'); saxla('ayar'); nisan();
     MS.mal = null; masaCiz();
@@ -1492,9 +1583,9 @@ function masaRedaktor(m, anbar) {
   };
   setTimeout(() => miq.focus(), 50);
   return el('form', {class: 'kart', onsubmit: e => { e.preventDefault(); elave(); }},
-    el('div', {class: 'ad'}, m.a), el('div', {class: 'alt', text: m.k + ' · ' + (m.v || '—')}), qal,
+    el('div', {class: 'ad'}, m.a), el('div', {class: 'alt', text: m.k + ' · ' + (m.v || '—')}), qal, satInfo,
     rejim, el('label', {class: 'sahe'}, tMiq, miq), ferq,
-    trf ? null : el('label', {class: 'sahe'}, 'Səbəb / təyinat', tey, tl), xeta,
+    trf || qyt ? null : el('label', {class: 'sahe'}, 'Səbəb / təyinat', tey, tl), xeta,
     el('div', {class: 'row'}, el('button', {class: 'b', type: 'button', text: 'Ləğv', onclick: () => { MS.mal = null; masaCiz(); }}),
       el('button', {class: 'b esas2', text: 'Əlavə et'})));
 }
@@ -1504,15 +1595,15 @@ function masaSetirler(d) {
   const miq = async s => { const x = await miqdarSorus(`${s.a}\nMiqdar${s.v ? ' (' + s.v + ')' : ''}:`, s.m); if (x == null || !(x > 0)) return; s.m = Math.round(x * 1000) / 1000; delete s.f; await saxla('sened'); masaCiz(); };
   const i = S.db.anbarlar.indexOf(d.anbar);
   const sehv = d.setir.filter(s => { const m = S.ix.get(s.k.toLowerCase()); return m && ((m.q || {})[i] || 0) + (telFerq(s.k)[d.anbar] || 0) < -1e-9; }).length;
-  const trf = d.tip === 'Yerdəyişmə';
+  const trf = d.tip === 'Yerdəyişmə', qyt = d.tip === 'Geri qaytarma' && !!d.kont, sad = trf ? 'yerdəyişmə' : qyt ? 'geri qaytarma' : 'silinmə';
   const gonder = async () => {
-    if (!await sorus(`${trf ? 'Yerdəyişmə' : 'Silinmə'} sənədi təsdiqə göndərilsin?\n\n${d.anbar}${trf ? ' → ' + d.kont : ''}\n${d.setir.length} sətir` + (trf && hedefBaska(d.kont) ? `\n\n${d.kont} başqa layihənin anbarıdır — yalnız çıxış yazılacaq.` : '') +
+    if (!await sorus(`${trf ? 'Yerdəyişmə' : qyt ? 'Satıcıya geri qaytarma' : 'Silinmə'} sənədi təsdiqə göndərilsin?\n\n${d.anbar}${trf ? ' → ' + d.kont : qyt ? ' → satıcı: ' + d.kont : ''}\n${d.setir.length} sətir` + (trf && hedefBaska(d.kont) ? `\n\n${d.kont} başqa layihənin anbarıdır — yalnız çıxış yazılacaq.` : '') +
       (sehv ? `\n\nDiqqət: ${sehv} sətirdə miqdar qalıqdan çoxdur — təsdiqçi qəbul etməyə bilər.` : ''), 'Göndər', 'Hələ yox')) return;
     S.ayar.masaTey = ''; saxla('ayar');
     await hazirla(d); masaCiz();
     toast('Göndərildi — təsdiq gözləyir. Vəziyyəti «Jurnal»da görəcəksiniz.', 4);
   };
-  const silSened = async () => { if (!await sorus(`Bu ${trf ? 'yerdəyişmə' : 'silinmə'} qaralaması tamamilə silinsin?`, 'Sil', 'Ləğv')) return; S.sened = S.sened.filter(x => x !== d); await saxla('sened'); nisan(); masaCiz(); };
+  const silSened = async () => { if (!await sorus(`Bu ${sad} qaralaması tamamilə silinsin?`, 'Sil', 'Ləğv')) return; S.sened = S.sened.filter(x => x !== d); await saxla('sened'); nisan(); masaCiz(); };
   return el('div', {class: 'kart'}, el('div', {class: 'ad', text: 'Sətirlər'}),
     d.setir.map(s => {
       const m = S.ix.get(s.k.toLowerCase()), qalir = m ? ((m.q || {})[i] || 0) + (telFerq(s.k)[d.anbar] || 0) : 0, cox = qalir < -1e-9;
@@ -1558,7 +1649,8 @@ async function gonder(sakit) {
   } catch (e) {
     if (e.kod === 'AUTH') girisForm('Sessiya bitib — yenidən daxil olun.');
     else if (!sakit || e.kod !== 'OFFLINE') { xt++; son = e.message; }
-  } finally { S.gonderilir = false; await saxla('sened'); nisan(); if ($('#v-jurnal').classList.contains('sec')) jurnalCiz(); }
+  } finally { S.gonderilir = false; await saxla('sened'); nisan(); qsKohne(); qaytYenile();      // göndərilən sənəd indi mərkəzdə «gözləyir» sayılır — mallar siyahısı yenidən oxunur
+    if ($('#v-jurnal').classList.contains('sec')) jurnalCiz(); }
   if (ok && !xt) toast(`${ok} sənəd göndərildi — təsdiq gözləyir`, 3);
   else if (xt) toast((ok ? `${ok} sənəd göndərildi. ` : '') + 'Göndərilmədi: ' + son, 5);
 }
