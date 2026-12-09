@@ -105,6 +105,15 @@ textarea { min-height: 70px; resize: vertical; }
 .tkbig { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 10px; background: #000; margin: 8px 0; } .tkvid { width: 100%; max-height: 50vh; background: #000; border-radius: 10px; }
 .tkyaz { position: sticky; bottom: -20px; background: var(--fon); padding: 8px 0 14px; margin-top: 8px; border-top: 1px solid var(--xett); } .tkyaz textarea { min-height: 52px; }
 .tkef { display: flex; gap: 8px; align-items: center; font-size: 13.5px; padding: 4px 0; } .tkef span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .tkef.xt { color: var(--qr); }
+/* qeydlərim (0.3.24) */
+.qek { display: flex; align-items: stretch; background: var(--kart); border: 1px solid var(--xett); border-radius: 14px; margin: 6px 0; } .qek.bit { opacity: .78; }
+.qeok { flex: none; width: 50px; border: 0; background: transparent; font-size: 24px; color: var(--y); cursor: pointer; }
+.qetx { flex: 1; min-width: 0; text-align: left; border: 0; background: transparent; color: inherit; font: inherit; padding: 10px 12px 10px 0; cursor: pointer; }
+.qetx .t { overflow-wrap: anywhere; font-weight: 600; } .qetx .m { color: var(--boz); font-size: 13px; margin-top: 2px; display: flex; gap: 8px; flex-wrap: wrap; }
+.qegr { margin: 14px 0 2px; font-weight: 650; font-size: 14px; color: var(--boz); } .qegr.gecikib { color: var(--qr); } .qegr.bugun { color: var(--mt); }
+.qetar.gecikib { color: var(--qr); font-weight: 600; } .qetar.bugun { color: var(--mt); font-weight: 600; }
+#qeKart .row { margin-top: 8px; } #qeKart .row input[type=date] { flex: 1; min-width: 0; } #qeCh .b.sec, #qeTab .b.sec, #tkTabs .b.sec { background: var(--y); border-color: var(--y); color: #fff; font-weight: 600; }
+#tkTabs { margin: 0 0 10px; } #tkTabs .b { flex: 1; }
 /* çat (0.3.23) */
 nav.sx button { font-size: 11px; letter-spacing: -.2px; } nav.sx i { right: 0; }
 .chk .t { display: flex; gap: 8px; align-items: center; justify-content: space-between; } .chk .m { flex-wrap: nowrap; justify-content: space-between; } .chk .chon { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
@@ -163,7 +172,7 @@ nav.sx button { font-size: 11px; letter-spacing: -.2px; } nav.sx i { right: 0; }
 <datalist id="dlTey"></datalist><datalist id="dlKont"></datalist>
 <script>
 'use strict';
-const SURUM = '0.3.23 · 09.12.2026';
+const SURUM = '0.3.24 · 10.12.2026';
 const LIB = 'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.3/dist/iife/ponyfill.min.js';
 const FORMATLAR = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code', 'data_matrix'];
 const NOV_AD = {MEDAXIL: 'Mədaxil', MEXARIC: 'Çıxış'};
@@ -391,7 +400,7 @@ function girisForm(mesaj) {
 async function cixis() {
   if (!await sorus('Hesabdan çıxılsın? Göndərilməmiş sənədlər telefonda qalır.', 'Çıx', 'Ləğv')) return;
   const t = tok(); S.giris = null; await saxla('giris');
-  tkSifirla(); KV.set('tsk', null); TK.th = {}; KV.set('tskTh', {}); chSifirla(); KV.set('chat', null); CH.th = {}; KV.set('chatTh', {});          // başqa istifadəçi girəndə əvvəlkinin tapşırıqları qalmasın
+  tkSifirla(); KV.set('tsk', null); TK.th = {}; KV.set('tskTh', {}); chSifirla(); KV.set('chat', null); CH.th = {}; KV.set('chatTh', {}); qeSifirla(); KV.set('qeyd', null);          // başqa istifadəçi girəndə əvvəlkinin tapşırıqları qalmasın
   if (t) api('api_logout', t).catch(() => {});
   ciz();
 }
@@ -405,6 +414,7 @@ async function yukle() {
   if (bark) S.bark = bark; if (barkE) S.barkE = barkE; if (barkYeni) S.barkYeni = barkYeni; if (sened) S.sened = sened; if (ayar) Object.assign(S.ayar, ayar); if (kassa) S.kassa = kassa;
   if (qos) S.qos = qos; if (giris) S.giris = giris; if (srv) S.srv = srv;
   try { const [tk, th] = await Promise.all([KV.get('tsk'), KV.get('tskTh')]); tkYukle(tk); if (th) TK.th = th; } catch (e) {}
+  try { qeYukle(await KV.get('qeyd')); } catch (e) {}                    // 0.3.24: Qeydlərim-in yerli surəti
   try { const [ch, cth] = await Promise.all([KV.get('chat'), KV.get('chatTh')]); chYukle(ch); if (cth) CH.th = cth; } catch (e) {}      // 0.3.23: çatın yerli surəti      // 0.3.21: tapşırıqların yerli surəti (oflayn baxış)
   if (!(ayar && ayar.gSur)) { S.ayar.gmodel = ''; S.ayar.gSur = 1; await saxla('ayar'); }   // 21.11: əvvəl seçilmiş (gec) model sıfırlanır — ən sürətlisi seçilsin
   if (!S.ayar.cihaz) { S.ayar.cihaz = 'T' + Array.from({length: 4}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join(''); await saxla('ayar'); }
@@ -450,7 +460,7 @@ async function yenile(sakit) {                                            // mə
     if (qv != null) { S.qaytVar = qv; saxla('qaytVar'); }
     qsKohne();                                                          // satıcı siyahıları yenilənmiş qalıqla birlikdə yenidən oxunur
     chYenile(true);                                                     // 0.3.23: ümumi çat (mərkəzdə 040 yoxdursa «Çat» bölməsi görünmür)
-    tkYenile(true);                                                     // 0.3.21: tapşırıqlar (mərkəzdə 038 yoxdursa «Tapşırıq» bölməsi görünmür)
+    tkYenile(true); qeYenile(true);                                    // 0.3.21: tapşırıqlar (038 yoxdursa «Tapşırıq» bölməsi görünmür) · 0.3.24: Qeydlərim (041; köhnə admin «Özümə» tapşırıqları mərkəzdə qeydə köçür — tapşırıq siyahısından sonrakı çəkmədə çıxır)
     if (!sakit) toast(`Yeniləndi: ${d.mallar.length} mal`, 1.8);
   } catch (e) {
     if (e.kod === 'AUTH') girisForm('Sessiya bitib — yenidən daxil olun.');
@@ -1779,7 +1789,7 @@ function gorunus(ad) {
   if (ad === 'silinme') masaCiz();
   if (ad === 'axtar') { axtarCiz(); setTimeout(() => $('#iAxtar').focus(), 50); }
   if (ad === 'qaliq') qaliqCiz();
-  if (ad === 'tapsiriq') { tkCiz(); if (S.giris) tkYenile(true); }
+  if (ad === 'tapsiriq') { tkCiz(); if (S.giris) { tkYenile(true); qeYenile(true); } }
   if (ad === 'chat') { chCiz(); if (S.giris) { chYenile(true); chKimler().then(() => chCiz()).catch(() => {}); } }
   if (ad === 'jurnal') { jurnalCiz(); if (S.giris && Date.now() - S.sonYenileme > 20000) yenile(true); }
   if (ad === 'ayar') ayarCiz();
@@ -1809,8 +1819,11 @@ const TK_ST = {gonderildi: 'Göndərildi', gordu: 'Gördü', aldi: 'Aldı', icra
 const TK_PRI = {adi: 'Adi', vacib: 'Vacib', tecili: 'Təcili'};
 const TK_EV = {yarat: 'Tapşırıq göndərildi', gordu: 'gördü', aldi: 'işi aldı', basla: 'işə başladı', hazir: 'hazır etdi — qəbul gözləyir', qebul: 'qəbul etdi', geri: 'geri qaytardı',
   legv: 'ləğv etdi', ac: 'yenidən açdı', deadline: 'deadline-ı dəyişdi', uzat_sorgu: 'müddət uzatma istədi', uzat_razi: 'müddəti uzatdı', uzat_red: 'müddət uzatmanı rədd etdi',
-  bitdi: 'bitirdi', redakte: 'tapşırığı düzəltdi', gecikdi: 'Müddət keçdi'};
-const TK_DIQQET = ['msg', 'geri', 'ac', 'legv', 'qebul', 'deadline', 'uzat_razi', 'uzat_red', 'redakte', 'hazir', 'uzat_sorgu', 'yarat'];
+  bitdi: 'bitirdi', redakte: 'tapşırığı düzəltdi', gecikdi: 'Müddət keçdi',
+  yonlendir_sorgu: 'yönləndirmə istədi', yonlendir_cek: 'yönləndirmə sorğusunu geri götürdü', yonlendir_red: 'yönləndirməni rədd etdi',
+  yonlendir_razi: 'yönləndirməni təsdiqlədi', yonlendir: 'tapşırığı yönləndirdi'};
+const TK_DIQQET = ['msg', 'geri', 'ac', 'legv', 'qebul', 'deadline', 'uzat_razi', 'uzat_red', 'redakte', 'hazir', 'uzat_sorgu', 'yarat',
+  'yonlendir_sorgu', 'yonlendir_red', 'yonlendir_razi', 'yonlendir'];
 const TK_UZANTI = {sekil: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'heic', 'heif'], video: ['mp4', 'mov', 'webm', '3gp', 'm4v'],
   sened: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'xlsm', 'csv', 'txt', 'rtf', 'odt', 'ods', 'ppt', 'pptx']};
 const TK_LIMIT = {sekil: 3, video: 20, sened: 10}, TK_HISSE = 524288, TK_VIDEO_SAN = 30;
@@ -1834,26 +1847,36 @@ function tkDl(t) {                                                         // [m
   const f = tkT(t.dl) - tkIndi();
   return f < 0 ? [tkSure(f) + ' gecikir', 'qirmizi'] : [tkSure(f) + ' qalıb', f < 864e5 ? 'sari' : 'yasil'];
 }
-function tkRol(t) {
+function tkRol(t) {                                                        // 0.3.24: 'qerar' (admin), 'isci' (alan; rəsmi «özümə» də), 'yaradan' (işçi yazıb), 'sexsi' (köhnə admin «Özümə»), 'baxan'
   const me = tkMe();
   if (t.self) return t.by === me.id ? 'sexsi' : 'baxan';
   if (me.role === 'admin') return 'qerar';
-  return t.to === me.id ? 'isci' : 'baxan';
+  if (t.to === me.id) return 'isci';
+  return t.by === me.id ? 'yaradan' : 'baxan';
 }
+const tkIcraci = t => !t.self && t.to === tkMe().id;                       // tapşırığı icra edən mənəm (admin də ola bilər — işçi ona yazıbsa)
+const tkOzumeResmi = t => !t.self && t.by != null && t.by === t.to;       // işçinin özünə yazdığı rəsmi tapşırıq
+const tkYonl = t => !!t.yonl && TK_ACIQ.includes(t.st);                    // yönləndirmə sorğusu admin qərarı gözləyir
 function tkEmrler(t) {                                                     // [[əmr, yazı, stil]] — qaydalar mərkəzin api_tsk_emel-i və kompüter proqramı ilə eynidir
-  const r = tkRol(t), st = t.st, o = [];
-  if (r === 'isci') {
+  const r = tkRol(t), st = t.st, o = [], me = tkMe(), adm = me.role === 'admin';
+  if (tkIcraci(t) && (r === 'isci' || r === 'qerar')) {
     if (['gonderildi', 'gordu'].includes(st)) o.push(['aldi', 'İşi aldım', 'ikinci']);
     if (['gonderildi', 'gordu', 'aldi'].includes(st)) o.push(['basla', 'Başladım', 'ikinci']);
     if (TK_ISLENEN.includes(st)) o.push(['hazir', 'Hazırdır — hesabat göndər', 'esas'], ['uzat', 'Müddət uzat…', 'ikinci']);
-  } else if (r === 'qerar') {
-    if (st === 'hazir') o.push(['qebul', 'Qəbul et', 'esas'], ['geri', 'Geri qaytar…', 'tehluke']);
+    if (!adm && TK_ISLENEN.includes(st)) o.push(t.yonl ? ['yonlendir_cek', 'Yönləndirmə sorğusunu geri götür', 'ikinci'] : ['yonlendir_sorgu', 'Başqasına yönləndir…', 'ikinci']);
+  }
+  if (r === 'qerar' || r === 'yaradan') {
+    if (st === 'hazir' && t.to !== me.id) o.push(['qebul', 'Qəbul et', 'esas'], ['geri', 'Geri qaytar…', 'tehluke']);
     if (t.uzat && TK_ACIQ.includes(st)) o.push(['uzat_razi', 'Müddəti uzat (razıyam)', 'esas'], ['uzat_red', 'Rədd et…', 'ikinci']);
+    if (adm && TK_ACIQ.includes(st)) {
+      if (t.yonl) o.push(['yonlendir_razi', `Razıyam (→ ${t.yonl_ad || '?'})`, 'esas'], ['yonlendir_red', 'Yönləndirməni rədd et…', 'tehluke'], ['yonlendir_basqa', 'Başqasına ver…', 'ikinci']);
+      else o.push(['yonlendir', '↪ Yönləndir…', 'ikinci']);
+    }
     if (TK_ACIQ.includes(st)) o.push(['deadline', 'Deadline dəyiş…', 'ikinci'], ['redakte', 'Düzəliş et…', 'ikinci'], ['legv', 'Ləğv et…', 'tehluke']);
-    if (TK_BAGLI.includes(st)) o.push(['ac', 'Yenidən aç…', 'ikinci'], ['sil', '🗑 Sil…', 'tehluke']);                       // 0.3.22 · mərkəz sql/039
+    if (TK_BAGLI.includes(st)) { o.push(['ac', 'Yenidən aç…', 'ikinci']); if (adm) o.push(['sil', '🗑 Sil…', 'tehluke']); }                 // 0.3.22 · mərkəz sql/039
   } else if (r === 'sexsi') {
     if (TK_ACIQ.includes(st)) o.push(['bitdi', 'Bitdi', 'esas'], ['deadline', 'Deadline dəyiş…', 'ikinci'], ['redakte', 'Düzəliş et…', 'ikinci'], ['legv', 'Ləğv et…', 'tehluke']);
-    if (TK_BAGLI.includes(st)) { o.push(['ac', 'Yenidən aç…', 'ikinci']); if (tkMe().role === 'admin') o.push(['sil', '🗑 Sil…', 'tehluke']); }
+    if (TK_BAGLI.includes(st)) { o.push(['ac', 'Yenidən aç…', 'ikinci']); if (adm) o.push(['sil', '🗑 Sil…', 'tehluke']); }
   }
   return o;
 }
@@ -1870,9 +1893,16 @@ function tkOxunmamis(t) {                                                  // ba
   return tkHad(t.id).filter(x => x.id > g && x.by != null && x.by !== mid && TK_DIQQET.includes(x.k));
 }
 function tkEmelLazim(t) {                                                  // bu istifadəçidən hərəkət gözlənilir?
-  const r = tkRol(t), st = t.st;
-  if (r === 'qerar') return st === 'hazir' || (!!t.uzat && TK_ACIQ.includes(st));
-  if (r === 'isci') return ['gonderildi', 'gordu'].includes(st) || (st === 'icra' && tkOxunmamis(t).some(x => x.k === 'geri' || x.k === 'ac'));
+  const r = tkRol(t), st = t.st, me = tkMe();
+  if (r === 'qerar' || r === 'yaradan') {
+    if (st === 'hazir' && t.to !== me.id) return true;
+    if (t.uzat && TK_ACIQ.includes(st)) return true;
+    if (r === 'qerar' && tkYonl(t)) return true;
+  }
+  if (tkIcraci(t)) {
+    if (['gonderildi', 'gordu'].includes(st)) return true;
+    return st === 'icra' && tkOxunmamis(t).some(x => x.k === 'geri' || x.k === 'ac' || x.k === 'yonlendir_red');
+  }
   return false;
 }
 const tkDiqqet = t => tkEmelLazim(t) || tkOxunmamis(t).some(x => x.k === 'msg');
@@ -1938,7 +1968,7 @@ function tkBirlesdir(r, ilk) {                                             // �
   return dey;
 }
 function tkNav() {
-  const b = $('nav button[data-v="tapsiriq"]'), n = $('#nTsk'), ac = !!S.giris && TK.hazir === true, d = ac ? tkSayac().diqqet : 0;
+  const b = $('nav button[data-v="tapsiriq"]'), n = $('#nTsk'), ac = !!S.giris && TK.hazir === true, d = ac ? tkSayac().diqqet + qeNisan() : 0;
   b.hidden = !ac; n.hidden = !d; n.textContent = d;
   if (!ac && document.querySelector('.v.sec').id === 'v-tapsiriq') gorunus('skan');          // 038 yoxdursa / çıxış edilibsə və səhifə açıqdırsa — çıxır
 }
@@ -2140,30 +2170,36 @@ function tkIskelet() {
   ax.addEventListener('input', () => { TK.q = ax.value; if (TK.suz === 'arxiv') { clearTimeout(dt); dt = setTimeout(() => tkArxivYukle(false), 350); } else tkListeCiz(); });
   const ay = el('input', {id: 'tkAy', type: 'month', 'aria-label': 'Ay', hidden: true}); ay.addEventListener('change', () => { TK.ay = ay.value; tkArxivYukle(false); });
   v.replaceChildren(
+    el('div', {id: 'tkTabs', class: 'row filt', hidden: true}),
     el('div', {id: 'tkListe'},
-      el('div', {class: 'basliq'}, el('h3', {text: 'Tapşırıqlar'}), el('button', {class: 'b esas', type: 'button', id: 'tkYeni', text: '+ Yeni', hidden: true, onclick: tkYeniForm})),
+      el('div', {class: 'basliq'}, el('h3', {text: 'Tapşırıqlar'}), el('button', {class: 'b esas', type: 'button', id: 'tkYeni', text: '+ Yeni', hidden: true, onclick: () => tkYeniForm()})),
       el('div', {id: 'tkChip', class: 'row filt'}), ax, ay, el('div', {id: 'tkQeyd', class: 'qeyd'}), el('div', {id: 'tkSiy'})),
-    el('div', {id: 'tkDetal', hidden: true}, el('div', {id: 'tkBas'}), el('div', {id: 'tkTarix'}), el('div', {id: 'tkYaz', class: 'tkyaz'})));
+    el('div', {id: 'tkDetal', hidden: true}, el('div', {id: 'tkBas'}), el('div', {id: 'tkTarix'}), el('div', {id: 'tkYaz', class: 'tkyaz'})),
+    el('div', {id: 'qeSeh', hidden: true}));
 }
 function tkCiz() {
   if (document.querySelector('.v.sec').id !== 'v-tapsiriq') return;
   tkIskelet();
-  $('#tkListe').hidden = !!TK.cari; $('#tkDetal').hidden = !TK.cari;
-  if (TK.cari) tkDetalCiz(); else tkListeCiz();
+  if (QE.hazir !== true) QE.gor = false;
+  const qe = QE.gor && !TK.cari;
+  tkTabCiz();
+  $('#tkListe').hidden = !!TK.cari || qe; $('#tkDetal').hidden = !TK.cari; $('#qeSeh').hidden = !qe;
+  if (TK.cari) tkDetalCiz(); else if (qe) qeCiz(); else tkListeCiz();
 }
 function tkKart(t) {
   const me = tkMe(), [dt, ton] = tkDl(t), lazim = tkEmelLazim(t), ox = tkOxunmamis(t).filter(x => x.k === 'msg').length;
-  const kim = t.self ? 'Özümə' : me.role === 'admin' ? t.to_ad : t.by_ad;
+  const kim = t.self ? 'Özümə' : tkOzumeResmi(t) ? 'Özümə (rəsmi)' : t.to === me.id ? t.by_ad : t.by === me.id ? t.to_ad : me.role === 'admin' ? `${t.by_ad} → ${t.to_ad}` : t.by_ad;
   return el('button', {class: 'tkc' + (lazim ? ' diqqet' : ''), type: 'button', 'data-tid': t.id, onclick: () => tkAc(t.id)},
     el('div', {class: 't', text: t.title}),
     el('div', {class: 'm'}, el('span', {text: `${t.no} · ${kim}`}), el('span', {class: 'tks ' + t.st, text: TK_ST[t.st]}), t.pri !== 'adi' ? el('span', {class: 'tkp ' + t.pri, text: TK_PRI[t.pri]}) : null),
     dt ? el('div', {class: 'm tkd ' + ton, text: '⏱ ' + dt}) : null,
     lazim ? el('div', {class: 'm qr', text: '● sizdən hərəkət gözlənilir'}) : null,
+    tkYonl(t) ? el('div', {class: 'm tkd sari', text: `↪ Yönləndirmə gözlənilir → ${t.yonl_ad || '?'}`}) : null,
     ox ? el('div', {class: 'm', text: `💬 ${ox} yeni mesaj`}) : null,
     t.hit === 'cat' ? el('div', {class: 'm', text: '💬 çatda tapıldı'}) : null);
 }
 function tkListeCiz() {
-  $('#tkYeni').hidden = tkMe().role !== 'admin';
+  $('#tkYeni').hidden = !['admin', 'anbardar'].includes(tkMe().role);
   const sy = tkSayac(), arx = TK.suz === 'arxiv';
   const ad = {hamisi: `Açıq (${sy.aciq})`, qerar: `Hərəkət (${sy.qerar})`, gecikir: `Gecikir (${sy.gecikir})`, arxiv: 'Arxiv'};
   $('#tkChip').replaceChildren(...Object.keys(ad).map(k => el('button', {class: 'b' + (TK.suz === k ? ' sec' : ''), type: 'button', 'data-suz': k, text: ad[k], onclick: () => tkSuzSec(k)})));
@@ -2194,7 +2230,7 @@ async function tkAc(id) {
   $('#tkYaz').replaceChildren(TK.yaz.ta, TK.yaz.ek.node, el('div', {class: 'row'}, TK.yaz.btn));
   tkCiz(); tkOxu(t);
   const m = document.querySelector('main'); m.scrollTop = m.scrollHeight;
-  if (tkRol(t) === 'isci' && t.st === 'gonderildi') tkEmr(id, 'gordu', {}).catch(() => {});       // açanda avtomatik «Gördü»
+  if (tkIcraci(t) && t.st === 'gonderildi') tkEmr(id, 'gordu', {}).catch(() => {});       // açanda avtomatik «Gördü»
 }
 function tkGeri() { TK.cari = null; TK.yaz = null; tkCiz(); tkNav(); window.scrollTo(0, 0); document.querySelector('main').scrollTop = 0; }
 function tkOxu(t) {                                                        // çata/hadisələrə baxıldı
@@ -2207,7 +2243,9 @@ function tkMetnHadise(e) {                                                 // si
   if (e.k === 'aldi' && d.eta) m += ` (vəd: ${tkTarix(d.eta)})`;
   if (['deadline', 'uzat_razi'].includes(e.k) && d.yeni !== undefined) m += `: ${d.yeni ? tkTarix(d.yeni) : 'müddət götürüldü'}`;
   if (e.k === 'uzat_sorgu' && d.yeni) m += ` — yeni: ${tkTarix(d.yeni)}`;
-  return `${tkQisa(e.at)} · ${m}` + (e.note && !['msg', 'hazir', 'bitdi', 'geri', 'yarat'].includes(e.k) ? ' — ' + e.note : '');
+  if (e.k === 'yonlendir_razi' || e.k === 'yonlendir') m += `: ${d.from_ad || '?'} → ${d.to_ad || '?'}` + ((d.say || 0) > 1 ? ` (${d.say}-ci dəfə)` : '');
+  else if ((e.k === 'yonlendir_red' || e.k === 'yonlendir_cek') && d.kim_ad) m += ` (→ ${d.kim_ad})`;
+  return `${tkQisa(e.at)} · ${m}` + (e.note && !['msg', 'hazir', 'bitdi', 'geri', 'yarat', 'yonlendir_sorgu'].includes(e.k) ? ' — ' + e.note : '');
 }
 function tkTarixce(t) {
   const me = tkMe(), o = [];
@@ -2224,6 +2262,8 @@ function tkTarixce(t) {
     } else if (['hazir', 'bitdi'].includes(e.k)) {
       o.push(el('div', {class: 'tkr'}, el('b', {text: e.k === 'bitdi' ? `${e.by_ad} bitirdi` : `${e.by_ad} hazır etdi — hesabat:`}), e.note ? el('div', {class: 'tkn', text: e.note}) : null,
         fl.length ? el('div', {class: 'tkfl'}, fl) : null, el('small', {text: tkQisa(e.at)})));
+    } else if (e.k === 'yonlendir_sorgu') {
+      o.push(el('div', {class: 'tkr geri'}, el('b', {text: `${e.by_ad} yönləndirmə istədi → ${(e.data && e.data.kim_ad) || '?'} — səbəb:`}), el('div', {class: 'tkn', text: e.note || ''}), el('small', {text: tkQisa(e.at)})));
     } else if (e.k === 'geri') {
       o.push(el('div', {class: 'tkr geri'}, el('b', {text: `Geri qaytarıldı${(e.data && e.data.say) ? ' (' + e.data.say + '-ci dəfə)' : ''}:`}), el('div', {class: 'tkn', text: e.note}), el('small', {text: `${e.by_ad} · ${tkQisa(e.at)}`})));
     } else o.push(el('div', {class: 'tksys', text: tkMetnHadise(e)}));
@@ -2239,12 +2279,13 @@ function tkDetalCiz() {
   $('#tkBas').replaceChildren(...tkAt(
     el('button', {class: 'lnk', type: 'button', id: 'tkGeri', text: '‹ Siyahı', onclick: tkGeri}),
     el('div', {class: 'ad', text: t.title}),
-    el('div', {class: 'alt', text: `${t.no} · ${t.self ? 'Özümə (şəxsi)' : t.by_ad + ' → ' + t.to_ad} · ${tkTarix(t.c)}`}),
+    el('div', {class: 'alt', text: `${t.no} · ${t.self ? 'Özümə (şəxsi)' : tkOzumeResmi(t) ? 'Özümə (rəsmi)' : t.by_ad + ' → ' + t.to_ad} · ${tkTarix(t.c)}`}),
     el('div', {class: 'tkm0'}, el('span', {class: 'tks ' + t.st, text: TK_ST[t.st]}), t.pri !== 'adi' ? el('span', {class: 'tkp ' + t.pri, text: TK_PRI[t.pri]}) : null,
-      t.geri ? el('span', {class: 'nis', text: `geri qaytarılıb ×${t.geri}`}) : null),
+      t.geri ? el('span', {class: 'nis', text: `geri qaytarılıb ×${t.geri}`}) : null, t.yonl_say ? el('span', {class: 'nis', text: `↪ ${t.yonl_say} dəfə yönləndirilib`}) : null),
     t.dl ? el('div', {class: 'tkd ' + ton, text: `⏱ Müddət: ${tkTarix(t.dl)}` + (dt && ton !== 'bitib' ? ` — ${dt}` : '')}) : null,
     t.eta && !t.self ? el('div', {class: 'alt', text: `İşçinin vədi: ${tkTarix(t.eta)}`}) : null,
     t.uzat ? el('div', {class: 'xeta', text: `⏳ Müddət uzatma gözləyir: ${tkTarix(t.uzat)}`}) : null,
+    tkYonl(t) ? el('div', {class: 'xeta', id: 'tkYonlBanner', text: `↪ Yönləndirmə gözlənilir → ${t.yonl_ad || '?'} · tapşırıq qərar verilənədək ${t.to_ad || ''}-də qalır` + (t.yonl_sebeb ? ` (səbəb: ${t.yonl_sebeb.length > 120 ? t.yonl_sebeb.slice(0, 120) + '…' : t.yonl_sebeb})` : '')}) : null,
     zencir,
     emr.length ? el('div', {class: 'tkb'}, ...emr.map(([k, y, s]) => el('button', {class: 'b' + (s === 'esas' ? ' esas' : s === 'tehluke' ? ' tehluke' : ''), type: 'button', 'data-emr': k, text: y, onclick: () => tkEmrAc(t, k)}))) : null));
   $('#tkTarix').replaceChildren(...tkTarixce(t)); $('#tkTarix').dataset.say = String(h.length);
@@ -2288,16 +2329,30 @@ async function tkSil(t) {                                                 // 0.3
     window.scrollTo(0, 0); document.querySelector('main').scrollTop = 0;
   } catch (e) { toast(e.kod === 'KOHNE' ? 'Silmək üçün mərkəz hələ yenilənməyib (administratora deyin).' : e.message, 5); }
 }
-function tkEmrAc(t, emr) {
+async function tkKimlerYukle() {                                          // yönləndirmə hədəfləri / yeni tapşırıq üçün (api_tsk_kimler)
+  if (!TK.kimler) TK.kimler = (await api('api_tsk_kimler', tok())).rows || [];
+  return TK.kimler;
+}
+const tkHedefler = t => (TK.kimler || []).filter(k => ['admin', 'anbardar'].includes(k.role) && k.id !== t.to && k.id !== t.by);
+async function tkEmrAc(t, emr) {
   if (emr === 'sil') return tkSil(t);
-  if (emr === 'basla') return tkEmrGonder(t, emr, {});
+  if (emr === 'basla' || emr === 'yonlendir_cek') return tkEmrGonder(t, emr, {});
+  if (['yonlendir_sorgu', 'yonlendir', 'yonlendir_basqa'].includes(emr)) {
+    try { await tkKimlerYukle(); } catch (e) { toast(e.message, 4); return; }
+    if (!tkHedefler(t).length) { toast('Yönləndirmək üçün başqa işçi yoxdur.', 3.5); return; }
+  }
   if (emr === 'qebul') return sorus(`${t.no} qəbul edilsin? Tapşırıq arxivə düşəcək.`, 'Qəbul et', 'Xeyr').then(b => b && tkEmrGonder(t, emr, {}));
   if (emr === 'bitdi') return sorus(`${t.no} bitdi? Tapşırıq arxivə düşəcək.`, 'Bitdi', 'Xeyr').then(b => b && tkEmrGonder(t, emr, {}));
   const kim = yeniUuid(), xeta = el('div', {class: 'xeta'});
   const cfg = {
     aldi: {bas: 'İşi aldım', tarix: ['eta', 'Nə vaxta qədər edəcəksiniz?', false], metn: ['Qeyd', false], btn: 'İşi aldım'},
     hazir: {bas: 'Hazırdır — hesabat', metn: ['Hesabat: nə edildi, nəticə nədir? (məcburidir)', true], fayl: true, btn: 'Hazırdır'},
-    uzat: {bas: 'Müddət uzat', tarix: ['deadline', 'Yeni müddət', true], metn: ['Səbəb', false], btn: 'Sorğu göndər'},
+    uzat: {bas: 'Müddət uzat', izah: `Cari müddət: ${t.dl ? tkTarix(t.dl) : 'yoxdur'}. Qərar verən razılaşsa deadline dəyişəcək. Səbəbi yazın.`, tarix: ['deadline', 'Yeni müddət', true], metn: ['Səbəb (məcburidir)', true], btn: 'Sorğu göndər'},
+    yonlendir_sorgu: {bas: 'Başqasına yönləndir', izah: 'Bu tapşırığı başqa işçiyə vermək istəyirsiniz. Qərarı admin verir; o vaxta qədər tapşırıq sizdə qalır. Səbəbi yazın.', hedef: true, metn: ['Niyə yönləndirmək istəyirsiniz? (məcburidir)', true], btn: 'Sorğu göndər'},
+    yonlendir: {bas: '↪ Yönləndir', izah: `Tapşırıq ${t.to_ad || ''}-dən götürülüb seçilən işçiyə verilir: müddət dəyişmir, çat və fayllar qalır, yeni işçi tapşırığı «Göndərildi» vəziyyətində görəcək.`, hedef: true, metn: ['Qeyd / səbəb', false], btn: 'Yönləndir'},
+    yonlendir_basqa: {bas: 'Başqasına ver', izah: `${t.to_ad || ''} bu tapşırığı ${t.yonl_ad || '?'}-ə yönləndirmək istəyir. Siz başqa işçi seçə bilərsiniz.`, hedef: true, metn: ['Qeyd', false], btn: 'Yönləndir'},
+    yonlendir_razi: {bas: 'Yönləndirməyə razıyam', izah: `${t.to_ad || ''} → ${t.yonl_ad || '?'}. Səbəb: ${t.yonl_sebeb || '—'}. Müddət dəyişmir, çat və fayllar qalır.`, metn: ['Qeyd', false], btn: 'Razıyam'},
+    yonlendir_red: {bas: 'Yönləndirməni rədd et', izah: `Tapşırıq ${t.to_ad || ''}-də qalır. İşçiyə bildiriş gedəcək.`, metn: ['Səbəb', false], btn: 'Rədd et', tehluke: true},
     geri: {bas: 'Geri qaytar', metn: ['Səbəb (məcburidir) — işçi bunu görəcək', true], btn: 'Geri qaytar'},
     legv: {bas: 'Ləğv et', metn: ['Səbəb', false], btn: 'Ləğv et', tehluke: true},
     ac: {bas: 'Yenidən aç', metn: ['Qeyd', false], btn: 'Yenidən aç'},
@@ -2311,6 +2366,7 @@ function tkEmrAc(t, emr) {
   S2.metn = cfg.metn ? el('textarea', {id: 'tkFMetn', rows: 3, placeholder: cfg.metn[1] ? 'Mütləq yazın' : 'İstəyə bağlı'}) : null;
   S2.tarix = cfg.tarix ? tkTarixSahe('tkFTarix', cfg.tarix[1], cfg.tarix[3], cfg.tarix[2]) : null;
   S2.ek = cfg.fayl ? tkEklenti(t.id) : null;
+  S2.hedef = cfg.hedef ? el('select', {id: 'tkFKim'}, el('option', {value: '', text: '— seçin —'}), tkHedefler(t).map(k => el('option', {value: String(k.id), text: k.ad + (k.role === 'admin' ? ' (admin)' : '')}))) : null;
   if (emr === 'redakte') {
     S2.ad = el('input', {id: 'tkFAd', value: t.title}); S2.metn = el('textarea', {id: 'tkFMetn', rows: 4}); S2.metn.value = t.body || '';
     S2.pri = el('select', {id: 'tkFPri'}, Object.keys(TK_PRI).map(k => el('option', {value: k, text: TK_PRI[k], selected: k === t.pri})));
@@ -2323,8 +2379,10 @@ function tkEmrAc(t, emr) {
       if (S2.ad.value.trim().length < 3) { xeta.textContent = 'Başlıq ən azı 3 simvol olmalıdır.'; return; }
       Object.assign(data, {title: S2.ad.value.trim(), body: metn, pri: S2.pri.value});
     } else {
+      if (S2.hedef && !S2.hedef.value) { xeta.textContent = 'Kimə yönləndirildiyini seçin.'; return; }
       if (cfg.metn && cfg.metn[1] && metn.length < 3) { xeta.textContent = 'Mətn yazın (ən azı 3 simvol).'; return; }
       if (metn) data.metn = metn;
+      if (S2.hedef) data.kim = Number(S2.hedef.value);
       if (cfg.tarix) {
         const v = $('#tkFTarix').value;
         if (deadlineBos) data[cfg.tarix[0]] = '';
@@ -2338,10 +2396,11 @@ function tkEmrAc(t, emr) {
       }
     }
     btn.disabled = true;
-    try { await tkEmrGonder(t, emr, data, true); pdBagla(); } catch (e) { xeta.textContent = e.message; } finally { btn.disabled = false; }
+    try { await tkEmrGonder(t, emr === 'yonlendir_basqa' ? 'yonlendir_razi' : emr, data, true); pdBagla(); } catch (e) { xeta.textContent = e.message; } finally { btn.disabled = false; }
   };
   pdAc(el('form', {novalidate: '', onsubmit: ev => { ev.preventDefault(); gonder(false); }},
-    el('div', {class: 'kart'}, el('div', {class: 'ad', text: cfg.bas}), el('div', {class: 'alt', text: `${t.no} · ${t.title}`}),
+    el('div', {class: 'kart'}, el('div', {class: 'ad', text: cfg.bas}), el('div', {class: 'alt', text: `${t.no} · ${t.title}`}), cfg.izah ? el('div', {class: 'qeyd', text: cfg.izah}) : null,
+      S2.hedef ? el('label', {class: 'sahe'}, 'Kimə?', S2.hedef) : null,
       S2.ad ? el('label', {class: 'sahe'}, 'Başlıq', S2.ad) : null, S2.pri ? el('label', {class: 'sahe'}, 'Vaciblik', S2.pri) : null,
       S2.tarix, S2.metn ? el('label', {class: 'sahe'}, emr === 'redakte' ? 'Tapşırığın mətni' : cfg.metn[0], S2.metn) : null,
       S2.ek ? el('div', {class: 'sahe'}, 'Fayl (şəkil, qısa video, Excel, Word, PDF) — istəyə bağlı', S2.ek.node) : null, xeta),
@@ -2355,23 +2414,27 @@ async function tkEmrGonder(t, emr, data, formdan) {
 }
 
 // ---- yeni tapşırıq (admin)
-async function tkYeniForm() {
-  if (tkMe().role !== 'admin') return;
-  if (!TK.kimler) { try { TK.kimler = (await api('api_tsk_kimler', tok())).rows || []; } catch (e) { toast(e.message, 4); return; } }
-  const me = tkMe(), kimler = TK.kimler.filter(x => x.id !== me.id), sec = new Set(), links = [];
-  let ozume = false, pri = 'adi';
-  const ad = el('input', {id: 'tkYAd', placeholder: 'Qısa başlıq (məs. 124-də Tamet daşını say)', maxlength: 200}), metn = el('textarea', {id: 'tkYMetn', rows: 4, placeholder: 'Ətraflı izah (istəyə bağlı)'});
+async function tkYeniForm(ilk) {                                           // 0.3.24: admin də, anbardar da yaza bilir; ilk = {ad, metn, d, vacib, qeyd} — Qeydlərim-dən «Tapşırığa çevir»
+  ilk = ilk || {};
+  const me = tkMe(), adm = me.role === 'admin';
+  if (!['admin', 'anbardar'].includes(me.role)) return;
+  try { await tkKimlerYukle(); } catch (e) { toast(e.message, 4); return; }
+  const kimler = TK.kimler.filter(x => x.id !== me.id && ['admin', 'anbardar'].includes(x.role) && (!ilk.qeyd || !adm || x.role === 'anbardar')), sec = new Set(), links = [];
+  let ozume = false, pri = ilk.vacib ? 'vacib' : 'adi';
+  const ad = el('input', {id: 'tkYAd', placeholder: 'Qısa başlıq (məs. 124-də Tamet daşını say)', maxlength: 200, value: ilk.ad || ''}), metn = el('textarea', {id: 'tkYMetn', rows: 4, placeholder: 'Ətraflı izah (istəyə bağlı)'});
+  metn.value = ilk.metn || '';
   const xeta = el('div', {class: 'xeta'}), kimYer = el('div', {class: 'tkkim'}), linkYer = el('div', {class: 'tklink'});
   const kimCiz = () => kimYer.replaceChildren(...kimler.map(u => el('button', {type: 'button', class: 'b' + (sec.has(u.id) ? ' sec' : ''), 'data-kim': u.id, text: u.ad,
       onclick: () => { ozume = false; sec.has(u.id) ? sec.delete(u.id) : sec.add(u.id); kimCiz(); }})),
-    el('button', {type: 'button', class: 'b' + (ozume ? ' sec' : ''), id: 'tkYOzume', text: 'Özümə (şəxsi)', onclick: () => { ozume = !ozume; if (ozume) sec.clear(); kimCiz(); }}));
+    adm ? null : el('button', {type: 'button', class: 'b' + (ozume ? ' sec' : ''), id: 'tkYOzume', text: 'Özümə (rəsmi tapşırıq — status zənciri + hesabat; admin görür)', onclick: () => { ozume = !ozume; if (ozume) sec.clear(); kimCiz(); }}));
   const priYer = el('div', {class: 'row filt'}), priCiz = () => priYer.replaceChildren(...Object.keys(TK_PRI).map(k => el('button', {type: 'button', class: 'b' + (pri === k ? ' sec' : ''), 'data-pri': k, text: TK_PRI[k], onclick: () => { pri = k; priCiz(); }})));
   const lCiz = () => linkYer.replaceChildren(...links.map((l, i) => el('span', {class: 'nis', text: (l.k === 'mal' ? '📦 ' : '🧾 ') + l.ad + '  ✕', onclick: () => { links.splice(i, 1); lCiz(); }})));
   const lMal = el('input', {id: 'tkYMal', placeholder: 'Mal adı (siyahıdan seçin)', autocomplete: 'off'}), lSen = el('input', {id: 'tkYSen', placeholder: 'Sənəd nömrəsi (məs. SL-000123)', autocomplete: 'off'});
   const elaveL = (inp, k) => { const v = inp.value.trim(); if (!v || links.length >= 10) return; links.push({k, ad: v}); inp.value = ''; lCiz(); };
-  const tarix = tkTarixSahe('tkYTarix', 'Deadline (Bakı vaxtı)', '', false);
+  const dl0 = !ilk.d ? '' : [ilk.d + 'T18:00', ilk.d + 'T23:59'].find(x => x >= tkIso(tkIndi())) || '';        // qeydin tarixi → deadline (keçmişdirsə boş)
+  const tarix = tkTarixSahe('tkYTarix', 'Deadline (Bakı vaxtı)', dl0, false);
   kimCiz(); priCiz();
-  const btn = el('button', {class: 'b esas', type: 'submit', id: 'tkYGonder', text: 'Göndər'});
+  const btn = el('button', {class: 'b esas', type: 'submit', id: 'tkYGonder', text: ilk.qeyd ? 'Tapşırıq et' : 'Göndər'});
   const gonder = async () => {
     xeta.textContent = '';
     if (ad.value.trim().length < 3) { xeta.textContent = 'Başlıq yazın (ən azı 3 simvol).'; return; }
@@ -2380,14 +2443,19 @@ async function tkYeniForm() {
     if (dl && tkT(dl + ':00') < tkIndi() - 300000) { xeta.textContent = 'Deadline keçmişdə ola bilməz.'; return; }
     btn.disabled = true;
     try {
-      const r = await api('api_tsk_yarat', tok(), {title: ad.value.trim(), body: metn.value.trim(), kimlere: [...sec], ozume, pri, deadline: dl, links, kimlik: yeniUuid()});
+      const par = {title: ad.value.trim(), body: metn.value.trim(), kimlere: [...sec], ozume, pri, deadline: dl, links};
+      const r = ilk.qeyd ? await api('api_qeyd_cevir', tok(), Object.assign({id: ilk.qeyd}, par)) : await api('api_tsk_yarat', tok(), Object.assign({kimlik: yeniUuid()}, par));
+      if (ilk.qeyd) qeBirlesdir({q: r.q || []}, false);
       tkBirlesdir({t: r.rows || [], e: [], f: []}, false); pdBagla(); await tkYenile(true);
+      if (ilk.qeyd) { QE.gor = false; qeSaxla(); }
       const row = (r.rows || [])[0];
       if (row && (r.rows || []).length === 1) tkAc(row.id); else { toast(`${(r.rows || []).length} tapşırıq göndərildi`, 2.5); tkCiz(); }
     } catch (e) { xeta.textContent = e.message; } finally { btn.disabled = false; }
   };
   pdAc(el('form', {novalidate: '', onsubmit: e => { e.preventDefault(); gonder(); }},
-    el('div', {class: 'kart'}, el('div', {class: 'ad', text: 'Yeni tapşırıq'}),
+    el('div', {class: 'kart'}, el('div', {class: 'ad', text: ilk.qeyd ? 'Qeydi tapşırığa çevir' : 'Yeni tapşırıq'}),
+      ilk.qeyd ? el('div', {class: 'qeyd', id: 'tkYXeb', text: adm ? 'Qeyd şəxsidir. Tapşırığa çevirəndə başlıq və mətn seçilən işçiyə də görünəcək.' : 'Qeyd şəxsidir. Tapşırığa çevirəndə başlıq və mətn adminə də görünəcək.'}) : null,
+      adm && !ilk.qeyd ? el('div', {class: 'qeyd', text: 'Şəxsi xatırlatma üçün «Qeydlərim» bölməsindən istifadə edin.'}) : null,
       el('label', {class: 'sahe'}, 'Başlıq', ad), el('label', {class: 'sahe'}, 'Mətn', metn),
       el('div', {class: 'sahe'}, 'Kimə?', kimYer), el('div', {class: 'sahe'}, 'Vaciblik', priYer), tarix,
       el('div', {class: 'sahe'}, 'Bağlantı (istəyə bağlı)', el('div', {class: 'axr'}, lMal, el('button', {class: 'b', type: 'button', text: '+', onclick: () => elaveL(lMal, 'mal')})), yazdiqcaSiyahi(lMal, () => (S.db ? S.db.mallar.map(m => m.a) : []), 6),
@@ -2395,8 +2463,198 @@ async function tkYeniForm() {
     el('div', {class: 'row'}, el('button', {class: 'b', type: 'button', text: 'Ləğv', onclick: pdBagla}), btn)));
   setTimeout(() => ad.focus(), 80);
 }
+// ---------------------------------------------------------------- QEYDLƏRİM (0.3.24 · mərkəz sql/041 · 09.12 istifadəçi: «özümə qeydiyyat — adı Qeydlərim»)
+// Şəxsi yüngül siyahı «Tapşırıqlar» bölməsinin içində: bir sətir yaz → Enter; istəyə görə tarix və ☆ vacib. «Görüləcəklər» (Gecikib / Bu gün / Tezliklə / Tarixsiz)
+// və «Görülənlər» (heç vaxt silinmir, geri qaytarıla bilir). Qeyd YALNIZ sahibinə görünür (admin də başqasınınkını görmür). Mərkəzdə 041 yoxdursa bölmə görünmür.
+const QE = {hazir: null, uid: null, rev: 0, q: {}, yuk: false, yoxT: 0, gor: false, tab: 'aciq', soz: '', bitSay: 30, yaz: {tarix: '', vacib: false, kim: null, sig: ''}};
+const QE_QRUP = [['gecikib', 'Gecikib'], ['bugun', 'Bu gün'], ['tezlikle', 'Tezliklə'], ['tarixsiz', 'Tarixsiz']];
+const QE_AY = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avq', 'sen', 'okt', 'noy', 'dek'];
+const qeBugun = () => tkIso(tkIndi()).slice(0, 10);                         // mərkəzin saatı ilə (telefonun saatı yanlış olsa da düz)
+const qeGun = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+function qeTarixAd(d) {
+  if (!d) return '';
+  const b = qeBugun();
+  if (d === b) return 'Bu gün'; if (d === qeGun(b, 1)) return 'Sabah'; if (d === qeGun(b, -1)) return 'Dünən';
+  return `${+d.slice(8, 10)} ${QE_AY[+d.slice(5, 7) - 1]}` + (d.slice(0, 4) !== b.slice(0, 4) ? ' ' + d.slice(0, 4) : '');
+}
+function qeQrup(q) { if (!q.d) return 'tarixsiz'; const b = qeBugun(); return q.d < b ? 'gecikib' : q.d === b ? 'bugun' : 'tezlikle'; }
+const qeSira = (a, b) => (b.v ? 1 : 0) - (a.v ? 1 : 0) || String(a.d || '9999-99-99').localeCompare(String(b.d || '9999-99-99')) || String(a.c || '').localeCompare(String(b.c || '')) || a.id - b.id;
+function qeSayac() {
+  const d = {gecikib: 0, bugun: 0, tezlikle: 0, tarixsiz: 0, aciq: 0, bitdi: 0};
+  for (const x of Object.values(QE.q)) { if (x.x) { d.bitdi++; continue; } d.aciq++; d[qeQrup(x)]++; }
+  return d;
+}
+const qeNisan = () => { if (QE.hazir !== true) return 0; const c = qeSayac(); return c.gecikib + c.bugun; };
+const qeUyur = (x, ws) => { const h = norm((x.t || '') + ' ' + (x.b || '') + ' ' + (x.tn || '')); return ws.every(w => h.includes(w)); };
+
+function qeSifirla() { QE.hazir = null; QE.rev = 0; QE.q = {}; QE.gor = false; QE.tab = 'aciq'; QE.soz = ''; QE.bitSay = 30; QE.yaz = {tarix: '', vacib: false, kim: null, sig: ''}; }
+function qeYukle(d) {
+  if (!d) return;
+  QE.hazir = d.hazir === true ? true : null; QE.uid = d.uid || null; QE.rev = d.rev || 0;
+  QE.q = Object.fromEntries((d.q || []).map(x => [x.id, x]));
+}
+let qeSaxT = 0;
+function qeSaxla() { clearTimeout(qeSaxT); qeSaxT = setTimeout(() => KV.set('qeyd', {hazir: QE.hazir === true, uid: QE.uid, rev: QE.rev, q: Object.values(QE.q)}), 400); }
+function qeBirlesdir(r, ilk) {                                             // → dəyişiklik oldumu
+  let dey = !!ilk;
+  if (ilk) QE.q = {};
+  for (const x of r.q || []) {
+    if (x.s) { if (QE.q[x.id]) dey = true; delete QE.q[x.id]; continue; }  // məzar daşı (silinib) — surətdən çıxır
+    if (JSON.stringify(QE.q[x.id]) !== JSON.stringify(x)) dey = true;
+    QE.q[x.id] = x;
+  }
+  return dey;
+}
+async function qeYenile(sakit) {
+  if (!S.giris || QE.yuk) return;
+  if (QE.hazir === false && Date.now() - QE.yoxT < TK_KOHNE_GOZLE) return;
+  const me = tkMe();
+  if (QE.uid !== me.id) { qeSifirla(); QE.uid = me.id; }                   // başqa istifadəçi — əvvəlkinin qeydləri qalmasın
+  QE.yuk = true;
+  try {
+    let dey = false;
+    for (let i = 0; i < 40; i++) {                                         // 500-dən çoxdursa səhifə-səhifə
+      const r = await api('api_qeyd_pull', tok(), QE.rev), evvel = QE.rev;
+      QE.hazir = true; if (qeBirlesdir(r, !!r.ilk)) dey = true;
+      QE.rev = r.max_rev || 0; if (r.now) TK.fark = tkT(r.now) - Date.now();
+      if (!r.daha || QE.rev <= evvel) break;
+    }
+    if (dey) qeSaxla();
+    tkNav(); if (dey || QE.dq !== Math.floor(Date.now() / 60000)) { QE.dq = Math.floor(Date.now() / 60000); tkCiz(); }
+  } catch (e) {
+    if (e.kod === 'KOHNE' || e.kod === 'RIGHT') { QE.hazir = false; QE.yoxT = Date.now(); QE.gor = false; tkNav(); tkCiz(); }
+    else if (e.kod === 'AUTH') { if (!sakit) girisForm('Sessiya bitib — yenidən daxil olun.'); }
+    else if (!sakit) toast(e.message, 4);
+  } finally { QE.yuk = false; }
+}
+async function qeEmr(p) {                                                  // əmr → mərkəz → yerli surət dərhal yenilənir
+  if (navigator.onLine === false) throw new ApiXeta('OFFLINE', 'İnternet yoxdur — qeyd əməlləri internet olanda göndərilir (yazdığınız mətn xanada qalır).');
+  const r = await api('api_qeyd_emel', tok(), p);
+  qeBirlesdir({q: r.q || []}, false); qeSaxla(); tkNav(); tkCiz();
+  return r;
+}
+
+// ---- ekran
+function tkTabCiz() {
+  const t = $('#tkTabs'), goster = QE.hazir === true && !TK.cari; t.hidden = !goster; if (!goster) return;
+  const d = tkSayac().diqqet, n = qeNisan();
+  t.replaceChildren(
+    el('button', {class: 'b' + (QE.gor ? '' : ' sec'), type: 'button', 'data-tab': 'tsk', text: 'Tapşırıqlar' + (d ? ` (${d})` : ''), onclick: () => tkTabSec(false)}),
+    el('button', {class: 'b' + (QE.gor ? ' sec' : ''), type: 'button', 'data-tab': 'qeyd', text: 'Qeydlərim' + (n ? ` (${n})` : ''), onclick: () => tkTabSec(true)}));
+}
+function tkTabSec(qe) { QE.gor = qe; if (qe) { TK.cari = null; TK.yaz = null; } tkCiz(); if (qe && S.giris) qeYenile(true); window.scrollTo(0, 0); document.querySelector('main').scrollTop = 0; }
+function qeIskelet() {
+  const v = $('#qeSeh'); if (v.dataset.qurulu) return; v.dataset.qurulu = '1';
+  const yaz = el('input', {id: 'qeYaz', placeholder: 'Yeni qeyd yazın…', maxlength: 500, autocomplete: 'off', enterkeyhint: 'done'});
+  yaz.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); qeElave(); } });
+  const tarix = el('input', {id: 'qeTarix', type: 'date', 'aria-label': 'Tarix seç'});
+  tarix.addEventListener('change', () => { QE.yaz.tarix = tarix.value || ''; qeYazCiz(); });
+  const ax = el('input', {id: 'qeAxtar', type: 'search', placeholder: 'Axtar: qeyd, ətraflı, tapşırıq nömrəsi…', autocomplete: 'off', enterkeyhint: 'search'});
+  ax.addEventListener('input', () => { QE.soz = ax.value; QE.bitSay = 30; qeListeCiz(); });
+  const chip = (id, yazi, f) => el('button', {class: 'b', type: 'button', id, text: yazi, onclick: f});
+  v.replaceChildren(
+    el('div', {class: 'kart', id: 'qeKart'}, yaz,
+      el('div', {class: 'row filt', id: 'qeCh'},
+        chip('qeBugun', 'Bu gün', () => { QE.yaz.tarix = QE.yaz.tarix === qeBugun() ? '' : qeBugun(); qeYazCiz(); }),
+        chip('qeSabah', 'Sabah', () => { const sb = qeGun(qeBugun(), 1); QE.yaz.tarix = QE.yaz.tarix === sb ? '' : sb; qeYazCiz(); }),
+        chip('qeVacib', '☆ Vacib', () => { QE.yaz.vacib = !QE.yaz.vacib; qeYazCiz(); })),
+      el('div', {class: 'row'}, tarix, el('button', {class: 'b esas', type: 'button', id: 'qeElave', text: 'Əlavə et', onclick: qeElave})),
+      el('div', {class: 'qeyd', id: 'qeIpucu'})),
+    el('div', {id: 'qeTab', class: 'row filt'}), ax, el('div', {id: 'qeBos', class: 'qeyd'}), el('div', {id: 'qeSiy'}));
+}
+function qeYazCiz() {
+  const y = QE.yaz;
+  $('#qeBugun').classList.toggle('sec', y.tarix === qeBugun()); $('#qeSabah').classList.toggle('sec', y.tarix === qeGun(qeBugun(), 1));
+  $('#qeVacib').classList.toggle('sec', y.vacib); $('#qeVacib').textContent = y.vacib ? '★ Vacib' : '☆ Vacib';
+  $('#qeTarix').value = y.tarix || ''; $('#qeIpucu').textContent = y.tarix ? '' : 'Tarix yazmasanız «Tarixsiz» qrupuna düşür';
+}
+function qeCiz() { qeIskelet(); qeYazCiz(); qeListeCiz(); }
+function qeTabSec(k) { QE.tab = k; QE.bitSay = 30; qeListeCiz(); }
+function qeSetir(x) {
+  const biten = !!x.x, gr = qeQrup(x), m = [];
+  if (biten) m.push(el('span', {text: 'Görüldü ' + tkQisa(x.x)}));
+  else if (x.d) m.push(el('span', {class: 'qetar ' + gr, text: (gr === 'gecikib' ? 'Gecikib · ' : '') + qeTarixAd(x.d)}));
+  if (x.b) m.push(el('span', {text: '📝 ətraflı'}));
+  if (x.tn) m.push(el('span', {class: 'nis', text: '➜ ' + x.tn}));
+  return el('div', {class: 'qek' + (biten ? ' bit' : ''), 'data-qid': x.id},
+    el('button', {class: 'qeok', type: 'button', 'data-qok': x.id, 'aria-label': biten ? 'Geri qaytar' : 'Görüldü', text: biten ? '↩' : '○', onclick: () => qeBitdi(x.id, !biten)}),
+    el('button', {class: 'qetx', type: 'button', 'data-qac': x.id, onclick: () => qeSheet(x.id)}, el('div', {class: 't', text: (x.v ? '★ ' : '') + x.t}), m.length ? el('div', {class: 'm'}, m) : null));
+}
+function qeListeCiz() {
+  const sy = qeSayac(), ws = norm(QE.soz).split(' ').filter(Boolean), aciq = QE.tab === 'aciq', k = [];
+  $('#qeTab').replaceChildren(
+    el('button', {class: 'b' + (aciq ? ' sec' : ''), type: 'button', 'data-qt': 'aciq', text: `Görüləcəklər (${sy.aciq})`, onclick: () => qeTabSec('aciq')}),
+    el('button', {class: 'b' + (aciq ? '' : ' sec'), type: 'button', 'data-qt': 'biten', text: `Görülənlər (${sy.bitdi})`, onclick: () => qeTabSec('biten')}));
+  let say = 0;
+  if (aciq) {
+    const qr = {gecikib: [], bugun: [], tezlikle: [], tarixsiz: []};
+    for (const x of Object.values(QE.q)) if (!x.x && (!ws.length || qeUyur(x, ws))) qr[qeQrup(x)].push(x);
+    for (const [g, ad] of QE_QRUP) if (qr[g].length) { qr[g].sort(qeSira); say += qr[g].length; k.push(el('div', {class: 'qegr ' + g, text: `${ad} (${qr[g].length})`}), ...qr[g].map(qeSetir)); }
+  } else {
+    const b = Object.values(QE.q).filter(x => x.x && (!ws.length || qeUyur(x, ws))).sort((a, c) => String(c.x).localeCompare(String(a.x)) || c.id - a.id);
+    say = b.length; k.push(...b.slice(0, QE.bitSay).map(qeSetir));
+    if (b.length > QE.bitSay) k.push(el('button', {class: 'b', type: 'button', id: 'qeDaha', text: `Daha çox göstər (${b.length - QE.bitSay} qalıb)`, onclick: () => { QE.bitSay += 30; qeListeCiz(); }}));
+  }
+  $('#qeBos').textContent = say ? '' : ws.length ? 'Heç nə tapılmadı.'
+    : aciq ? (sy.bitdi ? 'Hamısı görülüb ✓' : 'Görüləcək qeyd yoxdur. Yuxarıdakı xanaya yazıb Enter basın.') : 'Hələ görülən qeyd yoxdur. Qeydin yanındakı dairəyə toxunanda burada görünəcək.';
+  $('#qeSiy').replaceChildren(...k);
+}
+
+// ---- əməllər
+async function qeElave() {
+  const inp = $('#qeYaz'), txt = inp.value.trim(); if (!txt) return;
+  const y = QE.yaz, sig = txt + '|' + y.tarix + '|' + y.vacib;
+  if (!y.kim || y.sig !== sig) { y.kim = yeniUuid(); y.sig = sig; }          // eyni qeydin təkrar cəhdi (cavab gəlməyibsə) — mərkəz yenisini yaratmır
+  const btn = $('#qeElave'); btn.disabled = true;
+  try {
+    await qeEmr({emr: 'elave', txt, tarix: y.tarix || '', vacib: y.vacib, kimlik: y.kim});
+    inp.value = ''; QE.yaz = {tarix: '', vacib: false, kim: null, sig: ''}; QE.tab = 'aciq'; QE.soz = ''; $('#qeAxtar').value = ''; qeYazCiz(); qeListeCiz();
+  } catch (e) { toast(e.message, 4); } finally { btn.disabled = false; }
+}
+async function qeBitdi(id, bitdi) { try { await qeEmr({emr: bitdi ? 'bitdi' : 'geri', id}); } catch (e) { toast(e.message, 4); } }
+function qeSheet(id) {
+  const q = QE.q[id]; if (!q) return;
+  if (q.x) {                                                               // görülən: yalnız baxış + geri qaytar
+    pdAc(el('div', {},
+      el('div', {class: 'kart'}, el('div', {class: 'ad', text: q.t}), q.b ? el('div', {class: 'tkn', text: q.b}) : null,
+        el('div', {class: 'alt', text: 'Görüldü ' + tkTarix(q.x) + (q.tn ? ' · tapşırığa çevrilib: ' + q.tn : '')})),
+      el('div', {class: 'row'}, el('button', {class: 'b', type: 'button', text: 'Bağla', onclick: pdBagla}),
+        q.ti ? el('button', {class: 'b', type: 'button', id: 'qeGet', text: '➜ Tapşırığa get', onclick: () => { pdBagla(); QE.gor = false; tkAc(q.ti); }}) : null,
+        el('button', {class: 'b esas', type: 'button', id: 'qeGeri', text: '↩ Geri qaytar', onclick: () => { pdBagla(); qeBitdi(q.id, false); }}))));
+    return;
+  }
+  const txt = el('input', {id: 'qeFTxt', maxlength: 500, value: q.t}), body = el('textarea', {id: 'qeFBody', rows: 4, maxlength: 4000, placeholder: 'Ətraflı (istəyə bağlı)'}); body.value = q.b || '';
+  const tarix = el('input', {id: 'qeFTarix', type: 'date', value: q.d || ''}), xeta = el('div', {class: 'xeta'});
+  let vacib = !!q.v;
+  const vb = el('button', {class: 'b' + (vacib ? ' sec' : ''), type: 'button', id: 'qeFVacib', text: vacib ? '★ Vacib' : '☆ Vacib', onclick: () => { vacib = !vacib; vb.classList.toggle('sec', vacib); vb.textContent = vacib ? '★ Vacib' : '☆ Vacib'; }});
+  const sb = (yazi, f) => el('button', {class: 'b', type: 'button', text: yazi, onclick: f});
+  const saxla = el('button', {class: 'b esas', type: 'submit', id: 'qeFSaxla', text: 'Yadda saxla'});
+  pdAc(el('form', {novalidate: '', onsubmit: async ev => {
+      ev.preventDefault(); xeta.textContent = '';
+      const t = txt.value.trim(); if (!t) { xeta.textContent = 'Qeyd boş ola bilməz.'; return; }
+      saxla.disabled = true;
+      try { await qeEmr({emr: 'deyis', id: q.id, txt: t, body: body.value.trim(), tarix: tarix.value || '', vacib}); pdBagla(); } catch (e) { xeta.textContent = e.message; } finally { saxla.disabled = false; }
+    }},
+    el('div', {class: 'kart'}, el('div', {class: 'ad', text: 'Qeydi düzəlt'}),
+      el('label', {class: 'sahe'}, 'Qeyd', txt), el('label', {class: 'sahe'}, 'Ətraflı', body),
+      el('div', {class: 'sahe'}, 'Tarix', el('div', {class: 'axr'}, tarix, sb('Tarixi sil', () => { tarix.value = ''; }))),
+      el('div', {class: 'sahe'}, vb), xeta),
+    el('div', {class: 'row'}, sb('Ləğv', pdBagla), saxla),
+    el('div', {class: 'row'}, sb('➜ Tapşırığa çevir…', () => { pdBagla(); qeCevir(q.id); }),
+      el('button', {class: 'b tehluke', type: 'button', id: 'qeFSil', text: '🗑 Sil…', onclick: async () => {
+        if (!await sorus(`«${q.t.slice(0, 60)}» silinsin? Geri qaytarmaq olmaz.`, 'Sil', 'Xeyr')) return;
+        try { await qeEmr({emr: 'sil', id: q.id}); pdBagla(); } catch (e) { xeta.textContent = e.message; }
+      }}))));
+  setTimeout(() => txt.focus(), 80);
+}
+function qeCevir(id) {                                                     // qeyd → tapşırıq: admin → anbardar; işçi → admin / iş yoldaşı / «Özümə (rəsmi)»
+  const q = QE.q[id]; if (!q || q.x) return;
+  const t = q.t || '', b = (q.b || '').trim(), uzun = t.length > 200;       // mərkəzlə eyni qayda: başlıq ≤ 200, qalanı mətnə
+  return tkYeniForm({qeyd: q.id, ad: uzun ? t.slice(0, 200).trimEnd() : t, metn: uzun ? t + (b ? '\n' + b : '') : b, d: q.d || '', vacib: !!q.v});
+}
+
 setInterval(() => {                                                        // «Tapşırıq» səhifəsi açıqdırsa: 15 san-dən bir yeni məlumat (qalan vaxt sayğacı da dəqiqədə bir yenilənir)
-  if (!document.hidden && S.giris && navigator.onLine !== false && document.querySelector('.v.sec').id === 'v-tapsiriq') tkYenile(true);
+  if (!document.hidden && S.giris && navigator.onLine !== false && document.querySelector('.v.sec').id === 'v-tapsiriq') { tkYenile(true); qeYenile(true); }
 }, 15000);
 
 // ---------------------------------------------------------------- ÜMUMİ ÇAT (0.3.23 · mərkəz sql/040 · 09.12 istifadəçi: «ümumi çat — hamı ilə və şəxsi söhbətlər, telefonda da»)
