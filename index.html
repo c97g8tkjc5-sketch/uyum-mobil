@@ -114,6 +114,21 @@ textarea { min-height: 70px; resize: vertical; }
 .qetar.gecikib { color: var(--qr); font-weight: 600; } .qetar.bugun { color: var(--mt); font-weight: 600; }
 #qeKart .row { margin-top: 8px; } #qeKart .row input[type=date] { flex: 1; min-width: 0; } #qeCh .b.sec, #qeTab .b.sec, #tkTabs .b.sec { background: var(--y); border-color: var(--y); color: #fff; font-weight: 600; }
 #tkTabs { margin: 0 0 10px; } #tkTabs .b { flex: 1; }
+/* qeyd səhifəsi (0.3.25) */
+.qefs { border: 0; padding: 0; margin: 0; min-width: 0; } .qefs:disabled { opacity: .72; }
+.qeb { display: flex; gap: 8px; align-items: center; margin: 8px 0; } .qeb > * { min-width: 0; } .qeb input[type=date], .qeb input[type=time], .qeb select { flex: 1; }
+.qeb .b { flex: none; min-height: 40px; padding: 0 12px; font-size: 14px; } .qeb .b.sec, .qeh .b.sec { background: var(--y); border-color: var(--y); color: #fff; font-weight: 600; }
+.qeh { display: flex; gap: 8px; margin: 8px 0; flex-wrap: wrap; } .qeh .b { min-height: 40px; font-size: 14px; }
+.qer { display: flex; gap: 10px; margin: 8px 0; align-items: center; } .qer .nok { width: 34px; height: 34px; border-radius: 17px; border: 2px solid transparent; flex: none; padding: 0; min-height: 0; cursor: pointer; }
+.qer .nok.sec { border-color: var(--mt); } .qeb2 { font-weight: 650; margin: 14px 0 4px; font-size: 14.5px; }
+.qead { display: flex; gap: 8px; align-items: center; margin: 4px 0; } .qead input[type=checkbox], .qeck input { width: 24px; min-height: 24px; height: 24px; flex: none; padding: 0; }
+.qead input[type=text] { flex: 1; min-height: 42px; } .qead .lnk { flex: none; min-width: 36px; min-height: 36px; } .qead.bit input[type=text] { text-decoration: line-through; color: var(--boz); }
+.qeck { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0; font-size: 14.5px; } .qeck input { margin-top: 2px; }
+.qebg { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; } .qebg .nis { cursor: pointer; padding: 6px 10px; }
+.qetop { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin: 0 0 8px; } .qetop .b { min-height: 40px; flex: none; }
+#qeDYaz { position: static; padding-bottom: 6px; }                                         /* qeyd səhifəsi uzun formdur — yapışqan yazı xanası ekranın dörddə birini örtürdü */
+#qeDAd { font-weight: 650; font-size: 18px; } #qeDCat { padding-bottom: 6px; } #qeDCat .tkm .lnk { display: block; margin-top: 4px; font-size: 12px; color: var(--boz); }
+.qek[data-rg] { border-left-width: 5px; }
 /* çat (0.3.23) */
 nav.sx button { font-size: 11px; letter-spacing: -.2px; } nav.sx i { right: 0; }
 .chk .t { display: flex; gap: 8px; align-items: center; justify-content: space-between; } .chk .m { flex-wrap: nowrap; justify-content: space-between; } .chk .chon { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
@@ -172,7 +187,7 @@ nav.sx button { font-size: 11px; letter-spacing: -.2px; } nav.sx i { right: 0; }
 <datalist id="dlTey"></datalist><datalist id="dlKont"></datalist>
 <script>
 'use strict';
-const SURUM = '0.3.24 · 10.12.2026';
+const SURUM = '0.3.25 · 10.12.2026';
 const LIB = 'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.3/dist/iife/ponyfill.min.js';
 const FORMATLAR = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code', 'data_matrix'];
 const NOV_AD = {MEDAXIL: 'Mədaxil', MEXARIC: 'Çıxış'};
@@ -400,7 +415,7 @@ function girisForm(mesaj) {
 async function cixis() {
   if (!await sorus('Hesabdan çıxılsın? Göndərilməmiş sənədlər telefonda qalır.', 'Çıx', 'Ləğv')) return;
   const t = tok(); S.giris = null; await saxla('giris');
-  tkSifirla(); KV.set('tsk', null); TK.th = {}; KV.set('tskTh', {}); chSifirla(); KV.set('chat', null); CH.th = {}; KV.set('chatTh', {}); qeSifirla(); KV.set('qeyd', null);          // başqa istifadəçi girəndə əvvəlkinin tapşırıqları qalmasın
+  tkSifirla(); KV.set('tsk', null); TK.th = {}; KV.set('tskTh', {}); chSifirla(); KV.set('chat', null); CH.th = {}; KV.set('chatTh', {}); qeSifirla(); KV.set('qeyd', null); KV.set('qeydTh', {});          // başqa istifadəçi girəndə əvvəlkinin tapşırıqları qalmasın
   if (t) api('api_logout', t).catch(() => {});
   ciz();
 }
@@ -414,7 +429,7 @@ async function yukle() {
   if (bark) S.bark = bark; if (barkE) S.barkE = barkE; if (barkYeni) S.barkYeni = barkYeni; if (sened) S.sened = sened; if (ayar) Object.assign(S.ayar, ayar); if (kassa) S.kassa = kassa;
   if (qos) S.qos = qos; if (giris) S.giris = giris; if (srv) S.srv = srv;
   try { const [tk, th] = await Promise.all([KV.get('tsk'), KV.get('tskTh')]); tkYukle(tk); if (th) TK.th = th; } catch (e) {}
-  try { qeYukle(await KV.get('qeyd')); } catch (e) {}                    // 0.3.24: Qeydlərim-in yerli surəti
+  try { const [qq, qth] = await Promise.all([KV.get('qeyd'), KV.get('qeydTh')]); qeYukle(qq); if (qth) QE.th = qth; } catch (e) {}                    // 0.3.24: Qeydlərim-in yerli surəti
   try { const [ch, cth] = await Promise.all([KV.get('chat'), KV.get('chatTh')]); chYukle(ch); if (cth) CH.th = cth; } catch (e) {}      // 0.3.23: çatın yerli surəti      // 0.3.21: tapşırıqların yerli surəti (oflayn baxış)
   if (!(ayar && ayar.gSur)) { S.ayar.gmodel = ''; S.ayar.gSur = 1; await saxla('ayar'); }   // 21.11: əvvəl seçilmiş (gec) model sıfırlanır — ən sürətlisi seçilsin
   if (!S.ayar.cihaz) { S.ayar.cihaz = 'T' + Array.from({length: 4}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join(''); await saxla('ayar'); }
@@ -2175,16 +2190,18 @@ function tkIskelet() {
       el('div', {class: 'basliq'}, el('h3', {text: 'Tapşırıqlar'}), el('button', {class: 'b esas', type: 'button', id: 'tkYeni', text: '+ Yeni', hidden: true, onclick: () => tkYeniForm()})),
       el('div', {id: 'tkChip', class: 'row filt'}), ax, ay, el('div', {id: 'tkQeyd', class: 'qeyd'}), el('div', {id: 'tkSiy'})),
     el('div', {id: 'tkDetal', hidden: true}, el('div', {id: 'tkBas'}), el('div', {id: 'tkTarix'}), el('div', {id: 'tkYaz', class: 'tkyaz'})),
-    el('div', {id: 'qeSeh', hidden: true}));
+    el('div', {id: 'qeSeh', hidden: true}), el('div', {id: 'qeDetal', hidden: true}));
 }
 function tkCiz() {
   if (document.querySelector('.v.sec').id !== 'v-tapsiriq') return;
   tkIskelet();
   if (QE.hazir !== true) QE.gor = false;
   const qe = QE.gor && !TK.cari;
+  if (QE.cari != null && !QE.q[QE.cari]) { QE.cari = null; QE.d = null; }                  // silinib (başqa cihazdan) — siyahıya
+  const qd = qe && QE.cari != null;
   tkTabCiz();
-  $('#tkListe').hidden = !!TK.cari || qe; $('#tkDetal').hidden = !TK.cari; $('#qeSeh').hidden = !qe;
-  if (TK.cari) tkDetalCiz(); else if (qe) qeCiz(); else tkListeCiz();
+  $('#tkListe').hidden = !!TK.cari || qe; $('#tkDetal').hidden = !TK.cari; $('#qeSeh').hidden = !qe || qd; $('#qeDetal').hidden = !qd;
+  if (TK.cari) tkDetalCiz(); else if (qd) qeDetalCiz(); else if (qe) qeCiz(); else tkListeCiz();
 }
 function tkKart(t) {
   const me = tkMe(), [dt, ton] = tkDl(t), lazim = tkEmelLazim(t), ox = tkOxunmamis(t).filter(x => x.k === 'msg').length;
@@ -2266,7 +2283,10 @@ function tkTarixce(t) {
       o.push(el('div', {class: 'tkr geri'}, el('b', {text: `${e.by_ad} yönləndirmə istədi → ${(e.data && e.data.kim_ad) || '?'} — səbəb:`}), el('div', {class: 'tkn', text: e.note || ''}), el('small', {text: tkQisa(e.at)})));
     } else if (e.k === 'geri') {
       o.push(el('div', {class: 'tkr geri'}, el('b', {text: `Geri qaytarıldı${(e.data && e.data.say) ? ' (' + e.data.say + '-ci dəfə)' : ''}:`}), el('div', {class: 'tkn', text: e.note}), el('small', {text: `${e.by_ad} · ${tkQisa(e.at)}`})));
-    } else o.push(el('div', {class: 'tksys', text: tkMetnHadise(e)}));
+    } else {
+      o.push(el('div', {class: 'tksys', text: tkMetnHadise(e)}));
+      if (fl.length) o.push(el('div', {class: 'tkfl', 'data-yarat-fayl': e.id}, fl));                   // qeydi tapşırığa çevirəndə köçürülən fayllar «yarat» hadisəsinə bağlıdır
+    }
   }
   return o;
 }
@@ -2419,7 +2439,7 @@ async function tkYeniForm(ilk) {                                           // 0.
   const me = tkMe(), adm = me.role === 'admin';
   if (!['admin', 'anbardar'].includes(me.role)) return;
   try { await tkKimlerYukle(); } catch (e) { toast(e.message, 4); return; }
-  const kimler = TK.kimler.filter(x => x.id !== me.id && ['admin', 'anbardar'].includes(x.role) && (!ilk.qeyd || !adm || x.role === 'anbardar')), sec = new Set(), links = [];
+  const kimler = TK.kimler.filter(x => x.id !== me.id && ['admin', 'anbardar'].includes(x.role) && (!ilk.qeyd || !adm || x.role === 'anbardar')), sec = new Set(), links = (ilk.link || []).slice(0, 10).map(g => Object.assign({}, g));
   let ozume = false, pri = ilk.vacib ? 'vacib' : 'adi';
   const ad = el('input', {id: 'tkYAd', placeholder: 'Qısa başlıq (məs. 124-də Tamet daşını say)', maxlength: 200, value: ilk.ad || ''}), metn = el('textarea', {id: 'tkYMetn', rows: 4, placeholder: 'Ətraflı izah (istəyə bağlı)'});
   metn.value = ilk.metn || '';
@@ -2433,7 +2453,8 @@ async function tkYeniForm(ilk) {                                           // 0.
   const elaveL = (inp, k) => { const v = inp.value.trim(); if (!v || links.length >= 10) return; links.push({k, ad: v}); inp.value = ''; lCiz(); };
   const dl0 = !ilk.d ? '' : [ilk.d + 'T18:00', ilk.d + 'T23:59'].find(x => x >= tkIso(tkIndi())) || '';        // qeydin tarixi → deadline (keçmişdirsə boş)
   const tarix = tkTarixSahe('tkYTarix', 'Deadline (Bakı vaxtı)', dl0, false);
-  kimCiz(); priCiz();
+  kimCiz(); priCiz(); lCiz();
+  const fk = ilk.qeyd && ilk.fayl_say > 0 ? el('input', {type: 'checkbox', id: 'tkYFayl'}) : null;
   const btn = el('button', {class: 'b esas', type: 'submit', id: 'tkYGonder', text: ilk.qeyd ? 'Tapşırıq et' : 'Göndər'});
   const gonder = async () => {
     xeta.textContent = '';
@@ -2444,10 +2465,11 @@ async function tkYeniForm(ilk) {                                           // 0.
     btn.disabled = true;
     try {
       const par = {title: ad.value.trim(), body: metn.value.trim(), kimlere: [...sec], ozume, pri, deadline: dl, links};
+      if (fk && fk.checked) par.fayllar = true;
       const r = ilk.qeyd ? await api('api_qeyd_cevir', tok(), Object.assign({id: ilk.qeyd}, par)) : await api('api_tsk_yarat', tok(), Object.assign({kimlik: yeniUuid()}, par));
-      if (ilk.qeyd) qeBirlesdir({q: r.q || []}, false);
+      if (ilk.qeyd) qeBirlesdir({q: r.q || [], e: r.e, f: r.f}, false);
       tkBirlesdir({t: r.rows || [], e: [], f: []}, false); pdBagla(); await tkYenile(true);
-      if (ilk.qeyd) { QE.gor = false; qeSaxla(); }
+      if (ilk.qeyd) { QE.gor = false; QE.cari = null; QE.d = null; qeSaxla(); if (r.kopya && r.kopya.kecdi) toast(`${r.kopya.kecdi} fayl tapşırığa köçürüldü`, 3); }
       const row = (r.rows || [])[0];
       if (row && (r.rows || []).length === 1) tkAc(row.id); else { toast(`${(r.rows || []).length} tapşırıq göndərildi`, 2.5); tkCiz(); }
     } catch (e) { xeta.textContent = e.message; } finally { btn.disabled = false; }
@@ -2458,6 +2480,7 @@ async function tkYeniForm(ilk) {                                           // 0.
       adm && !ilk.qeyd ? el('div', {class: 'qeyd', text: 'Şəxsi xatırlatma üçün «Qeydlərim» bölməsindən istifadə edin.'}) : null,
       el('label', {class: 'sahe'}, 'Başlıq', ad), el('label', {class: 'sahe'}, 'Mətn', metn),
       el('div', {class: 'sahe'}, 'Kimə?', kimYer), el('div', {class: 'sahe'}, 'Vaciblik', priYer), tarix,
+      fk ? el('label', {class: 'qeck'}, fk, `Qeyddəki ${ilk.fayl_say} fayl da tapşırığa köçürülsün (çat köçürülmür)`) : null,
       el('div', {class: 'sahe'}, 'Bağlantı (istəyə bağlı)', el('div', {class: 'axr'}, lMal, el('button', {class: 'b', type: 'button', text: '+', onclick: () => elaveL(lMal, 'mal')})), yazdiqcaSiyahi(lMal, () => (S.db ? S.db.mallar.map(m => m.a) : []), 6),
         el('div', {class: 'axr'}, lSen, el('button', {class: 'b', type: 'button', text: '+', onclick: () => elaveL(lSen, 'sened')})), linkYer), xeta),
     el('div', {class: 'row'}, el('button', {class: 'b', type: 'button', text: 'Ləğv', onclick: pdBagla}), btn)));
@@ -2466,7 +2489,7 @@ async function tkYeniForm(ilk) {                                           // 0.
 // ---------------------------------------------------------------- QEYDLƏRİM (0.3.24 · mərkəz sql/041 · 09.12 istifadəçi: «özümə qeydiyyat — adı Qeydlərim»)
 // Şəxsi yüngül siyahı «Tapşırıqlar» bölməsinin içində: bir sətir yaz → Enter; istəyə görə tarix və ☆ vacib. «Görüləcəklər» (Gecikib / Bu gün / Tezliklə / Tarixsiz)
 // və «Görülənlər» (heç vaxt silinmir, geri qaytarıla bilir). Qeyd YALNIZ sahibinə görünür (admin də başqasınınkını görmür). Mərkəzdə 041 yoxdursa bölmə görünmür.
-const QE = {hazir: null, uid: null, rev: 0, q: {}, yuk: false, yoxT: 0, gor: false, tab: 'aciq', soz: '', bitSay: 30, yaz: {tarix: '', vacib: false, kim: null, sig: ''}};
+const QE = {hazir: null, uid: null, rev: 0, q: {}, e: {}, f: {}, p: false, th: {}, ix: null, cari: null, d: null, oflayn: false, qov: '', yuk: false, yoxT: 0, gor: false, tab: 'aciq', soz: '', bitSay: 30, yaz: {tarix: '', vacib: false, kim: null, sig: ''}};
 const QE_QRUP = [['gecikib', 'Gecikib'], ['bugun', 'Bu gün'], ['tezlikle', 'Tezliklə'], ['tarixsiz', 'Tarixsiz']];
 const QE_AY = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avq', 'sen', 'okt', 'noy', 'dek'];
 const qeBugun = () => tkIso(tkIndi()).slice(0, 10);                         // mərkəzin saatı ilə (telefonun saatı yanlış olsa da düz)
@@ -2485,25 +2508,60 @@ function qeSayac() {
   return d;
 }
 const qeNisan = () => { if (QE.hazir !== true) return 0; const c = qeSayac(); return c.gecikib + c.bugun; };
-const qeUyur = (x, ws) => { const h = norm((x.t || '') + ' ' + (x.b || '') + ' ' + (x.tn || '')); return ws.every(w => h.includes(w)); };
+const qeUyur = (x, ws) => {                                                  // başlıq, ətraflı, tapşırıq nömrəsi, qovluq, addımlar, bağlantılar və çatın mətni
+  let h = (x.t || '') + ' ' + (x.b || '') + ' ' + (x.tn || '') + ' ' + (x.qv || '') + ' ' + (x.a || []).map(a => a.t).join(' ') + ' ' + (x.bg || []).map(g => g.ad || g.k).join(' ');
+  for (const e of qeHad(x.id)) if (e.k === 'msg') h += ' ' + (e.txt || '');
+  h = norm(h); return ws.every(w => h.includes(w));
+};
+function qeIx() {                                                           // qeyd → çat hadisələri (id sırası), hadisə → fayllar
+  if (QE.ix) return QE.ix;
+  const ev = new Map(), fy = new Map();
+  for (const x of Object.values(QE.e).sort((a, b) => a.id - b.id)) { if (!ev.has(x.q)) ev.set(x.q, []); ev.get(x.q).push(x); }
+  for (const x of Object.values(QE.f).sort((a, b) => a.id - b.id)) { if (!fy.has(x.e)) fy.set(x.e, []); fy.get(x.e).push(x); }
+  return QE.ix = {ev, fy};
+}
+const qeHad = id => qeIx().ev.get(id) || [];
+function qeSay(id) { const ms = qeHad(id); let f = 0; for (const e of ms) f += (qeIx().fy.get(e.id) || []).length; return [ms.filter(e => e.k === 'msg').length, f]; }
+const qeTamDeyil = q => { const [m, f] = qeSay(q.id); return m < (q.ne || 0) || f < (q.nf || 0); };        // surətdə çatın / faylların hamısı yoxdur (köhnə bağlanmış qeyd) → mərkəzdən gətirilir
 
-function qeSifirla() { QE.hazir = null; QE.rev = 0; QE.q = {}; QE.gor = false; QE.tab = 'aciq'; QE.soz = ''; QE.bitSay = 30; QE.yaz = {tarix: '', vacib: false, kim: null, sig: ''}; }
+function qeSifirla() { QE.hazir = null; QE.rev = 0; QE.q = {}; QE.e = {}; QE.f = {}; QE.p = false; QE.th = {}; QE.ix = null; QE.cari = null; QE.d = null; QE.oflayn = false; QE.qov = ''; QE.gor = false; QE.tab = 'aciq'; QE.soz = ''; QE.bitSay = 30; QE.yaz = {tarix: '', vacib: false, kim: null, sig: ''}; }
 function qeYukle(d) {
   if (!d) return;
   QE.hazir = d.hazir === true ? true : null; QE.uid = d.uid || null; QE.rev = d.rev || 0;
   QE.q = Object.fromEntries((d.q || []).map(x => [x.id, x]));
+  QE.e = Object.fromEntries((d.e || []).map(x => [x.id, x])); QE.f = Object.fromEntries((d.f || []).map(x => [x.id, x])); QE.p = d.p === true; QE.ix = null;
 }
 let qeSaxT = 0;
-function qeSaxla() { clearTimeout(qeSaxT); qeSaxT = setTimeout(() => KV.set('qeyd', {hazir: QE.hazir === true, uid: QE.uid, rev: QE.rev, q: Object.values(QE.q)}), 400); }
+function qeSaxla() { clearTimeout(qeSaxT); qeSaxT = setTimeout(() => KV.set('qeyd', {hazir: QE.hazir === true, uid: QE.uid, rev: QE.rev, q: Object.values(QE.q), e: Object.values(QE.e), f: Object.values(QE.f), p: QE.p}), 400); }
 function qeBirlesdir(r, ilk) {                                             // → dəyişiklik oldumu
   let dey = !!ilk;
-  if (ilk) QE.q = {};
+  if (ilk) { QE.q = {}; QE.e = {}; QE.f = {}; }
   for (const x of r.q || []) {
     if (x.s) { if (QE.q[x.id]) dey = true; delete QE.q[x.id]; continue; }  // məzar daşı (silinib) — surətdən çıxır
     if (JSON.stringify(QE.q[x.id]) !== JSON.stringify(x)) dey = true;
     QE.q[x.id] = x;
   }
+  if (Array.isArray(r.e)) QE.p = true;                                     // mərkəzdə 042 var (çat, fayl, addımlar …); köhnə mərkəz «e» göndərmir
+  for (const x of r.e || []) {
+    if (x.s) { if (QE.e[x.id]) dey = true; delete QE.e[x.id]; continue; }  // silinmiş mesaj
+    if (JSON.stringify(QE.e[x.id]) !== JSON.stringify(x)) dey = true;
+    QE.e[x.id] = x;
+  }
+  for (const x of r.f || []) {
+    if (x.ad === 'silinib') { if (QE.f[x.id]) dey = true; delete QE.f[x.id]; continue; }          // silinmiş mesajın faylı
+    if (JSON.stringify(QE.f[x.id]) !== JSON.stringify(x)) dey = true;
+    QE.f[x.id] = x;
+  }
+  for (const k of Object.keys(QE.e)) if (!QE.q[QE.e[k].q]) delete QE.e[k];
+  for (const k of Object.keys(QE.f)) if (!QE.q[QE.f[k].q]) delete QE.f[k];
+  QE.ix = null;
   return dey;
+}
+function qeDetayTetbiq(r) {                                                // api_qeyd_detay: bir qeydin çatı / faylları surətdə TAM əvəz olunur
+  const id = r && r.q && r.q.id; if (id == null) return;
+  for (const k of Object.keys(QE.e)) if (QE.e[k].q === id) delete QE.e[k];
+  for (const k of Object.keys(QE.f)) if (QE.f[k].q === id) delete QE.f[k];
+  qeBirlesdir({q: [r.q], e: r.e || [], f: r.f || []}, false); QE.p = true; qeSaxla();
 }
 async function qeYenile(sakit) {
   if (!S.giris || QE.yuk) return;
@@ -2530,19 +2588,19 @@ async function qeYenile(sakit) {
 async function qeEmr(p) {                                                  // əmr → mərkəz → yerli surət dərhal yenilənir
   if (navigator.onLine === false) throw new ApiXeta('OFFLINE', 'İnternet yoxdur — qeyd əməlləri internet olanda göndərilir (yazdığınız mətn xanada qalır).');
   const r = await api('api_qeyd_emel', tok(), p);
-  qeBirlesdir({q: r.q || []}, false); qeSaxla(); tkNav(); tkCiz();
+  qeBirlesdir({q: r.q || [], e: r.e, f: r.f}, false); qeSaxla(); tkNav(); tkCiz();
   return r;
 }
 
 // ---- ekran
 function tkTabCiz() {
-  const t = $('#tkTabs'), goster = QE.hazir === true && !TK.cari; t.hidden = !goster; if (!goster) return;
+  const t = $('#tkTabs'), goster = QE.hazir === true && !TK.cari && QE.cari == null; t.hidden = !goster; if (!goster) return;
   const d = tkSayac().diqqet, n = qeNisan();
   t.replaceChildren(
     el('button', {class: 'b' + (QE.gor ? '' : ' sec'), type: 'button', 'data-tab': 'tsk', text: 'Tapşırıqlar' + (d ? ` (${d})` : ''), onclick: () => tkTabSec(false)}),
     el('button', {class: 'b' + (QE.gor ? ' sec' : ''), type: 'button', 'data-tab': 'qeyd', text: 'Qeydlərim' + (n ? ` (${n})` : ''), onclick: () => tkTabSec(true)}));
 }
-function tkTabSec(qe) { QE.gor = qe; if (qe) { TK.cari = null; TK.yaz = null; } tkCiz(); if (qe && S.giris) qeYenile(true); window.scrollTo(0, 0); document.querySelector('main').scrollTop = 0; }
+function tkTabSec(qe) { if (QE.d) qeYaz(); QE.cari = null; QE.d = null; QE.gor = qe; if (qe) { TK.cari = null; TK.yaz = null; } tkCiz(); if (qe && S.giris) qeYenile(true); window.scrollTo(0, 0); document.querySelector('main').scrollTop = 0; }
 function qeIskelet() {
   const v = $('#qeSeh'); if (v.dataset.qurulu) return; v.dataset.qurulu = '1';
   const yaz = el('input', {id: 'qeYaz', placeholder: 'Yeni qeyd yazın…', maxlength: 500, autocomplete: 'off', enterkeyhint: 'done'});
@@ -2560,7 +2618,8 @@ function qeIskelet() {
         chip('qeVacib', '☆ Vacib', () => { QE.yaz.vacib = !QE.yaz.vacib; qeYazCiz(); })),
       el('div', {class: 'row'}, tarix, el('button', {class: 'b esas', type: 'button', id: 'qeElave', text: 'Əlavə et', onclick: qeElave})),
       el('div', {class: 'qeyd', id: 'qeIpucu'})),
-    el('div', {id: 'qeTab', class: 'row filt'}), ax, el('div', {id: 'qeBos', class: 'qeyd'}), el('div', {id: 'qeSiy'}));
+    el('div', {id: 'qeTab', class: 'row filt'}), ax, el('select', {id: 'qeQov', 'aria-label': 'Qovluq', hidden: true, onchange: ev => { QE.qov = ev.target.value; QE.bitSay = 30; qeListeCiz(); }}),
+    el('div', {id: 'qeBos', class: 'qeyd'}), el('div', {id: 'qeSiy'}));
 }
 function qeYazCiz() {
   const y = QE.yaz;
@@ -2575,23 +2634,35 @@ function qeSetir(x) {
   if (biten) m.push(el('span', {text: 'Görüldü ' + tkQisa(x.x)}));
   else if (x.d) m.push(el('span', {class: 'qetar ' + gr, text: (gr === 'gecikib' ? 'Gecikib · ' : '') + qeTarixAd(x.d)}));
   if (x.b) m.push(el('span', {text: '📝 ətraflı'}));
+  const ad = x.a || [];
+  if (x.qv) m.push(el('span', {text: '📁 ' + x.qv}));
+  if (ad.length) m.push(el('span', {text: `☑ ${ad.filter(a => a.x).length}/${ad.length}`}));
+  if (x.tk) m.push(el('span', {text: '🔁'}));
+  if (x.ne) m.push(el('span', {text: '💬 ' + x.ne}));
+  if (x.nf) m.push(el('span', {text: '📎 ' + x.nf}));
+  if ((x.bg || []).length) m.push(el('span', {text: '🔗 ' + x.bg.length}));
   if (x.tn) m.push(el('span', {class: 'nis', text: '➜ ' + x.tn}));
-  return el('div', {class: 'qek' + (biten ? ' bit' : ''), 'data-qid': x.id},
+  return el('div', {class: 'qek' + (biten ? ' bit' : ''), 'data-qid': x.id, 'data-rg': x.rg || null, style: x.rg && QE_RENG[x.rg] ? 'border-left-color:' + QE_RENG[x.rg] : null},
     el('button', {class: 'qeok', type: 'button', 'data-qok': x.id, 'aria-label': biten ? 'Geri qaytar' : 'Görüldü', text: biten ? '↩' : '○', onclick: () => qeBitdi(x.id, !biten)}),
     el('button', {class: 'qetx', type: 'button', 'data-qac': x.id, onclick: () => qeSheet(x.id)}, el('div', {class: 't', text: (x.v ? '★ ' : '') + x.t}), m.length ? el('div', {class: 'm'}, m) : null));
 }
 function qeListeCiz() {
   const sy = qeSayac(), ws = norm(QE.soz).split(' ').filter(Boolean), aciq = QE.tab === 'aciq', k = [];
+  const qovlar = [...new Set(Object.values(QE.q).map(x => x.qv).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'az'));
+  if (QE.qov && !qovlar.includes(QE.qov)) QE.qov = '';
+  const qs = $('#qeQov'); qs.hidden = !qovlar.length;
+  if (qovlar.length) qs.replaceChildren(el('option', {value: '', text: 'Bütün qovluqlar'}), ...qovlar.map(a => el('option', {value: a, text: '📁 ' + a, selected: a === QE.qov})));
+  const qv = x => !QE.qov || x.qv === QE.qov;
   $('#qeTab').replaceChildren(
     el('button', {class: 'b' + (aciq ? ' sec' : ''), type: 'button', 'data-qt': 'aciq', text: `Görüləcəklər (${sy.aciq})`, onclick: () => qeTabSec('aciq')}),
     el('button', {class: 'b' + (aciq ? '' : ' sec'), type: 'button', 'data-qt': 'biten', text: `Görülənlər (${sy.bitdi})`, onclick: () => qeTabSec('biten')}));
   let say = 0;
   if (aciq) {
     const qr = {gecikib: [], bugun: [], tezlikle: [], tarixsiz: []};
-    for (const x of Object.values(QE.q)) if (!x.x && (!ws.length || qeUyur(x, ws))) qr[qeQrup(x)].push(x);
+    for (const x of Object.values(QE.q)) if (!x.x && qv(x) && (!ws.length || qeUyur(x, ws))) qr[qeQrup(x)].push(x);
     for (const [g, ad] of QE_QRUP) if (qr[g].length) { qr[g].sort(qeSira); say += qr[g].length; k.push(el('div', {class: 'qegr ' + g, text: `${ad} (${qr[g].length})`}), ...qr[g].map(qeSetir)); }
   } else {
-    const b = Object.values(QE.q).filter(x => x.x && (!ws.length || qeUyur(x, ws))).sort((a, c) => String(c.x).localeCompare(String(a.x)) || c.id - a.id);
+    const b = Object.values(QE.q).filter(x => x.x && qv(x) && (!ws.length || qeUyur(x, ws))).sort((a, c) => String(c.x).localeCompare(String(a.x)) || c.id - a.id);
     say = b.length; k.push(...b.slice(0, QE.bitSay).map(qeSetir));
     if (b.length > QE.bitSay) k.push(el('button', {class: 'b', type: 'button', id: 'qeDaha', text: `Daha çox göstər (${b.length - QE.bitSay} qalıb)`, onclick: () => { QE.bitSay += 30; qeListeCiz(); }}));
   }
@@ -2614,6 +2685,7 @@ async function qeElave() {
 async function qeBitdi(id, bitdi) { try { await qeEmr({emr: bitdi ? 'bitdi' : 'geri', id}); } catch (e) { toast(e.message, 4); } }
 function qeSheet(id) {
   const q = QE.q[id]; if (!q) return;
+  if (QE.p) return qeAc(id);                                               // 0.3.25: mərkəzdə 042 varsa — tam səhifə (çat, fayl, addımlar …); köhnə mərkəzdə aşağıdakı vərəq
   if (q.x) {                                                               // görülən: yalnız baxış + geri qaytar
     pdAc(el('div', {},
       el('div', {class: 'kart'}, el('div', {class: 'ad', text: q.t}), q.b ? el('div', {class: 'tkn', text: q.b}) : null,
@@ -2650,8 +2722,288 @@ function qeSheet(id) {
 function qeCevir(id) {                                                     // qeyd → tapşırıq: admin → anbardar; işçi → admin / iş yoldaşı / «Özümə (rəsmi)»
   const q = QE.q[id]; if (!q || q.x) return;
   const t = q.t || '', b = (q.b || '').trim(), uzun = t.length > 200;       // mərkəzlə eyni qayda: başlıq ≤ 200, qalanı mətnə
-  return tkYeniForm({qeyd: q.id, ad: uzun ? t.slice(0, 200).trimEnd() : t, metn: uzun ? t + (b ? '\n' + b : '') : b, d: q.d || '', vacib: !!q.v});
+  return tkYeniForm({qeyd: q.id, ad: uzun ? t.slice(0, 200).trimEnd() : t, metn: uzun ? t + (b ? '\n' + b : '') : b, d: q.d || '', vacib: !!q.v, fayl_say: QE.p ? qeSay(q.id)[1] : 0,
+    link: (q.bg || []).filter(g => g.n === 'mal' || g.n === 'sened').map(g => ({k: g.n, ad: g.ad || g.k}))});
 }
+
+// ---------------------------------------------------------------- QEYDLƏRİM — TAM SƏHİFƏ (0.3.25 · mərkəz sql/042 · 10.12 istifadəçi: «tapşırıqdakı kimi funksional — çat, şəkil / video / fayl, ekran görüntüləri, addımlar, bağlantılar, təkrar»)
+// Siyahıda qeydə toxunanda tam ekran səhifə açılır: başlıq, ətraflı, tarix · saat · 🔔, vacib, təkrar, rəng, qovluq, addımlar (✓ siyahısı), bağlantılar (mal / sənəd / tapşırıq)
+// və qeydin ÖZ çatı (mesaj, şəkil, video, PDF / Excel / Word). Dəyişikliklər özü yadda qalır (yalnız İSTİFADƏÇİNİN toxunduğu sahələr yazılır — başqa cihazın dəyişikliyi geri qaytarılmır).
+// Görülən qeyd də açılır (tərkib tam, sahələr kilidli, çat açıq); 30 gündən köhnə bağlanmış qeydin çatı api_qeyd_detay ilə gəlir. Mərkəzdə 042 yoxdursa köhnə vərəq (qeSheet) işləyir.
+const QEC = {ap: 'api_qeyd_fayl_', blob: new Map(), get th() { return QE.th; }, thSaxla: () => qeThSaxla()};      // fayl köməkçiləri (tkEklenti / tkFaylDuymesi) üçün kontekst — «QEC», TKC / CHC kimi
+let qeThT = 0;
+function qeThSaxla() {
+  clearTimeout(qeThT);
+  qeThT = setTimeout(() => { const k = Object.keys(QE.th); for (const x of k.slice(0, Math.max(0, k.length - 150))) delete QE.th[x]; KV.set('qeydTh', QE.th); }, 1000);
+}
+const QE_RENG = {yasil: '#2a947d', mavi: '#2f6fd0', sari: '#d9a300', qirmizi: '#c0392b', benovse: '#7a3fd0', boz: '#6b7774'};
+const QE_RENG_AD = {yasil: 'Yaşıl', mavi: 'Mavi', sari: 'Sarı', qirmizi: 'Qırmızı', benovse: 'Bənövşəyi', boz: 'Boz'};
+const QE_TEKRAR = [['', 'Təkrar yoxdur'], ['gun', 'Hər gün'], ['hefte', 'Hər həftə'], ['ay', 'Hər ay']];
+const QE_BAG = {mal: '📦', sened: '🧾', tsk: '📋'};
+
+async function qeAc(id) {
+  const q = QE.q[id]; if (!q) return;
+  if (QE.d) await qeYaz();
+  QE.cari = id; QE.d = null; QE.oflayn = false; QE.gor = true;
+  if (qeTamDeyil(q)) {                                                     // bağlanmış köhnə qeyd və s.: çat / fayllar mərkəzdən gətirilir
+    toast('Yüklənir…', 15);
+    try { qeDetayTetbiq(await api('api_qeyd_detay', tok(), id)); } catch (e) { QE.oflayn = true; }
+    $('#toast').hidden = true;
+  }
+  tkCiz(); window.scrollTo(0, 0); document.querySelector('main').scrollTop = 0;
+}
+async function qeGeri() { await qeYaz(); QE.cari = null; QE.d = null; tkCiz(); tkNav(); window.scrollTo(0, 0); document.querySelector('main').scrollTop = 0; }
+
+// ---- yadda saxlama (avtomatik; yalnız toxunulan sahələr)
+function qePlan() { const d = QE.d; if (!d) return; d.dirty = true; clearTimeout(d.zaman); d.zaman = setTimeout(() => qeYaz(d), 800); }
+function qeFark(q) {
+  const d = QE.d, R = d.r, f = {}, T = d.tox;
+  if (T.has('txt')) f.txt = R.ad.value.trim();
+  if (T.has('body')) f.body = R.body.value.trim();
+  if (T.has('tarix')) f.tarix = d.tarix || '';
+  if (T.has('saat')) f.saat = d.tarix ? (R.saat.value || '') : '';
+  if (T.has('xat')) f.xat = !!d.xat;
+  if (T.has('vacib')) f.vacib = !!d.vacib;
+  if (T.has('tekrar')) f.tekrar = d.tarix ? (R.tekrar.value || '') : '';
+  if (T.has('reng')) f.reng = d.reng || '';
+  if (T.has('qovluq')) f.qovluq = R.qov.value.trim();
+  if (T.has('adimlar')) f.adimlar = d.adimlar.filter(a => (a.t || '').trim()).map(a => ({i: a.i, t: a.t.trim(), x: !!a.x}));
+  if (T.has('bag')) f.bag = d.bag.map(g => ({n: g.n, k: g.k, ad: g.ad || g.k}));
+  const eyni = {txt: q.t || '', body: q.b || '', tarix: q.d || '', saat: q.sa || '', xat: !!q.xt, vacib: !!q.v, tekrar: q.tk || '', reng: q.rg || '', qovluq: q.qv || ''};
+  for (const k of Object.keys(eyni)) if (k in f && f[k] === eyni[k]) delete f[k];                // yalnız həqiqətən dəyişənlər
+  if ('adimlar' in f && JSON.stringify(f.adimlar) === JSON.stringify((q.a || []).map(a => ({i: a.i, t: a.t, x: !!a.x})))) delete f.adimlar;
+  if ('bag' in f && JSON.stringify(f.bag) === JSON.stringify((q.bg || []).map(g => ({n: g.n, k: g.k, ad: g.ad || g.k})))) delete f.bag;
+  return f;
+}
+function qeYaz(d = QE.d) {
+  if (!d) return Promise.resolve();
+  clearTimeout(d.zaman);
+  if (d.saxlanir) return d.saxlanir.then(() => qeYaz(d));
+  const q = QE.q[d.id];
+  if (!q || !d.dirty || q.x) { d.dirty = false; d.tox.clear(); return Promise.resolve(); }
+  const f = qeFark(q);
+  if (!Object.keys(f).length) { d.dirty = false; d.tox.clear(); return Promise.resolve(); }
+  if ('txt' in f && !f.txt) { d.dirty = false; d.tox.clear(); toast('Qeyd boş ola bilməz.', 3); d.r.ad.value = q.t || ''; return Promise.resolve(); }
+  const tox = new Set(d.tox); d.dirty = false; d.tox.clear();
+  d.saxlanir = (async () => {
+    try { await qeEmr(Object.assign({emr: 'deyis', id: q.id}, f)); }
+    catch (e) {
+      toast(e.message, 4);
+      if (e.kod === 'OFFLINE') { for (const x of tox) d.tox.add(x); d.dirty = true; }          // internet yoxdur — yazılan xanada qalır, internet gələndə yenidən cəhd
+      else { d.rev = null; if (QE.d === d) tkCiz(); }                                          // mərkəz rədd etdi — sahələr serverdəki dəyərə qayıdır
+    }
+  })().finally(() => { d.saxlanir = null; });
+  return d.saxlanir;
+}
+
+// ---- səhifənin qurulması
+function qeQur(q) {
+  const d = QE.d = {id: q.id, rev: null, dirty: false, tox: new Set(), zaman: 0, tarix: '', xat: false, vacib: false, reng: '', adimlar: [], bag: [], sig: '', saxlanir: null, yaz: {kim: yeniUuid()}};
+  const R = d.r = {}, dey = sahe => { d.tox.add(sahe); qePlan(); };
+  R.geri = el('button', {class: 'lnk', type: 'button', id: 'qeDGeri', text: '‹ Siyahı', onclick: qeGeri});
+  R.menyu = el('button', {class: 'b', type: 'button', id: 'qeDMenyu', text: '⋯', 'aria-label': 'Daha çox', onclick: qeMenyu});
+  R.ad = el('input', {id: 'qeDAd', maxlength: 500, placeholder: 'Qeyd', autocomplete: 'off'}); R.ad.addEventListener('input', () => dey('txt'));
+  R.bitdi = el('button', {class: 'b esas', type: 'button', id: 'qeDBitdi', onclick: qeDBitdi});
+  R.durum = el('div', {class: 'alt', id: 'qeDDurum'});
+  R.tarix = el('input', {id: 'qeDTarix', type: 'date', 'aria-label': 'Tarix'}); R.tarix.addEventListener('change', () => qeTarixQoy(R.tarix.value || ''));
+  R.bugun = el('button', {class: 'b', type: 'button', id: 'qeDBugun', text: 'Bu gün', onclick: () => qeTarixQoy(qeBugun())});
+  R.sabah = el('button', {class: 'b', type: 'button', id: 'qeDSabah', text: 'Sabah', onclick: () => qeTarixQoy(qeGun(qeBugun(), 1))});
+  R.tsil = el('button', {class: 'b', type: 'button', id: 'qeDTarixSil', text: '✕', 'aria-label': 'Tarixi sil', onclick: () => qeTarixQoy('')});
+  R.saat = el('input', {id: 'qeDSaat', type: 'time', 'aria-label': 'Saat'}); R.saat.addEventListener('change', () => dey('saat'));
+  R.xat = el('button', {class: 'b', type: 'button', id: 'qeDXat', onclick: () => { d.xat = !d.xat; qeToggleCiz(); dey('xat'); }});
+  R.vacib = el('button', {class: 'b', type: 'button', id: 'qeDVacib', onclick: () => { d.vacib = !d.vacib; qeToggleCiz(); dey('vacib'); }});
+  R.tekrar = el('select', {id: 'qeDTekrar', 'aria-label': 'Təkrar'}, ...QE_TEKRAR.map(([k, y]) => el('option', {value: k, text: '🔁 ' + y})));
+  R.tekrar.addEventListener('change', () => { if (R.tekrar.value && !d.tarix) qeTarixQoy(qeBugun()); dey('tekrar'); });       // təkrar üçün tarix lazımdır — «Bu gün» qoyulur
+  R.rengYer = el('div', {class: 'qer', id: 'qeDReng'}, ...Object.keys(QE_RENG).map(k => el('button', {class: 'nok', type: 'button', 'data-reng': k, 'aria-label': QE_RENG_AD[k], style: 'background:' + QE_RENG[k],
+    onclick: () => { d.reng = d.reng === k ? '' : k; qeToggleCiz(); dey('reng'); }})));
+  R.qov = el('input', {id: 'qeDQov', maxlength: 40, list: 'qeDQovL', placeholder: 'Qovluq (məs. İş, Ev)', autocomplete: 'off'}); R.qovL = el('datalist', {id: 'qeDQovL'}); R.qov.addEventListener('input', () => dey('qovluq'));
+  R.body = el('textarea', {id: 'qeDBody', rows: 4, maxlength: 4000, placeholder: 'Ətraflı yazı, qeyd, nömrələr … (istəyə görə)'}); R.body.addEventListener('input', () => dey('body'));
+  R.adimBas = el('div', {class: 'qeb2', id: 'qeDAdimBas'}); R.adimYer = el('div', {id: 'qeDAdim'});
+  R.adimYeni = el('input', {id: 'qeDAdimYeni', maxlength: 200, placeholder: '+ Addım əlavə et və Enter basın', autocomplete: 'off', enterkeyhint: 'done'});
+  R.adimYeni.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); qeAdimElave(); } });
+  R.bagYer = el('div', {class: 'qebg', id: 'qeDBag'}); R.bagDuyme = el('button', {class: 'b', type: 'button', id: 'qeDBagElave', text: '+ Bağla', onclick: qeBagForm});
+  R.alan = el('fieldset', {class: 'qefs', id: 'qeDAlan'},
+    el('div', {class: 'qeb'}, R.tarix, R.bugun, R.sabah, R.tsil), el('div', {class: 'qeb'}, R.saat, R.xat), el('div', {class: 'qeb'}, R.vacib, R.tekrar),
+    R.rengYer, el('div', {class: 'qeb'}, R.qov, R.qovL), R.body, R.adimBas, R.adimYer, R.adimYeni, el('div', {class: 'qeb2', text: 'Bağlantılar'}), R.bagYer, R.bagDuyme);
+  R.cat = el('div', {id: 'qeDCat'});
+  const y = d.yaz; y.ta = el('textarea', {id: 'qeDMetn', rows: 2, maxlength: 4000, placeholder: 'Mesaj yazın… (şəkil, video, fayl da əlavə edə bilərsiniz)'});
+  y.ek = tkEklenti(q.id, QEC);
+  y.btn = el('button', {class: 'b esas', type: 'button', id: 'qeDGonder', text: 'Göndər', onclick: qeMesaj});
+  y.ta.addEventListener('paste', ev => { const fl = [...((ev.clipboardData && ev.clipboardData.files) || [])].filter(f => /^image\//.test(f.type)); if (fl.length) { ev.preventDefault(); y.ek.elave(fl); } });   // Ctrl+V — ekran görüntüsü
+  $('#qeDetal').replaceChildren(el('div', {class: 'qetop'}, R.geri, R.menyu), R.ad, el('div', {class: 'row'}, R.bitdi), R.durum, R.alan,
+    el('div', {class: 'qeb2', text: '💬 Çat — mesaj, şəkil, video, fayl'}), R.cat, el('div', {class: 'tkyaz', id: 'qeDYaz'}, y.ta, y.ek.node, el('div', {class: 'row'}, y.btn)));
+}
+function qeToggleCiz() {
+  const d = QE.d, R = d.r;
+  R.xat.classList.toggle('sec', d.xat); R.xat.textContent = d.xat ? '🔔 Xatırlat' : '🔕 Xatırlatma';
+  R.vacib.classList.toggle('sec', d.vacib); R.vacib.textContent = d.vacib ? '★ Vacib' : '☆ Vacib';
+  for (const b of R.rengYer.querySelectorAll('[data-reng]')) b.classList.toggle('sec', b.dataset.reng === d.reng);
+  R.saat.disabled = !d.tarix;
+}
+function qeTarixQoy(t) {
+  const d = QE.d; d.tarix = t; d.r.tarix.value = t; d.tox.add('tarix');
+  if (!t) { d.r.saat.value = ''; d.r.tekrar.value = ''; d.tox.add('saat'); d.tox.add('tekrar'); }       // tarix olmadan saat və təkrar mənasızdır
+  qeToggleCiz(); qePlan();
+}
+function qeDoldur(q) {
+  const d = QE.d, R = d.r, biten = !!q.x, set = (inp, v) => { if (inp.value !== v) inp.value = v; };
+  set(R.ad, q.t || ''); set(R.body, q.b || ''); d.tarix = q.d || ''; set(R.tarix, d.tarix); set(R.saat, q.sa || ''); set(R.tekrar, q.tk || ''); set(R.qov, q.qv || '');
+  d.xat = !!q.xt; d.vacib = !!q.v; d.reng = q.rg || '';
+  R.qovL.replaceChildren(...[...new Set(Object.values(QE.q).map(x => x.qv).filter(Boolean))].map(a => el('option', {value: a})));
+  d.adimlar = (q.a || []).map(a => Object.assign({}, a)); d.bag = (q.bg || []).map(g => Object.assign({}, g));
+  if (!R.adimYer.contains(document.activeElement)) qeAdimCiz(); else qeAdimSay();
+  qeBagCiz(); qeToggleCiz();
+  R.alan.disabled = biten; R.ad.readOnly = biten;                         // görülən qeyd: sahələr kilidli (yalnız çat açıq); dəyişmək üçün əvvəl «Geri qaytar»
+  R.bitdi.textContent = biten ? '↩ Geri qaytar' : '✓ Görüldü'; R.bitdi.hidden = biten && !!q.tn;
+  d.rev = q.rev;
+}
+function qeDurum(q) {
+  const p = [];
+  if (q.x) p.push('✓ Görülüb ' + tkTarix(q.x) + (q.tn ? ' → ' + q.tn : '') + ' — dəyişmək üçün əvvəl «Geri qaytar»; çata yazmaq olur');
+  else if (q.c) p.push('Yazılıb: ' + tkTarix(q.c));
+  if (q.tc) p.push(`🔁 ${q.tc} dəfə təkrarlanıb`);
+  if (QE.oflayn && qeTamDeyil(q)) p.push('⚠ Çatın məzmunu üçün internet lazımdır');
+  return p.join(' · ');
+}
+function qeDetalCiz() {
+  const q = QE.q[QE.cari]; if (!q) { QE.cari = null; QE.d = null; return tkCiz(); }
+  if (!QE.d || QE.d.id !== q.id || !$('#qeDAd')) qeQur(q);
+  const d = QE.d;
+  if (!d.dirty && q.rev !== d.rev) qeDoldur(q);
+  $('#qeDDurum').textContent = qeDurum(q);
+  qeCatCiz(q);
+}
+
+// ---- addımlar
+function qeAdimSay() { const d = QE.d; d.r.adimBas.textContent = `Addımlar (${d.adimlar.filter(a => a.x).length}/${d.adimlar.length})`; }
+function qeAdimCiz() {
+  const d = QE.d, R = d.r; qeAdimSay();
+  R.adimYer.replaceChildren(...d.adimlar.map((a, i) => {
+    const ck = el('input', {type: 'checkbox', 'aria-label': 'Görüldü', 'data-adim': i}), tx = el('input', {type: 'text', maxlength: 200, 'data-adimt': i, autocomplete: 'off'});
+    ck.checked = !!a.x; tx.value = a.t;
+    const row = el('div', {class: 'qead' + (a.x ? ' bit' : '')}, ck, tx, el('button', {class: 'lnk', type: 'button', 'aria-label': 'Addımı sil', 'data-adims': i, text: '✕',
+      onclick: () => { d.adimlar.splice(i, 1); qeAdimCiz(); d.tox.add('adimlar'); qePlan(); }}));
+    ck.addEventListener('change', () => { a.x = ck.checked; row.classList.toggle('bit', a.x); qeAdimSay(); d.tox.add('adimlar'); qePlan(); });
+    tx.addEventListener('input', () => { a.t = tx.value; d.tox.add('adimlar'); qePlan(); });
+    return row;
+  }));
+  R.adimYeni.hidden = d.adimlar.length >= 50;
+}
+function qeAdimElave() {
+  const d = QE.d, R = d.r, t = R.adimYeni.value.trim(); if (!t || d.adimlar.length >= 50) return;
+  d.adimlar.push({i: Math.random().toString(16).slice(2, 10), t, x: false}); R.adimYeni.value = ''; qeAdimCiz(); d.tox.add('adimlar'); qePlan(); R.adimYeni.focus();
+}
+
+// ---- bağlantılar (mal / sənəd / tapşırıq)
+function qeBagCiz() {
+  const d = QE.d, R = d.r;
+  R.bagYer.replaceChildren(...(d.bag.length ? d.bag.map((g, i) => el('span', {class: 'nis', 'data-bag': i, onclick: () => qeBagAc(g)}, `${QE_BAG[g.n] || '🔗'} ${g.ad || g.k}`,
+    el('button', {class: 'lnk', type: 'button', 'aria-label': 'Bağlantını sil', 'data-bags': i, text: ' ✕', onclick: ev => { ev.stopPropagation(); d.bag.splice(i, 1); qeBagCiz(); d.tox.add('bag'); qePlan(); }})))
+    : [el('span', {class: 'alt', text: 'yoxdur'})]));
+  R.bagDuyme.hidden = d.bag.length >= 10;
+}
+function qeBagAc(g) {
+  if (g.n === 'mal') {
+    const m = (S.db && S.db.mallar || []).find(x => norm(x.a) === norm(g.k) || norm(x.a) === norm(g.ad));
+    if (m) malKarti(m, ''); else toast('Mal telefonun siyahısında tapılmadı: ' + (g.ad || g.k), 3);
+  } else if (g.n === 'tsk') {
+    const t = Object.values(TK.t).find(x => x.no === g.k || String(x.id) === String(g.k));
+    if (!t) { toast('Tapşırıq telefonda tapılmadı: ' + (g.ad || g.k), 3); return; }
+    qeYaz().then(() => { QE.gor = false; QE.cari = null; QE.d = null; tkAc(t.id); });
+  } else toast('Sənəd: ' + (g.ad || g.k), 3);
+}
+function qeBagForm() {
+  const d = QE.d; if (!d) return;
+  const mal = el('input', {id: 'qeBMal', placeholder: 'Mal adı (siyahıdan seçin)', autocomplete: 'off'}), sen = el('input', {id: 'qeBSen', placeholder: 'Sənəd nömrəsi (məs. SL-000123)', autocomplete: 'off'}),
+    tsk = el('input', {id: 'qeBTsk', placeholder: 'Tapşırıq nömrəsi (məs. T-00012)', autocomplete: 'off'});
+  const elave = (n, inp) => {
+    let k = inp.value.trim(), ad = k; if (!k) return;
+    if (n === 'tsk') { const t = Object.values(TK.t).find(x => norm(x.no) === norm(k)); if (!t) { toast('Belə tapşırıq tapılmadı', 3); return; } k = t.no; ad = t.no + ' · ' + t.title; }
+    if (d.bag.some(g => g.n === n && g.k === k)) { toast('Bu bağlantı artıq var', 2.5); return; }
+    if (d.bag.length >= 10) { toast('Ən çox 10 bağlantı', 2.5); return; }
+    d.bag.push({n, k: k.slice(0, 120), ad: ad.slice(0, 120)}); qeBagCiz(); d.tox.add('bag'); qePlan(); pdBagla();
+  };
+  const sat = (inp, n) => el('div', {class: 'axr'}, inp, el('button', {class: 'b', type: 'button', 'data-bag-elave': n, text: '+', onclick: () => elave(n, inp)}));
+  pdAc(el('div', null, el('div', {class: 'ad', text: 'Bağlantı əlavə et'}), el('div', {class: 'sahe'}, '📦 Mal', sat(mal, 'mal'), yazdiqcaSiyahi(mal, () => (S.db ? S.db.mallar.map(m => m.a) : []), 6)),
+    el('div', {class: 'sahe'}, '🧾 Sənəd', sat(sen, 'sened')), el('div', {class: 'sahe'}, '📋 Tapşırıq', sat(tsk, 'tsk')), el('div', {class: 'row'}, el('button', {class: 'b', type: 'button', text: 'Bağla', onclick: pdBagla}))));
+}
+
+// ---- görüldü / menyu
+async function qeDBitdi() {
+  const d = QE.d, q = d && QE.q[d.id]; if (!q) return;
+  await qeYaz(d);
+  const tc0 = q.tc || 0, x0 = q.x;
+  try {
+    await qeEmr({emr: x0 ? 'geri' : 'bitdi', id: q.id});
+    const q2 = QE.q[q.id];
+    if (q2 && !x0 && !q2.x && (q2.tc || 0) > tc0) toast('🔁 Təkrarlanan qeyd — növbəti tarix: ' + qeTarixAd(q2.d), 3.5);
+  } catch (e) { toast(e.message, 4); }
+}
+function qeMenyu() {
+  const q = QE.q[QE.cari]; if (!q) return;
+  pdAc(el('div', null, el('div', {class: 'ad', text: q.t}),
+    !q.x ? el('div', {class: 'row'}, el('button', {class: 'b', type: 'button', id: 'qeMTsk', text: '➜ Tapşırığa çevir…', onclick: async () => { pdBagla(); await qeYaz(); qeCevir(q.id); }})) : null,
+    q.x && q.ti ? el('div', {class: 'row'}, el('button', {class: 'b', type: 'button', id: 'qeMGet', text: '➜ Tapşırığa get', onclick: () => { pdBagla(); QE.gor = false; QE.cari = null; QE.d = null; tkAc(q.ti); }})) : null,
+    el('div', {class: 'row'}, el('button', {class: 'b tehluke', type: 'button', id: 'qeMSil', text: '🗑 Sil…', onclick: async () => {
+      pdBagla();
+      if (!await sorus(`«${q.t.slice(0, 60)}» silinsin? Çat və fayllar da silinir. Geri qaytarmaq olmaz.`, 'Sil', 'Xeyr')) return;
+      const d = QE.d; if (d) { clearTimeout(d.zaman); d.dirty = false; d.tox.clear(); }
+      try { await qeEmr({emr: 'sil', id: q.id}); QE.cari = null; QE.d = null; tkCiz(); } catch (e) { toast(e.message, 4); }
+    }})),
+    el('div', {class: 'row'}, el('button', {class: 'b', type: 'button', text: 'Bağla', onclick: pdBagla}))));
+}
+
+// ---- çat
+function qeSistem(e) {
+  const d = e.d || {}, m = e.k === 'bitdi' ? '✓ Görüldü' : e.k === 'geri' ? '↩ Geri qaytarıldı' : e.k === 'tekrar' ? `🔁 Təkrar: ${qeTarixAd(d.eski)} → ${qeTarixAd(d.yeni)} (${d.n || ''}-ci dəfə)`
+    : e.k === 'cevir' ? '➜ Tapşırığa çevrildi' + (d.no ? ` (${d.no})` : '') : String(e.k);
+  return `${tkQisa(e.at)} · ${m}`;
+}
+function qeCatCiz(q, zorla) {
+  const d = QE.d, R = d.r, ms = qeHad(q.id), fy = qeIx().fy, fsay = ms.reduce((n, e) => n + (fy.get(e.id) || []).length, 0);
+  const sig = [q.id, ms.length, ms.length ? ms[ms.length - 1].id : 0, fsay, !!q.x, QE.oflayn].join(':');
+  if (!zorla && sig === d.sig) return;
+  d.sig = sig;
+  const m = document.querySelector('main'), alt = m.scrollHeight - m.scrollTop - m.clientHeight < 120, o = []; let gun = '';
+  for (const e of ms) {
+    const g = (e.at || '').slice(0, 10);
+    if (g && g !== gun) { gun = g; o.push(el('div', {class: 'tkgun', text: '— ' + tarixAz(g) + ' —'})); }
+    if (e.k === 'msg') {
+      const fl = (fy.get(e.id) || []).map(f => tkFaylDuymesi(f, QEC));
+      o.push(el('div', {class: 'tkm men', 'data-k': 'msg', 'data-ev': e.id}, el('small', {text: tkQisa(e.at)}), e.txt ? el('div', {text: e.txt}) : null, fl.length ? el('div', {class: 'tkfl'}, fl) : null,
+        el('button', {class: 'lnk', type: 'button', 'data-msgsil': e.id, text: '🗑 Sil', onclick: () => qeMsgSil(e.id)})));
+    } else o.push(el('div', {class: 'tksys', text: qeSistem(e)}));
+  }
+  if (!ms.length) o.push(el('div', {class: 'qeyd', text: 'Hələ çat yoxdur — mesaj yazın, şəkil / video / fayl əlavə edin.'}));
+  R.cat.replaceChildren(...o);
+  if (alt && ms.length) m.scrollTop = m.scrollHeight;
+}
+async function qeMesaj() {
+  const d = QE.d, y = d && d.yaz, q = d && QE.q[d.id]; if (!q) return;
+  const metn = y.ta.value.trim();
+  if (y.ek.yuklenir()) { toast('Fayllar hələ yüklənir — bir az gözləyin', 2.5); return; }
+  if (y.ek.xeta()) { toast('Yüklənməyən fayl var — silin (✕) və ya yenidən əlavə edin', 3.5); return; }
+  const idler = y.ek.idler();
+  if (!metn && !idler.length) { toast('Mesaj yazın və ya fayl əlavə edin', 2.5); return; }
+  y.btn.disabled = true;
+  try {
+    if (navigator.onLine === false) throw new ApiXeta('OFFLINE', 'İnternet yoxdur — mesaj internet olanda göndərilir (yazdığınız mətn xanada qalır).');
+    const p = {id: q.id, txt: metn, kimlik: y.kim}; if (idler.length) p.fayllar = idler;
+    const r = await api('api_qeyd_msg', tok(), p);
+    qeBirlesdir({q: r.q || [], e: r.e, f: r.f}, false); qeSaxla(); tkNav();
+    y.ta.value = ''; y.ek.sifirla(); y.kim = yeniUuid(); d.sig = '';
+    tkCiz(); const m = document.querySelector('main'); m.scrollTop = m.scrollHeight;
+  } catch (e) { toast(e.message, 4); } finally { y.btn.disabled = false; }
+}
+async function qeMsgSil(eid) {
+  if (!await sorus('Bu mesaj (və əlavə faylları) silinsin? Geri qaytarmaq olmaz.', 'Sil', 'Xeyr')) return;
+  try {
+    const r = await api('api_qeyd_msg_sil', tok(), eid);
+    qeBirlesdir({q: r.q || [], e: r.e, f: r.f}, false); qeSaxla(); if (QE.d) QE.d.sig = ''; tkCiz();
+  } catch (e) { toast(e.message, 4); }
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && QE.d) qeYaz(); });      // ekran söndü / başqa proqrama keçdi — yazılan itməsin
+window.addEventListener('pagehide', () => { if (QE.d) qeYaz(); });
 
 setInterval(() => {                                                        // «Tapşırıq» səhifəsi açıqdırsa: 15 san-dən bir yeni məlumat (qalan vaxt sayğacı da dəqiqədə bir yenilənir)
   if (!document.hidden && S.giris && navigator.onLine !== false && document.querySelector('.v.sec').id === 'v-tapsiriq') { tkYenile(true); qeYenile(true); }
