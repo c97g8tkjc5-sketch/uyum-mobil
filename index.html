@@ -23,9 +23,9 @@ header { padding: calc(env(safe-area-inset-top) + 10px) 16px 9px; background: va
 header b { font-size: 18px; } #durum { font-size: 12.5px; opacity: .9; margin-top: 1px; }
 main { flex: 1; overflow: auto; padding: 12px 16px 20px; -webkit-overflow-scrolling: touch; }
 nav { display: flex; background: var(--kart); border-top: 1px solid var(--xett); padding-bottom: env(safe-area-inset-bottom); }
-nav button { flex: 1; min-height: 52px; border: 0; background: none; color: var(--boz); font-size: 13.5px; position: relative; }
+nav button { flex: 1; min-width: 0; min-height: 52px; padding: 0 1px; border: 0; background: none; color: var(--boz); font-size: 12.5px; position: relative; }
 nav button.sec { color: var(--y); font-weight: 650; box-shadow: inset 0 3px 0 var(--y); }
-nav i { font-style: normal; background: var(--y2); color: #fff; border-radius: 9px; font-size: 11px; padding: 0 6px; margin-left: 4px; }
+nav i { font-style: normal; background: var(--y2); color: #fff; border-radius: 9px; font-size: 11px; line-height: 16px; min-width: 16px; padding: 0 4px; position: absolute; top: 5px; right: 2px; }
 .v { display: none; } .v.sec { display: block; }
 h3 { margin: 18px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--boz); }
 .b { min-height: 46px; padding: 0 14px; border: 1px solid var(--xett); border-radius: 11px; background: var(--kart); color: var(--mt); font: inherit; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; text-align: center; cursor: pointer; }
@@ -78,6 +78,34 @@ textarea { min-height: 70px; resize: vertical; }
 /* silinmə masası */
 .masa .sr { align-items: center; } .masa .sr .lnk { flex: none; padding: 6px 4px; color: var(--qr); }
 .axr { display: flex; gap: 8px; } .axr input { flex: 1; } .axr .b { flex: none; width: 52px; padding: 0; font-size: 20px; }
+/* tapşırıqlar (0.3.21) */
+.tkc { display: block; width: 100%; text-align: left; background: var(--kart); border: 1px solid var(--xett); border-radius: 14px; padding: 12px 14px; margin: 8px 0; color: inherit; font: inherit; cursor: pointer; }
+.tkc.diqqet { border-left: 5px solid var(--qr); }
+.tkc .t { font-weight: 650; overflow-wrap: anywhere; } .tkc .m { color: var(--boz); font-size: 13.5px; margin-top: 3px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.tks { font-size: 12px; padding: 1px 9px; border-radius: 9px; color: #fff; white-space: nowrap; background: #6B7280; }
+.tks.gordu { background: #2563EB; } .tks.aldi { background: #7C3AED; } .tks.icra { background: #B8650A; } .tks.hazir { background: #1E7B4F; } .tks.qebul { background: #0F5C4C; } .tks.legv { background: #B42318; }
+.tkp { font-size: 12px; padding: 0 8px; border-radius: 9px; border: 1px solid currentColor; } .tkp.vacib { color: #B8650A; } .tkp.tecili { color: var(--qr); font-weight: 600; }
+.tkd.yasil { color: #1f8a4c; } .tkd.sari { color: var(--sari); font-weight: 600; } .tkd.qirmizi { color: var(--qr); font-weight: 650; } .tkd.bitib, .tkd.yox { color: var(--boz); }
+.tkc .m.qr { color: var(--qr); font-weight: 600; } .tkc .m.tkd, #tkBas .tkd { font-size: 14px; margin-top: 4px; } .tkm0 { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 2px; align-items: center; }
+.tkz { display: flex; margin: 14px 0 6px; } .tkz > div { flex: 1; min-width: 0; text-align: center; font-size: 10.5px; color: var(--boz); position: relative; }
+.tkz > div > i { display: block; width: 14px; height: 14px; border-radius: 7px; background: var(--xett); margin: 0 auto 3px; position: relative; z-index: 1; }
+.tkz > div::before { content: ''; position: absolute; top: 6px; left: -50%; width: 100%; height: 2px; background: var(--xett); }
+.tkz > div:first-child::before { display: none; } .tkz > div.ok::before { background: var(--y); } .tkz > div.ok > i { background: var(--y); }
+.tkz > div.cari { color: var(--mt); font-weight: 650; } .tkz > div.cari > i { box-shadow: 0 0 0 3px rgba(42, 148, 125, .35); } .tkz small { display: block; font-size: 10px; color: var(--boz); font-weight: 400; }
+.tkb { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; } .tkb .b { flex: 1 1 42%; }
+.tkr { border-radius: 12px; padding: 10px 12px; margin: 10px 0; background: rgba(31, 138, 76, .12); border: 1px solid rgba(31, 138, 76, .35); }
+.tkr.bas { background: var(--kart); border-color: var(--xett); } .tkr.geri { background: rgba(179, 38, 30, .1); border-color: rgba(179, 38, 30, .35); }
+.tkr small, .tkm small { display: block; color: var(--boz); font-size: 12px; margin-top: 3px; } .tkn { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 3px; }
+.tkm { margin: 8px 0; max-width: 88%; padding: 8px 11px; border-radius: 12px; background: var(--kart); border: 1px solid var(--xett); overflow-wrap: anywhere; white-space: pre-wrap; }
+.tkm.men { margin-left: auto; background: rgba(42, 148, 125, .18); } .tkm small { margin: 0 0 2px; }
+.tksys { text-align: center; color: var(--boz); font-size: 12.5px; margin: 7px 0; } .tkgun { text-align: center; color: var(--boz); font-size: 12px; margin: 12px 0 2px; }
+.tklink { margin: 8px 0; font-size: 14px; } .tklink .nis { margin: 2px 4px 2px 0; }
+.tkfl { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; white-space: normal; } .tkf { border: 1px solid var(--xett); border-radius: 10px; background: var(--kart); color: inherit; font: inherit; font-size: 13.5px; padding: 6px 10px; text-align: left; }
+.tkf.rsm { padding: 2px; line-height: 0; } .tkth { max-width: 150px; max-height: 120px; border-radius: 8px; } .tkf.sil { color: var(--boz); font-style: italic; }
+.tkbig { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 10px; background: #000; margin: 8px 0; } .tkvid { width: 100%; max-height: 50vh; background: #000; border-radius: 10px; }
+.tkyaz { position: sticky; bottom: -20px; background: var(--fon); padding: 8px 0 14px; margin-top: 8px; border-top: 1px solid var(--xett); } .tkyaz textarea { min-height: 52px; }
+.tkef { display: flex; gap: 8px; align-items: center; font-size: 13.5px; padding: 4px 0; } .tkef span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .tkef.xt { color: var(--qr); }
+.tkkim { display: flex; flex-wrap: wrap; gap: 6px; } .tkkim .b { min-height: 40px; font-size: 14px; } .tkkim .b.sec { background: var(--y); border-color: var(--y); color: #fff; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -110,6 +138,7 @@ textarea { min-height: 70px; resize: vertical; }
     <div id="qSiy" class="siy"></div>
   </section>
   <section id="v-silinme" class="v masa"></section>
+  <section id="v-tapsiriq" class="v"></section>
   <section id="v-jurnal" class="v"></section>
   <section id="v-ayar" class="v"></section>
 </main>
@@ -118,6 +147,7 @@ textarea { min-height: 70px; resize: vertical; }
   <button data-v="axtar" type="button">Axtar</button>
   <button data-v="silinme" type="button">Silinmə</button>
   <button data-v="qaliq" type="button">Qalıq</button>
+  <button data-v="tapsiriq" type="button" hidden>Tapşırıq<i id="nTsk" hidden></i></button>
   <button data-v="jurnal" type="button">Jurnal<i id="nJurnal" hidden></i></button>
   <button data-v="ayar" type="button">Ayarlar</button>
 </nav>
@@ -126,7 +156,7 @@ textarea { min-height: 70px; resize: vertical; }
 <datalist id="dlTey"></datalist><datalist id="dlKont"></datalist>
 <script>
 'use strict';
-const SURUM = '0.3.20 · 05.12.2026';
+const SURUM = '0.3.21 · 09.12.2026';
 const LIB = 'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.3/dist/iife/ponyfill.min.js';
 const FORMATLAR = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code', 'data_matrix'];
 const NOV_AD = {MEDAXIL: 'Mədaxil', MEXARIC: 'Çıxış'};
@@ -354,6 +384,7 @@ function girisForm(mesaj) {
 async function cixis() {
   if (!await sorus('Hesabdan çıxılsın? Göndərilməmiş sənədlər telefonda qalır.', 'Çıx', 'Ləğv')) return;
   const t = tok(); S.giris = null; await saxla('giris');
+  tkSifirla(); KV.set('tsk', null); TK.th = {}; KV.set('tskTh', {});          // başqa istifadəçi girəndə əvvəlkinin tapşırıqları qalmasın
   if (t) api('api_logout', t).catch(() => {});
   ciz();
 }
@@ -366,6 +397,7 @@ async function yukle() {
   if (typeof qaytVar === 'boolean') S.qaytVar = qaytVar;
   if (bark) S.bark = bark; if (barkE) S.barkE = barkE; if (barkYeni) S.barkYeni = barkYeni; if (sened) S.sened = sened; if (ayar) Object.assign(S.ayar, ayar); if (kassa) S.kassa = kassa;
   if (qos) S.qos = qos; if (giris) S.giris = giris; if (srv) S.srv = srv;
+  try { const [tk, th] = await Promise.all([KV.get('tsk'), KV.get('tskTh')]); tkYukle(tk); if (th) TK.th = th; } catch (e) {}      // 0.3.21: tapşırıqların yerli surəti (oflayn baxış)
   if (!(ayar && ayar.gSur)) { S.ayar.gmodel = ''; S.ayar.gSur = 1; await saxla('ayar'); }   // 21.11: əvvəl seçilmiş (gec) model sıfırlanır — ən sürətlisi seçilsin
   if (!S.ayar.cihaz) { S.ayar.cihaz = 'T' + Array.from({length: 4}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join(''); await saxla('ayar'); }
   if (db && db.yazilan) dbQur(db);                                      // köhnə məhsul faylı (yazilan yoxdur) işlədilmir — məlumat mərkəzdən gəlir
@@ -409,6 +441,7 @@ async function yenile(sakit) {                                            // mə
     if (hd) { S.hedef = hd; saxla('hedef'); }
     if (qv != null) { S.qaytVar = qv; saxla('qaytVar'); }
     qsKohne();                                                          // satıcı siyahıları yenilənmiş qalıqla birlikdə yenidən oxunur
+    tkYenile(true);                                                     // 0.3.21: tapşırıqlar (mərkəzdə 038 yoxdursa «Tapşırıq» bölməsi görünmür)
     if (!sakit) toast(`Yeniləndi: ${d.mallar.length} mal`, 1.8);
   } catch (e) {
     if (e.kod === 'AUTH') girisForm('Sessiya bitib — yenidən daxil olun.');
@@ -1737,11 +1770,12 @@ function gorunus(ad) {
   if (ad === 'silinme') masaCiz();
   if (ad === 'axtar') { axtarCiz(); setTimeout(() => $('#iAxtar').focus(), 50); }
   if (ad === 'qaliq') qaliqCiz();
+  if (ad === 'tapsiriq') { tkCiz(); if (S.giris) tkYenile(true); }
   if (ad === 'jurnal') { jurnalCiz(); if (S.giris && Date.now() - S.sonYenileme > 20000) yenile(true); }
   if (ad === 'ayar') ayarCiz();
 }
 function ciz() {
-  durumYaz(); nisan(); kassaCiz();
+  durumYaz(); nisan(); kassaCiz(); tkNav();
   $('#skanAlt').hidden = !!S.kassa;
   $('#skanAlt').replaceChildren(S.db ? el('div', {class: 'qeyd', text: 'Barkodu çərçivəyə gətirin. Barkodsuz mal üçün «Axtar» bölməsindən adına görə tapın.'})
     : el('div', {class: 'kart'}, el('div', {class: 'ad', text: !S.qos ? 'Telefonu mərkəzə qoşun' : !S.giris ? 'Daxil olun' : 'Mal siyahısı yüklənir…'}),
@@ -1751,9 +1785,588 @@ function ciz() {
           : !S.giris ? el('button', {class: 'b esas', type: 'button', text: 'Daxil ol', onclick: () => girisForm()})
           : el('button', {class: 'b', type: 'button', text: 'Yenilə', onclick: () => yenile()}))));
   const sec = document.querySelector('.v.sec').id.slice(2);
-  if (sec === 'axtar') axtarCiz(); if (sec === 'qaliq') qaliqCiz(); if (sec === 'jurnal') jurnalCiz(); if (sec === 'ayar') ayarCiz();
+  if (sec === 'axtar') axtarCiz(); if (sec === 'qaliq') qaliqCiz(); if (sec === 'jurnal') jurnalCiz(); if (sec === 'ayar') ayarCiz(); if (sec === 'tapsiriq') tkCiz();
   if (sec === 'silinme' && !MS.mal && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('#v-silinme'))) masaCiz();
 }
+
+// ---------------------------------------------------------------- TAPŞIRIQLAR (0.3.21 · mərkəz sql/038 · 09.12 istifadəçi: «işçi və mən tapşırıqları telefonda da görək, çat, şəkil, qısa video»)
+// Zəncir: Göndərildi → Gördü (açanda avtomatik) → Aldı → İcradadır → Hazırdır (hesabat + fayl) → Qəbul edildi (admin). «Özümə» tapşırıq: «Bitdi» → arxiv.
+// Hər tapşırığın öz çatı (bağlananda arxivdir); arxiv həmişə axtarılır. Mərkəzdə 038 yoxdursa «Tapşırıq» bölməsi görünmür (KOHNE).
+const TK = {hazir: null, uid: null, rev: 0, t: {}, e: {}, f: {}, oxu: {}, th: {}, fark: 4 * 3600e3, suz: 'hamisi', q: '', ay: '', arx: null, cari: null, yuk: false, yoxT: 0, ix: null, yaz: null, blob: new Map()};
+const TK_BAGLI = ['qebul', 'legv'], TK_ISLENEN = ['gonderildi', 'gordu', 'aldi', 'icra'], TK_ACIQ = [...TK_ISLENEN, 'hazir'];
+const TK_ZENCIR = [['gonderildi', 'Göndərildi', 'yarat'], ['gordu', 'Gördü', 'gordu'], ['aldi', 'Aldı', 'aldi'], ['icra', 'İcradadır', 'basla'], ['hazir', 'Hazırdır', 'hazir'], ['qebul', 'Qəbul', 'qebul']];
+const TK_ST = {gonderildi: 'Göndərildi', gordu: 'Gördü', aldi: 'Aldı', icra: 'İcradadır', hazir: 'Hazırdır', qebul: 'Qəbul edildi', legv: 'Ləğv edildi'};
+const TK_PRI = {adi: 'Adi', vacib: 'Vacib', tecili: 'Təcili'};
+const TK_EV = {yarat: 'Tapşırıq göndərildi', gordu: 'gördü', aldi: 'işi aldı', basla: 'işə başladı', hazir: 'hazır etdi — qəbul gözləyir', qebul: 'qəbul etdi', geri: 'geri qaytardı',
+  legv: 'ləğv etdi', ac: 'yenidən açdı', deadline: 'deadline-ı dəyişdi', uzat_sorgu: 'müddət uzatma istədi', uzat_razi: 'müddəti uzatdı', uzat_red: 'müddət uzatmanı rədd etdi',
+  bitdi: 'bitirdi', redakte: 'tapşırığı düzəltdi', gecikdi: 'Müddət keçdi'};
+const TK_DIQQET = ['msg', 'geri', 'ac', 'legv', 'qebul', 'deadline', 'uzat_razi', 'uzat_red', 'redakte', 'hazir', 'uzat_sorgu', 'yarat'];
+const TK_UZANTI = {sekil: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'heic', 'heif'], video: ['mp4', 'mov', 'webm', '3gp', 'm4v'],
+  sened: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'xlsm', 'csv', 'txt', 'rtf', 'odt', 'ods', 'ppt', 'pptx']};
+const TK_LIMIT = {sekil: 3, video: 20, sened: 10}, TK_HISSE = 524288, TK_VIDEO_SAN = 30;
+const TK_KOHNE_GOZLE = 600000;                                             // 038 yoxdursa — 10 dəqiqədən bir yenə yoxlanır (admin Neon-a yapışdırandan sonra özü görünsün)
+
+const tkMe = () => (S.giris && S.giris.me) || {};
+const tkAt = (...a) => a.flat(3).filter(x => x != null && x !== false);       // replaceChildren(null) «null» yazısı yaradır — boşlar atılır
+const tkT = s => s ? Date.parse(String(s).slice(0, 19) + 'Z') : NaN;       // mərkəzin Bakı vaxtı sətri — yalnız fərqlər üçün UTC kimi oxunur
+const tkIndi = () => Date.now() + TK.fark;
+const tkIso = ms => new Date(ms).toISOString().slice(0, 16);                 // → 'YYYY-MM-DDTHH:MM'
+const tkTarix = s => s ? tarixAz(s.slice(0, 10)) + ' ' + s.slice(11, 16) : '';
+const tkQisa = s => s ? (s.slice(0, 10) === tkIso(tkIndi()).slice(0, 10) ? s.slice(11, 16) : s.slice(8, 10) + '.' + s.slice(5, 7) + ' ' + s.slice(11, 16)) : '';
+function tkSure(ms) {
+  let s = Math.floor(Math.abs(ms) / 1000); const g = Math.floor(s / 86400); s -= g * 86400; const sa = Math.floor(s / 3600); s -= sa * 3600; const dq = Math.floor(s / 60);
+  return g ? g + ' gün' + (sa ? ' ' + sa + ' saat' : '') : sa ? sa + ' saat' + (dq ? ' ' + dq + ' dəq' : '') : Math.max(dq, 1) + ' dəq';
+}
+function tkDl(t) {                                                         // [mətn, ton]: yox | yasil | sari | qirmizi | bitib
+  if (!t.dl) return ['', 'yox'];
+  if (TK_BAGLI.includes(t.st) || t.st === 'hazir') return [tkTarix(t.dl), 'bitib'];
+  const f = tkT(t.dl) - tkIndi();
+  return f < 0 ? [tkSure(f) + ' gecikir', 'qirmizi'] : [tkSure(f) + ' qalıb', f < 864e5 ? 'sari' : 'yasil'];
+}
+function tkRol(t) {
+  const me = tkMe();
+  if (t.self) return t.by === me.id ? 'sexsi' : 'baxan';
+  if (me.role === 'admin') return 'qerar';
+  return t.to === me.id ? 'isci' : 'baxan';
+}
+function tkEmrler(t) {                                                     // [[əmr, yazı, stil]] — qaydalar mərkəzin api_tsk_emel-i və kompüter proqramı ilə eynidir
+  const r = tkRol(t), st = t.st, o = [];
+  if (r === 'isci') {
+    if (['gonderildi', 'gordu'].includes(st)) o.push(['aldi', 'İşi aldım', 'ikinci']);
+    if (['gonderildi', 'gordu', 'aldi'].includes(st)) o.push(['basla', 'Başladım', 'ikinci']);
+    if (TK_ISLENEN.includes(st)) o.push(['hazir', 'Hazırdır — hesabat göndər', 'esas'], ['uzat', 'Müddət uzat…', 'ikinci']);
+  } else if (r === 'qerar') {
+    if (st === 'hazir') o.push(['qebul', 'Qəbul et', 'esas'], ['geri', 'Geri qaytar…', 'tehluke']);
+    if (t.uzat && TK_ACIQ.includes(st)) o.push(['uzat_razi', 'Müddəti uzat (razıyam)', 'esas'], ['uzat_red', 'Rədd et…', 'ikinci']);
+    if (TK_ACIQ.includes(st)) o.push(['deadline', 'Deadline dəyiş…', 'ikinci'], ['redakte', 'Düzəliş et…', 'ikinci'], ['legv', 'Ləğv et…', 'tehluke']);
+    if (TK_BAGLI.includes(st)) o.push(['ac', 'Yenidən aç…', 'ikinci']);
+  } else if (r === 'sexsi') {
+    if (TK_ACIQ.includes(st)) o.push(['bitdi', 'Bitdi', 'esas'], ['deadline', 'Deadline dəyiş…', 'ikinci'], ['redakte', 'Düzəliş et…', 'ikinci'], ['legv', 'Ləğv et…', 'tehluke']);
+    if (TK_BAGLI.includes(st)) o.push(['ac', 'Yenidən aç…', 'ikinci']);
+  }
+  return o;
+}
+function tkIx() {                                                          // tapşırıq → hadisələr (id sırası), hadisə → fayllar
+  if (TK.ix) return TK.ix;
+  const ev = new Map(), fy = new Map();
+  for (const x of Object.values(TK.e).sort((a, b) => a.id - b.id)) { if (!ev.has(x.t)) ev.set(x.t, []); ev.get(x.t).push(x); }
+  for (const x of Object.values(TK.f).sort((a, b) => a.id - b.id)) { if (!fy.has(x.ev)) fy.set(x.ev, []); fy.get(x.ev).push(x); }
+  return TK.ix = {ev, fy};
+}
+const tkHad = tid => tkIx().ev.get(tid) || [];
+function tkOxunmamis(t) {                                                  // başqasının yazdığı, hələ baxılmamış hadisələr
+  const g = TK.oxu[t.id] || 0, mid = tkMe().id;
+  return tkHad(t.id).filter(x => x.id > g && x.by != null && x.by !== mid && TK_DIQQET.includes(x.k));
+}
+function tkEmelLazim(t) {                                                  // bu istifadəçidən hərəkət gözlənilir?
+  const r = tkRol(t), st = t.st;
+  if (r === 'qerar') return st === 'hazir' || (!!t.uzat && TK_ACIQ.includes(st));
+  if (r === 'isci') return ['gonderildi', 'gordu'].includes(st) || (st === 'icra' && tkOxunmamis(t).some(x => x.k === 'geri' || x.k === 'ac'));
+  return false;
+}
+const tkDiqqet = t => tkEmelLazim(t) || tkOxunmamis(t).some(x => x.k === 'msg');
+function tkSayac() {
+  const d = {aciq: 0, qerar: 0, gecikir: 0, diqqet: 0};
+  for (const t of Object.values(TK.t)) {
+    if (TK_BAGLI.includes(t.st)) continue;
+    d.aciq++; if (tkEmelLazim(t)) d.qerar++; if (tkDiqqet(t)) d.diqqet++; if (tkDl(t)[1] === 'qirmizi') d.gecikir++;
+  }
+  return d;
+}
+function tkSiyahi(suz, soz) {
+  const s = norm(soz), r = [];
+  for (const t of Object.values(TK.t)) {
+    if (TK_BAGLI.includes(t.st)) continue;
+    if (suz === 'qerar' && !tkEmelLazim(t)) continue;
+    if (suz === 'gecikir' && tkDl(t)[1] !== 'qirmizi') continue;
+    if (s && !norm(t.no + ' ' + t.title + ' ' + (t.to_ad || '') + ' ' + (t.by_ad || '')).includes(s)) continue;
+    r.push(t);
+  }
+  return r.sort((a, b) => (tkDiqqet(b) - tkDiqqet(a)) || String(a.dl || '9999').localeCompare(String(b.dl || '9999')));
+}
+
+// ---- yerli yaddaş (oflayn baxış) + mərkəzdən çəkmə
+function tkSifirla() { TK.kimler = null; TK.hazir = null; TK.rev = 0; TK.t = {}; TK.e = {}; TK.f = {}; TK.oxu = {}; TK.arx = null; TK.cari = null; TK.ix = null; TK.blob.clear(); }
+function tkYukle(d) {
+  if (!d) return;
+  TK.hazir = d.hazir === true ? true : null; TK.uid = d.uid || null; TK.rev = d.rev || 0; TK.oxu = d.oxu || {};
+  TK.t = Object.fromEntries((d.t || []).map(x => [x.id, x])); TK.e = Object.fromEntries((d.e || []).map(x => [x.id, x])); TK.f = Object.fromEntries((d.f || []).map(x => [x.id, x]));
+  TK.ix = null;
+}
+let tkSaxT = 0;
+function tkSaxla() {
+  clearTimeout(tkSaxT);
+  tkSaxT = setTimeout(() => {
+    const hedd = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 19);       // köhnə bağlı tapşırıqlar telefondan çıxır (arxiv axtarışı ilə tapılır)
+    for (const t of Object.values(TK.t)) if (TK_BAGLI.includes(t.st) && (t.x || '9') < hedd && t.id !== TK.cari) delete TK.t[t.id];
+    for (const x of Object.values(TK.e)) if (!TK.t[x.t]) delete TK.e[x.id];
+    for (const x of Object.values(TK.f)) if (!TK.t[x.t]) delete TK.f[x.id];
+    KV.set('tsk', {hazir: TK.hazir === true, uid: TK.uid, rev: TK.rev, oxu: TK.oxu, t: Object.values(TK.t), e: Object.values(TK.e), f: Object.values(TK.f)});
+  }, 400);
+}
+let tkThT = 0;
+function tkThSaxla() {
+  clearTimeout(tkThT);
+  tkThT = setTimeout(() => { const k = Object.keys(TK.th); for (const x of k.slice(0, Math.max(0, k.length - 150))) delete TK.th[x]; KV.set('tskTh', TK.th); }, 1000);
+}
+function tkBirlesdir(r, ilk) {                                             // → dəyişiklik oldumu (yeni/dəyişən tapşırıq, yeni hadisə, yeni/dəyişən fayl)
+  let dey = !!ilk;
+  if (ilk) { TK.t = {}; TK.e = {}; TK.f = {}; }
+  for (const x of r.t || []) { if (JSON.stringify(TK.t[x.id]) !== JSON.stringify(x)) dey = true; TK.t[x.id] = x; }
+  for (const x of r.e || []) { if (!TK.e[x.id]) dey = true; TK.e[x.id] = x; }
+  for (const x of r.f || []) { if (JSON.stringify(TK.f[x.id]) !== JSON.stringify(x)) dey = true; TK.f[x.id] = x; }
+  TK.ix = null;
+  return dey;
+}
+function tkNav() {
+  const b = $('nav button[data-v="tapsiriq"]'), n = $('#nTsk'), ac = !!S.giris && TK.hazir === true, d = ac ? tkSayac().diqqet : 0;
+  b.hidden = !ac; n.hidden = !d; n.textContent = d;
+  if (!ac && document.querySelector('.v.sec').id === 'v-tapsiriq') gorunus('skan');          // 038 yoxdursa / çıxış edilibsə və səhifə açıqdırsa — çıxır
+}
+async function tkYenile(sakit) {
+  if (!S.giris || TK.yuk) return;
+  if (TK.hazir === false && Date.now() - TK.yoxT < TK_KOHNE_GOZLE) return;
+  const me = tkMe();
+  if (TK.uid !== me.id) { tkSifirla(); TK.uid = me.id; }                   // başqa istifadəçi — əvvəlkinin tapşırıqları qalmasın
+  TK.yuk = true;
+  try {
+    const r = await api('api_tsk_pull', tok(), TK.rev);
+    TK.hazir = true; const dey = tkBirlesdir(r, !!r.ilk); TK.rev = r.max_rev || 0; if (r.now) TK.fark = tkT(r.now) - Date.now();
+    const dq = Math.floor(Date.now() / 60000);
+    if (dey) tkSaxla();
+    tkNav();
+    if (dey || dq !== TK.dq) { TK.dq = dq; tkCiz(); }                          // dəyişiklik yoxdursa yalnız dəqiqədə bir (qalan vaxt sayğacı)
+  } catch (e) {
+    if (e.kod === 'KOHNE') { TK.hazir = false; TK.yoxT = Date.now(); tkNav(); }
+    else if (e.kod === 'AUTH') { if (!sakit) girisForm('Sessiya bitib — yenidən daxil olun.'); }
+    else if (!sakit) toast(e.message, 4);
+  } finally { TK.yuk = false; }
+}
+async function tkDetayYukle(id) {                                          // arxivdəki / yerli surətdə olmayan tapşırığın tam tərkibi
+  const r = await api('api_tsk_detay', tok(), id);
+  tkBirlesdir({t: [r.t], e: r.e, f: r.f}, false);
+  return TK.t[id];
+}
+async function tkEmr(tid, emr, data) {                                     // əmr → mərkəz → yerli surət dərhal yenilənir (fayllı əmrdən sonra tam tərkib çəkilir)
+  if (navigator.onLine === false) throw new ApiXeta('OFFLINE', 'İnternet yoxdur — tapşırıq əməlləri internet olanda göndərilir (mətn itməsin deyə yazdığınız yerdə qalır).');
+  const r = await api('api_tsk_emel', tok(), tid, emr, data || {});
+  tkBirlesdir({t: r.t ? [r.t] : [], e: r.ev ? [r.ev] : [], f: []}, false);
+  if (data && data.fayllar && data.fayllar.length) { try { await tkDetayYukle(tid); } catch (e) {} }
+  tkSaxla(); tkNav(); tkCiz();
+  return r;
+}
+
+// ---- fayllar: sıxma, hissə-hissə yükləmə, yükləmə/açma
+const tkFaylNov = ad => { const m = /\.([A-Za-z0-9]{1,8})$/.exec(ad || ''); const x = m ? m[1].toLowerCase() : ''; return Object.keys(TK_UZANTI).find(n => TK_UZANTI[n].includes(x)) || null; };
+function tkFaylYoxla(ad, olcu) {
+  const n = tkFaylNov(ad);
+  if (!n) return 'Bu fayl növü qəbul olunmur (şəkil, video, Excel, Word, PDF, mətn).';
+  if (!(olcu > 0)) return 'Fayl boşdur.';
+  if (olcu > TK_LIMIT[n] * 1048576) return {sekil: 'Şəkil 3 MB-dan böyükdür.', video: 'Video 20 MB-dan böyükdür — «🎬 Video» ilə qısa (30 saniyəyə qədər) çəkin.', sened: 'Sənəd 10 MB-dan böyükdür.'}[n];
+  return null;
+}
+const tkOlcu = b => b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+const tkB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
+async function tkSekilSix(file) {                                          // ~0,3 MB JPEG (uzun tərəf 1280) + 120 px önbaxış; oxuna bilmirsə null
+  let bm;
+  try { bm = await createImageBitmap(file, {imageOrientation: 'from-image'}); } catch (e) { try { bm = await createImageBitmap(file); } catch (e2) { return null; } }
+  const cek = (en, q) => {
+    const k = Math.min(1, en / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(bm.width * k)); c.height = Math.max(1, Math.round(bm.height * k));
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bm, 0, 0, c.width, c.height);
+    return new Promise(r => c.toBlob(r, 'image/jpeg', q));
+  };
+  const [b, th] = [await cek(1280, 0.72), await cek(120, 0.6)];
+  if (bm.close) bm.close();
+  return b && th ? {blob: b, thumb: await tkB64(th)} : null;
+}
+async function tkYukleFayl(tid, blob, ad, mime, thumb, pay) {              // → fayl id (hələ heç nəyə bağlanmayıb)
+  const say = Math.max(1, Math.ceil(blob.size / TK_HISSE));
+  const b = await api('api_tsk_fayl_basla', tok(), tid, ad, mime || '', blob.size, say, thumb || null);
+  try {
+    for (let n = 0; n < say; n++) {
+      const d = await tkB64(blob.slice(n * TK_HISSE, (n + 1) * TK_HISSE));
+      for (let c = 0; ; c++) {
+        try { await api('api_tsk_fayl_hisse', tok(), b.id, n, d); break; }
+        catch (e) { if (c >= 2 || !['OFFLINE', 'HTTP502', 'HTTP503', 'HTTP504'].includes(e.kod)) throw e; await new Promise(r => setTimeout(r, 1200)); }
+      }
+      pay(((n + 1) / say) * 0.95);
+    }
+    await api('api_tsk_fayl_bitir', tok(), b.id);
+  } catch (e) { api('api_tsk_fayl_sil', tok(), b.id).catch(() => {}); throw e; }
+  pay(1);
+  return b.id;
+}
+function tkVideoCek() {                                                    // kamera ilə ≤30 san, kiçik bitrate (~3–4 MB) — telefonun öz kamerası 100+ MB verərdi
+  return new Promise(async res => {
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) {
+      const i = el('input', {type: 'file', accept: 'video/*', capture: 'environment', hidden: true});
+      i.addEventListener('change', () => { res(i.files[0] || null); i.remove(); }); document.body.append(i); i.click(); return;
+    }
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment', width: {ideal: 640}, height: {ideal: 480}}, audio: true}); }
+    catch (e) { try { stream = await navigator.mediaDevices.getUserMedia({video: true}); } catch (e2) { toast('Kamera açılmadı: ' + ((e2 && e2.message) || e2), 4); return res(null); } }
+    const tip = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+    let rec = null, parca = [], t0 = 0, tm = 0, blob = null;
+    const vid = el('video', {playsinline: '', autoplay: '', class: 'tkvid'}); vid.muted = true; vid.srcObject = stream;
+    const qeyd = el('div', {class: 'qeyd', text: `Ən çox ${TK_VIDEO_SAN} saniyə çəkilir.`});
+    const bas = el('button', {class: 'b esas2', type: 'button', id: 'tkVidBas', text: '● Çəkməyə başla'});
+    const ok = el('button', {class: 'b esas', type: 'button', id: 'tkVidOk', text: 'İstifadə et', hidden: true});
+    const bitir = f => { clearInterval(tm); stream.getTracks().forEach(t => t.stop()); o.remove(); res(f); };
+    const o = el('div', {class: 'sorgu'}, el('div', null, vid, qeyd, el('div', {class: 'row'}, el('button', {class: 'b', type: 'button', text: 'Ləğv', onclick: () => bitir(null)}), bas, ok)));
+    document.body.append(o);
+    bas.addEventListener('click', () => {
+      if (rec && rec.state === 'recording') { rec.stop(); return; }
+      rec = new MediaRecorder(stream, Object.assign({videoBitsPerSecond: 900000, audioBitsPerSecond: 48000}, tip ? {mimeType: tip} : {}));
+      rec.ondataavailable = e => { if (e.data && e.data.size) parca.push(e.data); };
+      rec.onstop = () => {
+        clearInterval(tm); stream.getTracks().forEach(t => t.stop());
+        blob = new Blob(parca, {type: (rec.mimeType || tip || 'video/webm').split(';')[0]});
+        vid.srcObject = null; vid.src = URL.createObjectURL(blob); vid.muted = false; vid.controls = true; vid.play().catch(() => {});
+        qeyd.textContent = `Çəkildi: ${tkOlcu(blob.size)}. Baxın, sonra «İstifadə et».`; bas.hidden = true; ok.hidden = false;
+      };
+      rec.start(500); t0 = Date.now(); bas.textContent = '■ Dayandır';
+      tm = setInterval(() => { const s = (Date.now() - t0) / 1000; qeyd.textContent = `● ${Math.floor(s)} / ${TK_VIDEO_SAN} san`; if (s >= TK_VIDEO_SAN && rec.state === 'recording') rec.stop(); }, 250);
+    });
+    ok.addEventListener('click', () => {
+      const st = new Date(), z = pad, ad = `video-${st.getFullYear()}${z(st.getMonth() + 1)}${z(st.getDate())}-${z(st.getHours())}${z(st.getMinutes())}${z(st.getSeconds())}.${blob.type.includes('mp4') ? 'mp4' : 'webm'}`;
+      bitir(new File([blob], ad, {type: blob.type}));
+    });
+  });
+}
+function tkEklenti(tid) {                                                  // ek paneli: 📷 Şəkil · 🎬 Video · 📎 Fayl — seçilən kimi yüklənir; id-lər göndərməyə hazır
+  const L = [], siy = el('div', {class: 'tkek'});
+  const ic = {sekil: '🖼', video: '🎬', sened: '📄'};
+  const ciz = () => siy.replaceChildren(...L.map(x => el('div', {class: 'tkef' + (x.durum === 'xeta' ? ' xt' : '')},
+    el('span', {text: `${ic[x.nov] || '📎'} ${x.ad} · ${tkOlcu(x.olcu)} ` + (x.durum === 'yuklenir' ? `· ${Math.round(x.pay * 100)}%` : x.durum === 'xeta' ? '· ✘ ' + x.xeta : '· ✔')}),
+    el('button', {class: 'lnk', type: 'button', 'aria-label': 'Sil', text: '✕', onclick: () => { if (x.id) api('api_tsk_fayl_sil', tok(), x.id).catch(() => {}); L.splice(L.indexOf(x), 1); ciz(); }}))));
+  const elave = async fl => {
+    for (const f of fl) {
+      const x = {ad: f.name || 'fayl', nov: tkFaylNov(f.name), olcu: f.size, durum: 'yuklenir', pay: 0, id: null, xeta: ''};
+      const m = tkFaylYoxla(x.ad, f.size);
+      if (m) { toast(m, 4); continue; }
+      L.push(x); ciz();
+      x.p = (async () => {
+        try {
+          let blob = f, ad = x.ad, thumb = '';
+          if (x.nov === 'sekil') {
+            const s = await tkSekilSix(f);
+            if (s) { blob = s.blob; thumb = s.thumb; ad = ad.replace(/\.[A-Za-z0-9]{1,8}$/, '') + '.jpg'; x.ad = ad; x.olcu = blob.size; }
+            else if (f.size > TK_LIMIT.sekil * 1048576) throw new Error('Şəkil oxunmadı');
+          }
+          const mime = (blob.type || f.type || '').split(';')[0];
+          x.id = await tkYukleFayl(tid, blob, ad, mime, thumb, p => { x.pay = p; ciz(); });
+          x.durum = 'hazir';
+        } catch (e) { x.durum = 'xeta'; x.xeta = (e && e.message) || String(e); }
+        ciz();
+      })();
+    }
+  };
+  const gizli = (accept, multiple) => { const i = el('input', {type: 'file', accept, hidden: true}); if (multiple) i.multiple = true; i.addEventListener('change', () => { const fl = [...i.files]; i.value = ''; elave(fl); }); return i; };
+  const iS = gizli('image/*', true), iF = gizli('.pdf,.doc,.docx,.xls,.xlsx,.xlsm,.csv,.txt,.rtf,.odt,.ods,.ppt,.pptx,video/*', true);
+  iS.dataset.ek = 'sekil'; iF.dataset.ek = 'sened';
+  const node = el('div', null,
+    el('div', {class: 'row tez'}, el('button', {class: 'b', type: 'button', text: '📷 Şəkil', onclick: () => iS.click()}),
+      el('button', {class: 'b', type: 'button', 'data-ek': 'video', text: '🎬 Video', onclick: async () => { const f = await tkVideoCek(); if (f) elave([f]); }}),
+      el('button', {class: 'b', type: 'button', text: '📎 Fayl', onclick: () => iF.click()})), iS, iF, siy);
+  return {node, elave, say: () => L.length, bos: () => L.length === 0,
+    yuklenir: () => L.some(x => x.durum === 'yuklenir'), xeta: () => L.some(x => x.durum === 'xeta'),
+    gozle: () => Promise.all(L.map(x => x.p)), idler: () => L.filter(x => x.durum === 'hazir').map(x => x.id), sifirla: () => { L.length = 0; ciz(); }};
+}
+async function tkFaylAl(f, gedis) {                                        // bütün hissələri çəkib Blob yığır
+  if (TK.blob.has(f.id)) return TK.blob.get(f.id);
+  const hisse = [];
+  for (let n = 0; n < f.hisse; n++) {
+    const r = await api('api_tsk_fayl_oxu', tok(), f.id, n);
+    const s = atob(r.b64), u = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    hisse.push(u); if (gedis) gedis(n + 1, f.hisse);
+  }
+  const b = new Blob(hisse, {type: f.mime || ''});
+  if (b.size <= 6 * 1048576) TK.blob.set(f.id, b);
+  return b;
+}
+async function tkFaylAc(f) {
+  if (f.sil) { toast('Bu videonun məzmunu silinib (video 90 gün saxlanır). Yazışma və hesabat qalır.', 4); return; }
+  try {
+    toast('Yüklənir…', 20);
+    const b = await tkFaylAl(f, (n, s) => { if (s > 1) toast(`Yüklənir ${n}/${s}…`, 20); });
+    $('#toast').hidden = true;
+    const url = URL.createObjectURL(b);
+    if (f.nov === 'sekil' || f.nov === 'video') {
+      pdAc(el('div', null, el('div', {class: 'ad', text: f.ad}),
+        f.nov === 'sekil' ? el('img', {src: url, class: 'tkbig', alt: f.ad}) : el('video', {src: url, class: 'tkbig', controls: '', playsinline: '', autoplay: ''}),
+        el('div', {class: 'row'}, el('button', {class: 'b', type: 'button', text: 'Saxla / paylaş', onclick: () => faylPaylas(b, f.ad)}))));
+    } else await faylPaylas(b, f.ad);
+  } catch (e) { toast(e.message || String(e), 4); }
+}
+function tkThumb(f, img) {
+  if (TK.th[f.id]) { img.src = TK.th[f.id]; return; }
+  api('api_tsk_fayl_thumb', tok(), f.id).then(r => { if (r && r.b64) { TK.th[f.id] = 'data:image/jpeg;base64,' + r.b64; tkThSaxla(); img.src = TK.th[f.id]; } }).catch(() => {});
+}
+function tkFaylDuymesi(f) {
+  if (f.sil) return el('div', {class: 'tkf sil', text: `🎬 ${f.ad} — video silinib (90 gün keçib)`});
+  if (f.nov === 'sekil' && f.thumb) {
+    const i = el('img', {alt: f.ad, class: 'tkth'}); tkThumb(f, i);
+    return el('button', {class: 'tkf rsm', type: 'button', 'data-fayl': f.id, onclick: () => tkFaylAc(f)}, i);
+  }
+  return el('button', {class: 'tkf', type: 'button', 'data-fayl': f.id, onclick: () => tkFaylAc(f)}, (f.nov === 'video' ? '🎬 ' : f.nov === 'sekil' ? '🖼 ' : '📄 ') + f.ad + ' · ' + tkOlcu(f.olcu));
+}
+
+// ---- ekran: siyahı
+function tkIskelet() {
+  const v = $('#v-tapsiriq'); if (v.dataset.qurulu) return; v.dataset.qurulu = '1';
+  const ax = el('input', {id: 'tkAxtar', type: 'search', placeholder: 'Axtar: ad, nömrə, işçi… (Arxivdə çatın içində də)', autocomplete: 'off', enterkeyhint: 'search'});
+  let dt = 0;
+  ax.addEventListener('input', () => { TK.q = ax.value; if (TK.suz === 'arxiv') { clearTimeout(dt); dt = setTimeout(() => tkArxivYukle(false), 350); } else tkListeCiz(); });
+  const ay = el('input', {id: 'tkAy', type: 'month', 'aria-label': 'Ay', hidden: true}); ay.addEventListener('change', () => { TK.ay = ay.value; tkArxivYukle(false); });
+  v.replaceChildren(
+    el('div', {id: 'tkListe'},
+      el('div', {class: 'basliq'}, el('h3', {text: 'Tapşırıqlar'}), el('button', {class: 'b esas', type: 'button', id: 'tkYeni', text: '+ Yeni', hidden: true, onclick: tkYeniForm})),
+      el('div', {id: 'tkChip', class: 'row filt'}), ax, ay, el('div', {id: 'tkQeyd', class: 'qeyd'}), el('div', {id: 'tkSiy'})),
+    el('div', {id: 'tkDetal', hidden: true}, el('div', {id: 'tkBas'}), el('div', {id: 'tkTarix'}), el('div', {id: 'tkYaz', class: 'tkyaz'})));
+}
+function tkCiz() {
+  if (document.querySelector('.v.sec').id !== 'v-tapsiriq') return;
+  tkIskelet();
+  $('#tkListe').hidden = !!TK.cari; $('#tkDetal').hidden = !TK.cari;
+  if (TK.cari) tkDetalCiz(); else tkListeCiz();
+}
+function tkKart(t) {
+  const me = tkMe(), [dt, ton] = tkDl(t), lazim = tkEmelLazim(t), ox = tkOxunmamis(t).filter(x => x.k === 'msg').length;
+  const kim = t.self ? 'Özümə' : me.role === 'admin' ? t.to_ad : t.by_ad;
+  return el('button', {class: 'tkc' + (lazim ? ' diqqet' : ''), type: 'button', 'data-tid': t.id, onclick: () => tkAc(t.id)},
+    el('div', {class: 't', text: t.title}),
+    el('div', {class: 'm'}, el('span', {text: `${t.no} · ${kim}`}), el('span', {class: 'tks ' + t.st, text: TK_ST[t.st]}), t.pri !== 'adi' ? el('span', {class: 'tkp ' + t.pri, text: TK_PRI[t.pri]}) : null),
+    dt ? el('div', {class: 'm tkd ' + ton, text: '⏱ ' + dt}) : null,
+    lazim ? el('div', {class: 'm qr', text: '● sizdən hərəkət gözlənilir'}) : null,
+    ox ? el('div', {class: 'm', text: `💬 ${ox} yeni mesaj`}) : null,
+    t.hit === 'cat' ? el('div', {class: 'm', text: '💬 çatda tapıldı'}) : null);
+}
+function tkListeCiz() {
+  $('#tkYeni').hidden = tkMe().role !== 'admin';
+  const sy = tkSayac(), arx = TK.suz === 'arxiv';
+  const ad = {hamisi: `Açıq (${sy.aciq})`, qerar: `Hərəkət (${sy.qerar})`, gecikir: `Gecikir (${sy.gecikir})`, arxiv: 'Arxiv'};
+  $('#tkChip').replaceChildren(...Object.keys(ad).map(k => el('button', {class: 'b' + (TK.suz === k ? ' sec' : ''), type: 'button', 'data-suz': k, text: ad[k], onclick: () => tkSuzSec(k)})));
+  $('#tkAy').hidden = !arx;
+  const rows = arx ? ((TK.arx && TK.arx.rows) || []) : tkSiyahi(TK.suz, TK.q);
+  $('#tkQeyd').textContent = rows.length ? '' : arx ? (TK.arx ? 'Heç nə tapılmadı.' : 'Yüklənir…')
+    : {hamisi: 'Açıq tapşırıq yoxdur.', qerar: 'Sizdən hərəkət gözləyən tapşırıq yoxdur.', gecikir: 'Gecikən tapşırıq yoxdur.'}[TK.suz] + (TK.q ? ' (axtarışa uyğun)' : '');
+  $('#tkSiy').replaceChildren(...tkAt(rows.map(tkKart), arx && TK.arx && TK.arx.daha ? el('button', {class: 'b', type: 'button', text: 'Daha çox', onclick: () => tkArxivYukle(true)}) : null));
+}
+function tkSuzSec(k) { TK.suz = k; if (k === 'arxiv') tkArxivYukle(false); tkListeCiz(); }
+async function tkArxivYukle(daha) {
+  const of = daha && TK.arx ? TK.arx.rows.length : 0, q = TK.q, ay = TK.ay;
+  try {
+    const r = await api('api_tsk_axtar', tok(), {q, ay, arxiv: true, limit: 30, offset: of});
+    if (q !== TK.q || ay !== TK.ay) return;                                  // bu arada axtarış dəyişib
+    TK.arx = {rows: (daha && TK.arx ? TK.arx.rows : []).concat(r.rows || []), daha: !!r.daha};
+  } catch (e) { toast(e.message, 4); TK.arx = {rows: [], daha: false}; }
+  tkListeCiz();
+}
+
+// ---- ekran: tapşırığın özü (başlıq, addımlar, düymələr, tarixçə/çat)
+async function tkAc(id) {
+  TK.cari = id; tkIskelet();
+  if (!TK.t[id]) { try { await tkDetayYukle(id); } catch (e) { TK.cari = null; toast(e.message, 4); return tkCiz(); } }
+  const t = TK.t[id]; if (!t) { TK.cari = null; return tkCiz(); }
+  TK.yaz = {kim: yeniUuid(), ek: tkEklenti(id), ta: el('textarea', {id: 'tkMetn', rows: 2, placeholder: 'Mesaj yazın…'}), btn: null};
+  TK.yaz.btn = el('button', {class: 'b esas', type: 'button', id: 'tkGonder', text: 'Göndər', onclick: tkMesaj});
+  $('#tkYaz').replaceChildren(TK.yaz.ta, TK.yaz.ek.node, el('div', {class: 'row'}, TK.yaz.btn));
+  tkCiz(); tkOxu(t);
+  const m = document.querySelector('main'); m.scrollTop = m.scrollHeight;
+  if (tkRol(t) === 'isci' && t.st === 'gonderildi') tkEmr(id, 'gordu', {}).catch(() => {});       // açanda avtomatik «Gördü»
+}
+function tkGeri() { TK.cari = null; TK.yaz = null; tkCiz(); tkNav(); window.scrollTo(0, 0); document.querySelector('main').scrollTop = 0; }
+function tkOxu(t) {                                                        // çata/hadisələrə baxıldı
+  const h = tkHad(t.id); if (!h.length) return;
+  if ((TK.oxu[t.id] || 0) < h[h.length - 1].id) { TK.oxu[t.id] = h[h.length - 1].id; tkSaxla(); tkNav(); }
+}
+function tkMetnHadise(e) {                                                 // sistem sətri: «15:22 · Mehi işi aldı (vəd: …) — qeyd»
+  const d = e.data || {};
+  let m = e.k === 'yarat' ? `${TK_EV.yarat} (${e.by_ad})` : e.k === 'gecikdi' ? TK_EV.gecikdi : `${e.by_ad} ${TK_EV[e.k] || e.k}`;
+  if (e.k === 'aldi' && d.eta) m += ` (vəd: ${tkTarix(d.eta)})`;
+  if (['deadline', 'uzat_razi'].includes(e.k) && d.yeni !== undefined) m += `: ${d.yeni ? tkTarix(d.yeni) : 'müddət götürüldü'}`;
+  if (e.k === 'uzat_sorgu' && d.yeni) m += ` — yeni: ${tkTarix(d.yeni)}`;
+  return `${tkQisa(e.at)} · ${m}` + (e.note && !['msg', 'hazir', 'bitdi', 'geri', 'yarat'].includes(e.k) ? ' — ' + e.note : '');
+}
+function tkTarixce(t) {
+  const me = tkMe(), o = [];
+  o.push(el('div', {class: 'tkr bas'}, el('b', {text: 'Tapşırığın mətni'}), el('div', {class: 'tkn', text: t.body || '(mətn yazılmayıb)'})));
+  if ((t.links || []).length) o.push(el('div', {class: 'tklink'}, 'Bağlantılar: ', ...t.links.map(l => el('span', {class: 'nis', text: (l.k === 'mal' ? '📦 ' : '🧾 ') + l.ad}))));
+  let gun = '';
+  for (const e of tkHad(t.id)) {
+    const g = (e.at || '').slice(0, 10);
+    if (g && g !== gun) { gun = g; o.push(el('div', {class: 'tkgun', text: '— ' + tarixAz(g) + ' —'})); }
+    const fl = (tkIx().fy.get(e.id) || []).map(tkFaylDuymesi);
+    if (e.k === 'msg') {
+      const men = e.by === me.id;
+      o.push(el('div', {class: 'tkm' + (men ? ' men' : ''), 'data-k': 'msg'}, el('small', {text: `${men ? 'Mən' : e.by_ad} · ${tkQisa(e.at)}`}), e.note ? el('div', {text: e.note}) : null, fl.length ? el('div', {class: 'tkfl'}, fl) : null));
+    } else if (['hazir', 'bitdi'].includes(e.k)) {
+      o.push(el('div', {class: 'tkr'}, el('b', {text: e.k === 'bitdi' ? `${e.by_ad} bitirdi` : `${e.by_ad} hazır etdi — hesabat:`}), e.note ? el('div', {class: 'tkn', text: e.note}) : null,
+        fl.length ? el('div', {class: 'tkfl'}, fl) : null, el('small', {text: tkQisa(e.at)})));
+    } else if (e.k === 'geri') {
+      o.push(el('div', {class: 'tkr geri'}, el('b', {text: `Geri qaytarıldı${(e.data && e.data.say) ? ' (' + e.data.say + '-ci dəfə)' : ''}:`}), el('div', {class: 'tkn', text: e.note}), el('small', {text: `${e.by_ad} · ${tkQisa(e.at)}`})));
+    } else o.push(el('div', {class: 'tksys', text: tkMetnHadise(e)}));
+  }
+  return o;
+}
+function tkDetalCiz() {
+  const t = TK.t[TK.cari]; if (!t) { TK.cari = null; return tkCiz(); }
+  const m = document.querySelector('main'), alt = m.scrollHeight - m.scrollTop - m.clientHeight < 90, ev0 = $('#tkTarix').dataset.say || '0';
+  const [dt, ton] = tkDl(t), emr = tkEmrler(t), idx = TK_ZENCIR.findIndex(x => x[0] === t.st), h = tkHad(t.id);
+  const zaman = k => { const x = [...h].reverse().find(e => e.k === k); return x ? tkQisa(x.at) : ''; };
+  const zencir = t.self || t.st === 'legv' ? null : el('div', {class: 'tkz'}, ...TK_ZENCIR.map((z, i) => el('div', {class: (i <= idx ? 'ok' : '') + (i === idx ? ' cari' : '')}, el('i'), z[1], el('small', {text: i <= idx ? zaman(z[2]) : ''}))));
+  $('#tkBas').replaceChildren(...tkAt(
+    el('button', {class: 'lnk', type: 'button', id: 'tkGeri', text: '‹ Siyahı', onclick: tkGeri}),
+    el('div', {class: 'ad', text: t.title}),
+    el('div', {class: 'alt', text: `${t.no} · ${t.self ? 'Özümə (şəxsi)' : t.by_ad + ' → ' + t.to_ad} · ${tkTarix(t.c)}`}),
+    el('div', {class: 'tkm0'}, el('span', {class: 'tks ' + t.st, text: TK_ST[t.st]}), t.pri !== 'adi' ? el('span', {class: 'tkp ' + t.pri, text: TK_PRI[t.pri]}) : null,
+      t.geri ? el('span', {class: 'nis', text: `geri qaytarılıb ×${t.geri}`}) : null),
+    t.dl ? el('div', {class: 'tkd ' + ton, text: `⏱ Müddət: ${tkTarix(t.dl)}` + (dt && ton !== 'bitib' ? ` — ${dt}` : '')}) : null,
+    t.eta && !t.self ? el('div', {class: 'alt', text: `İşçinin vədi: ${tkTarix(t.eta)}`}) : null,
+    t.uzat ? el('div', {class: 'xeta', text: `⏳ Müddət uzatma gözləyir: ${tkTarix(t.uzat)}`}) : null,
+    zencir,
+    emr.length ? el('div', {class: 'tkb'}, ...emr.map(([k, y, s]) => el('button', {class: 'b' + (s === 'esas' ? ' esas' : s === 'tehluke' ? ' tehluke' : ''), type: 'button', 'data-emr': k, text: y, onclick: () => tkEmrAc(t, k)}))) : null));
+  $('#tkTarix').replaceChildren(...tkTarixce(t)); $('#tkTarix').dataset.say = String(h.length);
+  const yaza = t.st !== 'qebul' && t.st !== 'legv';
+  $('#tkYaz').hidden = !yaza;
+  if (!yaza) $('#tkTarix').append(el('div', {class: 'qeyd', text: 'Tapşırıq bağlanıb — çat arxivdir. Yazışmaq üçün admin «Yenidən aç» etməlidir.'}));
+  if (alt && String(h.length) !== ev0) m.scrollTop = m.scrollHeight;
+  if (!document.hidden) tkOxu(t);
+}
+async function tkMesaj() {
+  const t = TK.t[TK.cari], y = TK.yaz; if (!t || !y) return;
+  const metn = y.ta.value.trim();
+  if (y.ek.yuklenir()) { toast('Fayllar hələ yüklənir — bir az gözləyin', 2.5); return; }
+  if (y.ek.xeta()) { toast('Yüklənməyən fayl var — silin (✕) və ya yenidən əlavə edin', 3.5); return; }
+  const idler = y.ek.idler();
+  if (!metn && !idler.length) { toast('Mesaj yazın və ya fayl əlavə edin', 2.5); return; }
+  y.btn.disabled = true;
+  try {
+    await tkEmr(t.id, 'msg', {metn, fayllar: idler, kimlik: y.kim});
+    y.ta.value = ''; y.ek.sifirla(); y.kim = yeniUuid();
+    const m = document.querySelector('main'); m.scrollTop = m.scrollHeight;
+  } catch (e) { toast(e.message, 4); } finally { y.btn.disabled = false; }
+}
+
+// ---- əmr formaları (alt vərəq)
+function tkTarixSahe(id, ad, deger, mecburi) {
+  const inp = el('input', {type: 'datetime-local', id, value: deger || '', min: tkIso(tkIndi())});
+  const bu = (sa, gun) => { const x = new Date(tkIndi() + gun * 864e5); x.setUTCHours(sa, 0, 0, 0); return tkIso(x.getTime()); };
+  const q = (y, f) => el('button', {class: 'b', type: 'button', text: y, onclick: () => { inp.value = f(); }});
+  return el('label', {class: 'sahe'}, ad + (mecburi ? '' : ' (istəyə bağlı)'), inp,
+    el('div', {class: 'row tez'}, q('+2 saat', () => tkIso(tkIndi() + 2 * 3600e3)), q('Bu gün 18:00', () => bu(18, 0)), q('Sabah 10:00', () => bu(10, 1)), q('+3 gün', () => tkIso(tkIndi() + 3 * 864e5))));
+}
+function tkEmrAc(t, emr) {
+  if (emr === 'basla') return tkEmrGonder(t, emr, {});
+  if (emr === 'qebul') return sorus(`${t.no} qəbul edilsin? Tapşırıq arxivə düşəcək.`, 'Qəbul et', 'Xeyr').then(b => b && tkEmrGonder(t, emr, {}));
+  if (emr === 'bitdi') return sorus(`${t.no} bitdi? Tapşırıq arxivə düşəcək.`, 'Bitdi', 'Xeyr').then(b => b && tkEmrGonder(t, emr, {}));
+  const kim = yeniUuid(), xeta = el('div', {class: 'xeta'});
+  const cfg = {
+    aldi: {bas: 'İşi aldım', tarix: ['eta', 'Nə vaxta qədər edəcəksiniz?', false], metn: ['Qeyd', false], btn: 'İşi aldım'},
+    hazir: {bas: 'Hazırdır — hesabat', metn: ['Hesabat: nə edildi, nəticə nədir? (məcburidir)', true], fayl: true, btn: 'Hazırdır'},
+    uzat: {bas: 'Müddət uzat', tarix: ['deadline', 'Yeni müddət', true], metn: ['Səbəb', false], btn: 'Sorğu göndər'},
+    geri: {bas: 'Geri qaytar', metn: ['Səbəb (məcburidir) — işçi bunu görəcək', true], btn: 'Geri qaytar'},
+    legv: {bas: 'Ləğv et', metn: ['Səbəb', false], btn: 'Ləğv et', tehluke: true},
+    ac: {bas: 'Yenidən aç', metn: ['Qeyd', false], btn: 'Yenidən aç'},
+    deadline: {bas: 'Deadline dəyiş', tarix: ['deadline', 'Yeni deadline', false, t.dl ? t.dl.slice(0, 16) : ''], metn: ['Səbəb / qeyd', false], gotur: true, btn: 'Yadda saxla'},
+    uzat_razi: {bas: 'Müddəti uzat', tarix: ['deadline', 'Yeni müddət', true, t.uzat ? t.uzat.slice(0, 16) : ''], metn: ['Qeyd', false], btn: 'Uzat'},
+    uzat_red: {bas: 'Uzatmanı rədd et', metn: ['Səbəb', false], btn: 'Rədd et'},
+    redakte: {bas: 'Düzəliş et', btn: 'Yadda saxla'}
+  }[emr];
+  if (!cfg) return;
+  const S2 = {};
+  S2.metn = cfg.metn ? el('textarea', {id: 'tkFMetn', rows: 3, placeholder: cfg.metn[1] ? 'Mütləq yazın' : 'İstəyə bağlı'}) : null;
+  S2.tarix = cfg.tarix ? tkTarixSahe('tkFTarix', cfg.tarix[1], cfg.tarix[3], cfg.tarix[2]) : null;
+  S2.ek = cfg.fayl ? tkEklenti(t.id) : null;
+  if (emr === 'redakte') {
+    S2.ad = el('input', {id: 'tkFAd', value: t.title}); S2.metn = el('textarea', {id: 'tkFMetn', rows: 4}); S2.metn.value = t.body || '';
+    S2.pri = el('select', {id: 'tkFPri'}, Object.keys(TK_PRI).map(k => el('option', {value: k, text: TK_PRI[k], selected: k === t.pri})));
+  }
+  const btn = el('button', {class: 'b' + (cfg.tehluke ? ' esas2' : ' esas'), type: 'submit', id: 'tkFBtn', text: cfg.btn});
+  const gonder = async (deadlineBos) => {
+    xeta.textContent = '';
+    const metn = S2.metn ? S2.metn.value.trim() : '', data = {kimlik: kim};
+    if (emr === 'redakte') {
+      if (S2.ad.value.trim().length < 3) { xeta.textContent = 'Başlıq ən azı 3 simvol olmalıdır.'; return; }
+      Object.assign(data, {title: S2.ad.value.trim(), body: metn, pri: S2.pri.value});
+    } else {
+      if (cfg.metn && cfg.metn[1] && metn.length < 3) { xeta.textContent = 'Mətn yazın (ən azı 3 simvol).'; return; }
+      if (metn) data.metn = metn;
+      if (cfg.tarix) {
+        const v = $('#tkFTarix').value;
+        if (deadlineBos) data[cfg.tarix[0]] = '';
+        else if (!v && cfg.tarix[2]) { xeta.textContent = 'Tarix və saatı seçin.'; return; }
+        else if (v) { if (cfg.tarix[0] !== 'eta' && tkT(v + ':00') < tkIndi() - 300000) { xeta.textContent = 'Müddət gələcəkdə olmalıdır.'; return; } data[cfg.tarix[0]] = v; }
+      }
+      if (S2.ek) {
+        if (S2.ek.yuklenir()) { xeta.textContent = 'Fayllar hələ yüklənir — bir az gözləyin.'; return; }
+        if (S2.ek.xeta()) { xeta.textContent = 'Yüklənməyən fayl var — silin (✕).'; return; }
+        data.fayllar = S2.ek.idler();
+      }
+    }
+    btn.disabled = true;
+    try { await tkEmrGonder(t, emr, data, true); pdBagla(); } catch (e) { xeta.textContent = e.message; } finally { btn.disabled = false; }
+  };
+  pdAc(el('form', {novalidate: '', onsubmit: ev => { ev.preventDefault(); gonder(false); }},
+    el('div', {class: 'kart'}, el('div', {class: 'ad', text: cfg.bas}), el('div', {class: 'alt', text: `${t.no} · ${t.title}`}),
+      S2.ad ? el('label', {class: 'sahe'}, 'Başlıq', S2.ad) : null, S2.pri ? el('label', {class: 'sahe'}, 'Vaciblik', S2.pri) : null,
+      S2.tarix, S2.metn ? el('label', {class: 'sahe'}, emr === 'redakte' ? 'Tapşırığın mətni' : cfg.metn[0], S2.metn) : null,
+      S2.ek ? el('div', {class: 'sahe'}, 'Fayl (şəkil, qısa video, Excel, Word, PDF) — istəyə bağlı', S2.ek.node) : null, xeta),
+    el('div', {class: 'row'}, el('button', {class: 'b', type: 'button', text: 'Ləğv', onclick: pdBagla}),
+      cfg.gotur ? el('button', {class: 'b', type: 'button', id: 'tkFGotur', text: 'Müddəti götür', onclick: () => gonder(true)}) : null, btn)));
+  setTimeout(() => { const f = S2.metn || S2.ad; if (f && emr !== 'redakte') f.focus(); }, 80);
+}
+async function tkEmrGonder(t, emr, data, formdan) {
+  try { await tkEmr(t.id, emr, data); }
+  catch (e) { if (formdan) throw e; toast(e.message, 4); }
+}
+
+// ---- yeni tapşırıq (admin)
+async function tkYeniForm() {
+  if (tkMe().role !== 'admin') return;
+  if (!TK.kimler) { try { TK.kimler = (await api('api_tsk_kimler', tok())).rows || []; } catch (e) { toast(e.message, 4); return; } }
+  const me = tkMe(), kimler = TK.kimler.filter(x => x.id !== me.id), sec = new Set(), links = [];
+  let ozume = false, pri = 'adi';
+  const ad = el('input', {id: 'tkYAd', placeholder: 'Qısa başlıq (məs. 124-də Tamet daşını say)', maxlength: 200}), metn = el('textarea', {id: 'tkYMetn', rows: 4, placeholder: 'Ətraflı izah (istəyə bağlı)'});
+  const xeta = el('div', {class: 'xeta'}), kimYer = el('div', {class: 'tkkim'}), linkYer = el('div', {class: 'tklink'});
+  const kimCiz = () => kimYer.replaceChildren(...kimler.map(u => el('button', {type: 'button', class: 'b' + (sec.has(u.id) ? ' sec' : ''), 'data-kim': u.id, text: u.ad,
+      onclick: () => { ozume = false; sec.has(u.id) ? sec.delete(u.id) : sec.add(u.id); kimCiz(); }})),
+    el('button', {type: 'button', class: 'b' + (ozume ? ' sec' : ''), id: 'tkYOzume', text: 'Özümə (şəxsi)', onclick: () => { ozume = !ozume; if (ozume) sec.clear(); kimCiz(); }}));
+  const priYer = el('div', {class: 'row filt'}), priCiz = () => priYer.replaceChildren(...Object.keys(TK_PRI).map(k => el('button', {type: 'button', class: 'b' + (pri === k ? ' sec' : ''), 'data-pri': k, text: TK_PRI[k], onclick: () => { pri = k; priCiz(); }})));
+  const lCiz = () => linkYer.replaceChildren(...links.map((l, i) => el('span', {class: 'nis', text: (l.k === 'mal' ? '📦 ' : '🧾 ') + l.ad + '  ✕', onclick: () => { links.splice(i, 1); lCiz(); }})));
+  const lMal = el('input', {id: 'tkYMal', placeholder: 'Mal adı (siyahıdan seçin)', autocomplete: 'off'}), lSen = el('input', {id: 'tkYSen', placeholder: 'Sənəd nömrəsi (məs. SL-000123)', autocomplete: 'off'});
+  const elaveL = (inp, k) => { const v = inp.value.trim(); if (!v || links.length >= 10) return; links.push({k, ad: v}); inp.value = ''; lCiz(); };
+  const tarix = tkTarixSahe('tkYTarix', 'Deadline (Bakı vaxtı)', '', false);
+  kimCiz(); priCiz();
+  const btn = el('button', {class: 'b esas', type: 'submit', id: 'tkYGonder', text: 'Göndər'});
+  const gonder = async () => {
+    xeta.textContent = '';
+    if (ad.value.trim().length < 3) { xeta.textContent = 'Başlıq yazın (ən azı 3 simvol).'; return; }
+    if (!ozume && !sec.size) { xeta.textContent = 'Kimə göndərildiyini seçin (və ya «Özümə»).'; return; }
+    const dl = $('#tkYTarix').value;
+    if (dl && tkT(dl + ':00') < tkIndi() - 300000) { xeta.textContent = 'Deadline keçmişdə ola bilməz.'; return; }
+    btn.disabled = true;
+    try {
+      const r = await api('api_tsk_yarat', tok(), {title: ad.value.trim(), body: metn.value.trim(), kimlere: [...sec], ozume, pri, deadline: dl, links, kimlik: yeniUuid()});
+      tkBirlesdir({t: r.rows || [], e: [], f: []}, false); pdBagla(); await tkYenile(true);
+      const row = (r.rows || [])[0];
+      if (row && (r.rows || []).length === 1) tkAc(row.id); else { toast(`${(r.rows || []).length} tapşırıq göndərildi`, 2.5); tkCiz(); }
+    } catch (e) { xeta.textContent = e.message; } finally { btn.disabled = false; }
+  };
+  pdAc(el('form', {novalidate: '', onsubmit: e => { e.preventDefault(); gonder(); }},
+    el('div', {class: 'kart'}, el('div', {class: 'ad', text: 'Yeni tapşırıq'}),
+      el('label', {class: 'sahe'}, 'Başlıq', ad), el('label', {class: 'sahe'}, 'Mətn', metn),
+      el('div', {class: 'sahe'}, 'Kimə?', kimYer), el('div', {class: 'sahe'}, 'Vaciblik', priYer), tarix,
+      el('div', {class: 'sahe'}, 'Bağlantı (istəyə bağlı)', el('div', {class: 'axr'}, lMal, el('button', {class: 'b', type: 'button', text: '+', onclick: () => elaveL(lMal, 'mal')})), yazdiqcaSiyahi(lMal, () => (S.db ? S.db.mallar.map(m => m.a) : []), 6),
+        el('div', {class: 'axr'}, lSen, el('button', {class: 'b', type: 'button', text: '+', onclick: () => elaveL(lSen, 'sened')})), linkYer), xeta),
+    el('div', {class: 'row'}, el('button', {class: 'b', type: 'button', text: 'Ləğv', onclick: pdBagla}), btn)));
+  setTimeout(() => ad.focus(), 80);
+}
+setInterval(() => {                                                        // «Tapşırıq» səhifəsi açıqdırsa: 15 san-dən bir yeni məlumat (qalan vaxt sayğacı da dəqiqədə bir yenilənir)
+  if (!document.hidden && S.giris && navigator.onLine !== false && document.querySelector('.v.sec').id === 'v-tapsiriq') tkYenile(true);
+}, 15000);
 
 // ---------------------------------------------------------------- başlanğıc
 document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => gorunus(b.dataset.v)));
