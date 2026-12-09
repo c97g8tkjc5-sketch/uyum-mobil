@@ -156,7 +156,7 @@ textarea { min-height: 70px; resize: vertical; }
 <datalist id="dlTey"></datalist><datalist id="dlKont"></datalist>
 <script>
 'use strict';
-const SURUM = '0.3.21 · 09.12.2026';
+const SURUM = '0.3.22 · 09.12.2026';
 const LIB = 'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.3/dist/iife/ponyfill.min.js';
 const FORMATLAR = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code', 'data_matrix'];
 const NOV_AD = {MEDAXIL: 'Mədaxil', MEXARIC: 'Çıxış'};
@@ -1839,10 +1839,10 @@ function tkEmrler(t) {                                                     // [[
     if (st === 'hazir') o.push(['qebul', 'Qəbul et', 'esas'], ['geri', 'Geri qaytar…', 'tehluke']);
     if (t.uzat && TK_ACIQ.includes(st)) o.push(['uzat_razi', 'Müddəti uzat (razıyam)', 'esas'], ['uzat_red', 'Rədd et…', 'ikinci']);
     if (TK_ACIQ.includes(st)) o.push(['deadline', 'Deadline dəyiş…', 'ikinci'], ['redakte', 'Düzəliş et…', 'ikinci'], ['legv', 'Ləğv et…', 'tehluke']);
-    if (TK_BAGLI.includes(st)) o.push(['ac', 'Yenidən aç…', 'ikinci']);
+    if (TK_BAGLI.includes(st)) o.push(['ac', 'Yenidən aç…', 'ikinci'], ['sil', '🗑 Sil…', 'tehluke']);                       // 0.3.22 · mərkəz sql/039
   } else if (r === 'sexsi') {
     if (TK_ACIQ.includes(st)) o.push(['bitdi', 'Bitdi', 'esas'], ['deadline', 'Deadline dəyiş…', 'ikinci'], ['redakte', 'Düzəliş et…', 'ikinci'], ['legv', 'Ləğv et…', 'tehluke']);
-    if (TK_BAGLI.includes(st)) o.push(['ac', 'Yenidən aç…', 'ikinci']);
+    if (TK_BAGLI.includes(st)) { o.push(['ac', 'Yenidən aç…', 'ikinci']); if (tkMe().role === 'admin') o.push(['sil', '🗑 Sil…', 'tehluke']); }
   }
   return o;
 }
@@ -1915,6 +1915,14 @@ function tkBirlesdir(r, ilk) {                                             // �
   for (const x of r.t || []) { if (JSON.stringify(TK.t[x.id]) !== JSON.stringify(x)) dey = true; TK.t[x.id] = x; }
   for (const x of r.e || []) { if (!TK.e[x.id]) dey = true; TK.e[x.id] = x; }
   for (const x of r.f || []) { if (JSON.stringify(TK.f[x.id]) !== JSON.stringify(x)) dey = true; TK.f[x.id] = x; }
+  for (const id of r.s || []) {                                            // 0.3.22: admin silib (mərkəz sql/039) — surətdən, arxiv siyahısından və açıq kartdan çıxır
+    if (TK.t[id]) dey = true;
+    delete TK.t[id];
+    for (const k of Object.keys(TK.e)) if (TK.e[k].t === id) delete TK.e[k];
+    for (const k of Object.keys(TK.f)) if (TK.f[k].t === id) delete TK.f[k];
+    if (TK.arx && TK.arx.rows.some(x => x.id === id)) { TK.arx.rows = TK.arx.rows.filter(x => x.id !== id); dey = true; }
+    if (TK.cari === id) { TK.cari = null; dey = true; }
+  }
   TK.ix = null;
   return dey;
 }
@@ -2258,7 +2266,19 @@ function tkTarixSahe(id, ad, deger, mecburi) {
   return el('label', {class: 'sahe'}, ad + (mecburi ? '' : ' (istəyə bağlı)'), inp,
     el('div', {class: 'row tez'}, q('+2 saat', () => tkIso(tkIndi() + 2 * 3600e3)), q('Bu gün 18:00', () => bu(18, 0)), q('Sabah 10:00', () => bu(10, 1)), q('+3 gün', () => tkIso(tkIndi() + 3 * 864e5))));
 }
+async function tkSil(t) {                                                 // 0.3.22: bağlı tapşırığı həmişəlik silir (yalnız admin; çat, hesabat, fayllar da gedir)
+  const b = await sorus(`${t.no} — «${t.title}» silinsin? Çat, hesabat və fayllar da silinəcək. Geri qaytarmaq olmaz.`, 'Sil', 'Xeyr');
+  if (!b) return;
+  try {
+    const r = await api('api_tsk_sil', tok(), {ids: [t.id]});
+    if ((r.red || []).length) { toast(r.red[0].msg, 5); return; }
+    tkBirlesdir({s: r.silindi || [t.id]}, false);
+    TK.cari = null; TK.yaz = null; tkSaxla(); tkNav(); tkCiz(); toast('Tapşırıq silindi.', 3);
+    window.scrollTo(0, 0); document.querySelector('main').scrollTop = 0;
+  } catch (e) { toast(e.kod === 'KOHNE' ? 'Silmək üçün mərkəz hələ yenilənməyib (administratora deyin).' : e.message, 5); }
+}
 function tkEmrAc(t, emr) {
+  if (emr === 'sil') return tkSil(t);
   if (emr === 'basla') return tkEmrGonder(t, emr, {});
   if (emr === 'qebul') return sorus(`${t.no} qəbul edilsin? Tapşırıq arxivə düşəcək.`, 'Qəbul et', 'Xeyr').then(b => b && tkEmrGonder(t, emr, {}));
   if (emr === 'bitdi') return sorus(`${t.no} bitdi? Tapşırıq arxivə düşəcək.`, 'Bitdi', 'Xeyr').then(b => b && tkEmrGonder(t, emr, {}));
