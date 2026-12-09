@@ -105,6 +105,11 @@ textarea { min-height: 70px; resize: vertical; }
 .tkbig { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 10px; background: #000; margin: 8px 0; } .tkvid { width: 100%; max-height: 50vh; background: #000; border-radius: 10px; }
 .tkyaz { position: sticky; bottom: -20px; background: var(--fon); padding: 8px 0 14px; margin-top: 8px; border-top: 1px solid var(--xett); } .tkyaz textarea { min-height: 52px; }
 .tkef { display: flex; gap: 8px; align-items: center; font-size: 13.5px; padding: 4px 0; } .tkef span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .tkef.xt { color: var(--qr); }
+/* çat (0.3.23) */
+nav.sx button { font-size: 11px; letter-spacing: -.2px; } nav.sx i { right: 0; }
+.chk .t { display: flex; gap: 8px; align-items: center; justify-content: space-between; } .chk .m { flex-wrap: nowrap; justify-content: space-between; } .chk .chon { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
+.tkm.vur { outline: 2px solid var(--sari); background: rgba(255, 221, 120, .25); } #chMesaj { padding-bottom: 6px; } #chMesaj #chEvvel { width: 100%; margin: 4px 0 8px; }
+.chkim .b { flex: 1 0 40%; }
 .tkkim { display: flex; flex-wrap: wrap; gap: 6px; } .tkkim .b { min-height: 40px; font-size: 14px; } .tkkim .b.sec { background: var(--y); border-color: var(--y); color: #fff; font-weight: 600; }
 </style>
 </head>
@@ -139,6 +144,7 @@ textarea { min-height: 70px; resize: vertical; }
   </section>
   <section id="v-silinme" class="v masa"></section>
   <section id="v-tapsiriq" class="v"></section>
+  <section id="v-chat" class="v"></section>
   <section id="v-jurnal" class="v"></section>
   <section id="v-ayar" class="v"></section>
 </main>
@@ -148,6 +154,7 @@ textarea { min-height: 70px; resize: vertical; }
   <button data-v="silinme" type="button">Silinmə</button>
   <button data-v="qaliq" type="button">Qalıq</button>
   <button data-v="tapsiriq" type="button" hidden>Tapşırıq<i id="nTsk" hidden></i></button>
+  <button data-v="chat" type="button" hidden>Çat<i id="nChat" hidden></i></button>
   <button data-v="jurnal" type="button">Jurnal<i id="nJurnal" hidden></i></button>
   <button data-v="ayar" type="button">Ayarlar</button>
 </nav>
@@ -156,7 +163,7 @@ textarea { min-height: 70px; resize: vertical; }
 <datalist id="dlTey"></datalist><datalist id="dlKont"></datalist>
 <script>
 'use strict';
-const SURUM = '0.3.22 · 09.12.2026';
+const SURUM = '0.3.23 · 09.12.2026';
 const LIB = 'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.3/dist/iife/ponyfill.min.js';
 const FORMATLAR = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code', 'data_matrix'];
 const NOV_AD = {MEDAXIL: 'Mədaxil', MEXARIC: 'Çıxış'};
@@ -384,7 +391,7 @@ function girisForm(mesaj) {
 async function cixis() {
   if (!await sorus('Hesabdan çıxılsın? Göndərilməmiş sənədlər telefonda qalır.', 'Çıx', 'Ləğv')) return;
   const t = tok(); S.giris = null; await saxla('giris');
-  tkSifirla(); KV.set('tsk', null); TK.th = {}; KV.set('tskTh', {});          // başqa istifadəçi girəndə əvvəlkinin tapşırıqları qalmasın
+  tkSifirla(); KV.set('tsk', null); TK.th = {}; KV.set('tskTh', {}); chSifirla(); KV.set('chat', null); CH.th = {}; KV.set('chatTh', {});          // başqa istifadəçi girəndə əvvəlkinin tapşırıqları qalmasın
   if (t) api('api_logout', t).catch(() => {});
   ciz();
 }
@@ -397,7 +404,8 @@ async function yukle() {
   if (typeof qaytVar === 'boolean') S.qaytVar = qaytVar;
   if (bark) S.bark = bark; if (barkE) S.barkE = barkE; if (barkYeni) S.barkYeni = barkYeni; if (sened) S.sened = sened; if (ayar) Object.assign(S.ayar, ayar); if (kassa) S.kassa = kassa;
   if (qos) S.qos = qos; if (giris) S.giris = giris; if (srv) S.srv = srv;
-  try { const [tk, th] = await Promise.all([KV.get('tsk'), KV.get('tskTh')]); tkYukle(tk); if (th) TK.th = th; } catch (e) {}      // 0.3.21: tapşırıqların yerli surəti (oflayn baxış)
+  try { const [tk, th] = await Promise.all([KV.get('tsk'), KV.get('tskTh')]); tkYukle(tk); if (th) TK.th = th; } catch (e) {}
+  try { const [ch, cth] = await Promise.all([KV.get('chat'), KV.get('chatTh')]); chYukle(ch); if (cth) CH.th = cth; } catch (e) {}      // 0.3.23: çatın yerli surəti      // 0.3.21: tapşırıqların yerli surəti (oflayn baxış)
   if (!(ayar && ayar.gSur)) { S.ayar.gmodel = ''; S.ayar.gSur = 1; await saxla('ayar'); }   // 21.11: əvvəl seçilmiş (gec) model sıfırlanır — ən sürətlisi seçilsin
   if (!S.ayar.cihaz) { S.ayar.cihaz = 'T' + Array.from({length: 4}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join(''); await saxla('ayar'); }
   if (db && db.yazilan) dbQur(db);                                      // köhnə məhsul faylı (yazilan yoxdur) işlədilmir — məlumat mərkəzdən gəlir
@@ -441,6 +449,7 @@ async function yenile(sakit) {                                            // mə
     if (hd) { S.hedef = hd; saxla('hedef'); }
     if (qv != null) { S.qaytVar = qv; saxla('qaytVar'); }
     qsKohne();                                                          // satıcı siyahıları yenilənmiş qalıqla birlikdə yenidən oxunur
+    chYenile(true);                                                     // 0.3.23: ümumi çat (mərkəzdə 040 yoxdursa «Çat» bölməsi görünmür)
     tkYenile(true);                                                     // 0.3.21: tapşırıqlar (mərkəzdə 038 yoxdursa «Tapşırıq» bölməsi görünmür)
     if (!sakit) toast(`Yeniləndi: ${d.mallar.length} mal`, 1.8);
   } catch (e) {
@@ -1771,11 +1780,12 @@ function gorunus(ad) {
   if (ad === 'axtar') { axtarCiz(); setTimeout(() => $('#iAxtar').focus(), 50); }
   if (ad === 'qaliq') qaliqCiz();
   if (ad === 'tapsiriq') { tkCiz(); if (S.giris) tkYenile(true); }
+  if (ad === 'chat') { chCiz(); if (S.giris) { chYenile(true); chKimler().then(() => chCiz()).catch(() => {}); } }
   if (ad === 'jurnal') { jurnalCiz(); if (S.giris && Date.now() - S.sonYenileme > 20000) yenile(true); }
   if (ad === 'ayar') ayarCiz();
 }
 function ciz() {
-  durumYaz(); nisan(); kassaCiz(); tkNav();
+  durumYaz(); nisan(); kassaCiz(); tkNav(); chNav();
   $('#skanAlt').hidden = !!S.kassa;
   $('#skanAlt').replaceChildren(S.db ? el('div', {class: 'qeyd', text: 'Barkodu çərçivəyə gətirin. Barkodsuz mal üçün «Axtar» bölməsindən adına görə tapın.'})
     : el('div', {class: 'kart'}, el('div', {class: 'ad', text: !S.qos ? 'Telefonu mərkəzə qoşun' : !S.giris ? 'Daxil olun' : 'Mal siyahısı yüklənir…'}),
@@ -1785,7 +1795,7 @@ function ciz() {
           : !S.giris ? el('button', {class: 'b esas', type: 'button', text: 'Daxil ol', onclick: () => girisForm()})
           : el('button', {class: 'b', type: 'button', text: 'Yenilə', onclick: () => yenile()}))));
   const sec = document.querySelector('.v.sec').id.slice(2);
-  if (sec === 'axtar') axtarCiz(); if (sec === 'qaliq') qaliqCiz(); if (sec === 'jurnal') jurnalCiz(); if (sec === 'ayar') ayarCiz(); if (sec === 'tapsiriq') tkCiz();
+  if (sec === 'axtar') axtarCiz(); if (sec === 'qaliq') qaliqCiz(); if (sec === 'jurnal') jurnalCiz(); if (sec === 'ayar') ayarCiz(); if (sec === 'tapsiriq') tkCiz(); if (sec === 'chat') chCiz();
   if (sec === 'silinme' && !MS.mal && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('#v-silinme'))) masaCiz();
 }
 
@@ -1804,6 +1814,7 @@ const TK_DIQQET = ['msg', 'geri', 'ac', 'legv', 'qebul', 'deadline', 'uzat_razi'
 const TK_UZANTI = {sekil: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'heic', 'heif'], video: ['mp4', 'mov', 'webm', '3gp', 'm4v'],
   sened: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'xlsm', 'csv', 'txt', 'rtf', 'odt', 'ods', 'ppt', 'pptx']};
 const TK_LIMIT = {sekil: 3, video: 20, sened: 10}, TK_HISSE = 524288, TK_VIDEO_SAN = 30;
+const TKC = {ap: 'api_tsk_fayl_', blob: TK.blob, get th() { return TK.th; }, thSaxla: () => tkThSaxla()};        // fayl köməkçiləri tapşırıq və çat üçün ortaqdır (0.3.23: çat — CHC)
 const TK_KOHNE_GOZLE = 600000;                                             // 038 yoxdursa — 10 dəqiqədən bir yenə yoxlanır (admin Neon-a yapışdırandan sonra özü görünsün)
 
 const tkMe = () => (S.giris && S.giris.me) || {};
@@ -1988,20 +1999,20 @@ async function tkSekilSix(file) {                                          // ~0
   if (bm.close) bm.close();
   return b && th ? {blob: b, thumb: await tkB64(th)} : null;
 }
-async function tkYukleFayl(tid, blob, ad, mime, thumb, pay) {              // → fayl id (hələ heç nəyə bağlanmayıb)
+async function tkYukleFayl(tid, blob, ad, mime, thumb, pay, cx = TKC) {              // → fayl id (hələ heç nəyə bağlanmayıb)
   const say = Math.max(1, Math.ceil(blob.size / TK_HISSE));
-  const b = await api('api_tsk_fayl_basla', tok(), tid, ad, mime || '', blob.size, say, thumb || null);
+  const b = await api(cx.ap + 'basla', tok(), tid, ad, mime || '', blob.size, say, thumb || null);
   try {
     for (let n = 0; n < say; n++) {
       const d = await tkB64(blob.slice(n * TK_HISSE, (n + 1) * TK_HISSE));
       for (let c = 0; ; c++) {
-        try { await api('api_tsk_fayl_hisse', tok(), b.id, n, d); break; }
+        try { await api(cx.ap + 'hisse', tok(), b.id, n, d); break; }
         catch (e) { if (c >= 2 || !['OFFLINE', 'HTTP502', 'HTTP503', 'HTTP504'].includes(e.kod)) throw e; await new Promise(r => setTimeout(r, 1200)); }
       }
       pay(((n + 1) / say) * 0.95);
     }
-    await api('api_tsk_fayl_bitir', tok(), b.id);
-  } catch (e) { api('api_tsk_fayl_sil', tok(), b.id).catch(() => {}); throw e; }
+    await api(cx.ap + 'bitir', tok(), b.id);
+  } catch (e) { api(cx.ap + 'sil', tok(), b.id).catch(() => {}); throw e; }
   pay(1);
   return b.id;
 }
@@ -2042,12 +2053,12 @@ function tkVideoCek() {                                                    // ka
     });
   });
 }
-function tkEklenti(tid) {                                                  // ek paneli: 📷 Şəkil · 🎬 Video · 📎 Fayl — seçilən kimi yüklənir; id-lər göndərməyə hazır
+function tkEklenti(tid, c = TKC) {                                                  // ek paneli: 📷 Şəkil · 🎬 Video · 📎 Fayl — seçilən kimi yüklənir; id-lər göndərməyə hazır
   const L = [], siy = el('div', {class: 'tkek'});
   const ic = {sekil: '🖼', video: '🎬', sened: '📄'};
   const ciz = () => siy.replaceChildren(...L.map(x => el('div', {class: 'tkef' + (x.durum === 'xeta' ? ' xt' : '')},
     el('span', {text: `${ic[x.nov] || '📎'} ${x.ad} · ${tkOlcu(x.olcu)} ` + (x.durum === 'yuklenir' ? `· ${Math.round(x.pay * 100)}%` : x.durum === 'xeta' ? '· ✘ ' + x.xeta : '· ✔')}),
-    el('button', {class: 'lnk', type: 'button', 'aria-label': 'Sil', text: '✕', onclick: () => { if (x.id) api('api_tsk_fayl_sil', tok(), x.id).catch(() => {}); L.splice(L.indexOf(x), 1); ciz(); }}))));
+    el('button', {class: 'lnk', type: 'button', 'aria-label': 'Sil', text: '✕', onclick: () => { if (x.id) api(c.ap + 'sil', tok(), x.id).catch(() => {}); L.splice(L.indexOf(x), 1); ciz(); }}))));
   const elave = async fl => {
     for (const f of fl) {
       const x = {ad: f.name || 'fayl', nov: tkFaylNov(f.name), olcu: f.size, durum: 'yuklenir', pay: 0, id: null, xeta: ''};
@@ -2063,7 +2074,7 @@ function tkEklenti(tid) {                                                  // ek
             else if (f.size > TK_LIMIT.sekil * 1048576) throw new Error('Şəkil oxunmadı');
           }
           const mime = (blob.type || f.type || '').split(';')[0];
-          x.id = await tkYukleFayl(tid, blob, ad, mime, thumb, p => { x.pay = p; ciz(); });
+          x.id = await tkYukleFayl(tid, blob, ad, mime, thumb, p => { x.pay = p; ciz(); }, c);
           x.durum = 'hazir';
         } catch (e) { x.durum = 'xeta'; x.xeta = (e && e.message) || String(e); }
         ciz();
@@ -2081,24 +2092,24 @@ function tkEklenti(tid) {                                                  // ek
     yuklenir: () => L.some(x => x.durum === 'yuklenir'), xeta: () => L.some(x => x.durum === 'xeta'),
     gozle: () => Promise.all(L.map(x => x.p)), idler: () => L.filter(x => x.durum === 'hazir').map(x => x.id), sifirla: () => { L.length = 0; ciz(); }};
 }
-async function tkFaylAl(f, gedis) {                                        // bütün hissələri çəkib Blob yığır
-  if (TK.blob.has(f.id)) return TK.blob.get(f.id);
+async function tkFaylAl(f, gedis, c = TKC) {                                        // bütün hissələri çəkib Blob yığır
+  if (c.blob.has(f.id)) return c.blob.get(f.id);
   const hisse = [];
   for (let n = 0; n < f.hisse; n++) {
-    const r = await api('api_tsk_fayl_oxu', tok(), f.id, n);
+    const r = await api(c.ap + 'oxu', tok(), f.id, n);
     const s = atob(r.b64), u = new Uint8Array(s.length);
     for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
     hisse.push(u); if (gedis) gedis(n + 1, f.hisse);
   }
   const b = new Blob(hisse, {type: f.mime || ''});
-  if (b.size <= 6 * 1048576) TK.blob.set(f.id, b);
+  if (b.size <= 6 * 1048576) c.blob.set(f.id, b);
   return b;
 }
-async function tkFaylAc(f) {
+async function tkFaylAc(f, c = TKC) {
   if (f.sil) { toast('Bu videonun məzmunu silinib (video 90 gün saxlanır). Yazışma və hesabat qalır.', 4); return; }
   try {
     toast('Yüklənir…', 20);
-    const b = await tkFaylAl(f, (n, s) => { if (s > 1) toast(`Yüklənir ${n}/${s}…`, 20); });
+    const b = await tkFaylAl(f, (n, s) => { if (s > 1) toast(`Yüklənir ${n}/${s}…`, 20); }, c);
     $('#toast').hidden = true;
     const url = URL.createObjectURL(b);
     if (f.nov === 'sekil' || f.nov === 'video') {
@@ -2108,17 +2119,17 @@ async function tkFaylAc(f) {
     } else await faylPaylas(b, f.ad);
   } catch (e) { toast(e.message || String(e), 4); }
 }
-function tkThumb(f, img) {
-  if (TK.th[f.id]) { img.src = TK.th[f.id]; return; }
-  api('api_tsk_fayl_thumb', tok(), f.id).then(r => { if (r && r.b64) { TK.th[f.id] = 'data:image/jpeg;base64,' + r.b64; tkThSaxla(); img.src = TK.th[f.id]; } }).catch(() => {});
+function tkThumb(f, img, c = TKC) {
+  if (c.th[f.id]) { img.src = c.th[f.id]; return; }
+  api(c.ap + 'thumb', tok(), f.id).then(r => { if (r && r.b64) { c.th[f.id] = 'data:image/jpeg;base64,' + r.b64; c.thSaxla(); img.src = c.th[f.id]; } }).catch(() => {});
 }
-function tkFaylDuymesi(f) {
+function tkFaylDuymesi(f, c = TKC) {
   if (f.sil) return el('div', {class: 'tkf sil', text: `🎬 ${f.ad} — video silinib (90 gün keçib)`});
   if (f.nov === 'sekil' && f.thumb) {
-    const i = el('img', {alt: f.ad, class: 'tkth'}); tkThumb(f, i);
-    return el('button', {class: 'tkf rsm', type: 'button', 'data-fayl': f.id, onclick: () => tkFaylAc(f)}, i);
+    const i = el('img', {alt: f.ad, class: 'tkth'}); tkThumb(f, i, c);
+    return el('button', {class: 'tkf rsm', type: 'button', 'data-fayl': f.id, onclick: () => tkFaylAc(f, c)}, i);
   }
-  return el('button', {class: 'tkf', type: 'button', 'data-fayl': f.id, onclick: () => tkFaylAc(f)}, (f.nov === 'video' ? '🎬 ' : f.nov === 'sekil' ? '🖼 ' : '📄 ') + f.ad + ' · ' + tkOlcu(f.olcu));
+  return el('button', {class: 'tkf', type: 'button', 'data-fayl': f.id, onclick: () => tkFaylAc(f, c)}, (f.nov === 'video' ? '🎬 ' : f.nov === 'sekil' ? '🖼 ' : '📄 ') + f.ad + ' · ' + tkOlcu(f.olcu));
 }
 
 // ---- ekran: siyahı
@@ -2206,7 +2217,7 @@ function tkTarixce(t) {
   for (const e of tkHad(t.id)) {
     const g = (e.at || '').slice(0, 10);
     if (g && g !== gun) { gun = g; o.push(el('div', {class: 'tkgun', text: '— ' + tarixAz(g) + ' —'})); }
-    const fl = (tkIx().fy.get(e.id) || []).map(tkFaylDuymesi);
+    const fl = (tkIx().fy.get(e.id) || []).map(f => tkFaylDuymesi(f));
     if (e.k === 'msg') {
       const men = e.by === me.id;
       o.push(el('div', {class: 'tkm' + (men ? ' men' : ''), 'data-k': 'msg'}, el('small', {text: `${men ? 'Mən' : e.by_ad} · ${tkQisa(e.at)}`}), e.note ? el('div', {text: e.note}) : null, fl.length ? el('div', {class: 'tkfl'}, fl) : null));
@@ -2386,6 +2397,254 @@ async function tkYeniForm() {
 }
 setInterval(() => {                                                        // «Tapşırıq» səhifəsi açıqdırsa: 15 san-dən bir yeni məlumat (qalan vaxt sayğacı da dəqiqədə bir yenilənir)
   if (!document.hidden && S.giris && navigator.onLine !== false && document.querySelector('.v.sec').id === 'v-tapsiriq') tkYenile(true);
+}, 15000);
+
+// ---------------------------------------------------------------- ÜMUMİ ÇAT (0.3.23 · mərkəz sql/040 · 09.12 istifadəçi: «ümumi çat — hamı ilə və şəxsi söhbətlər, telefonda da»)
+// «Hamı» otağı (hər aktiv istifadəçi) + şəxsi söhbətlər (YALNIZ iki tərəf görür, admin də YOX). Mesajlar həmişə saxlanır. Şəxsi söhbət ilk mesajla yaranır.
+// Mərkəzdə 040 yoxdursa «Çat» bölməsi görünmür (KOHNE). Telefonda push yoxdur — nişan + açılanda/15 saniyədən bir yenilənmə.
+const CH = {hazir: null, uid: null, rev: 0, o: [], m: {}, f: {}, th: {}, blob: new Map(), kimler: null, cari: null, yuk: false, yoxT: 0, q: '', ax: null, yaz: null, ix: null, var: {}, vurgu: null, oxuYuk: false, dq: 0, say: 0};
+const CHC = {ap: 'api_chat_fayl_', blob: CH.blob, get th() { return CH.th; }, thSaxla: () => chThSaxla()};
+const CH_KES = 150, CH_KOHNE_GOZLE = 600000;
+
+const chOtaq = id => CH.o.find(o => o.id === id) || null;
+function chIx() {                                                          // otaq → mesajlar (id sırası), mesaj → fayllar
+  if (CH.ix) return CH.ix;
+  const ms = new Map(), fy = new Map();
+  for (const x of Object.values(CH.m).sort((a, b) => a.id - b.id)) { if (!ms.has(x.o)) ms.set(x.o, []); ms.get(x.o).push(x); }
+  for (const x of Object.values(CH.f).sort((a, b) => a.id - b.id)) { if (x.m == null) continue; if (!fy.has(x.m)) fy.set(x.m, []); fy.get(x.m).push(x); }
+  return CH.ix = {ms, fy};
+}
+const chMsgs = id => chIx().ms.get(id) || [];
+function chSayac() { let say = 0, otaq = 0; for (const o of CH.o) if (o.unread > 0) { say += o.unread; otaq++; } return {say, otaq}; }
+function chSirala() {                                                      // «Hamı» birinci, qalanlar son mesaja görə
+  CH.o.sort((a, b) => (b.k === 'hami') - (a.k === 'hami') || ((b.last ? b.last.id : 0) - (a.last ? a.last.id : 0)) || a.id - b.id);
+}
+function chSifirla() { CH.kimler = null; CH.hazir = null; CH.rev = 0; CH.o = []; CH.m = {}; CH.f = {}; CH.cari = null; CH.ix = null; CH.ax = null; CH.q = ''; CH.var = {}; CH.yaz = null; CH.blob.clear(); }
+function chYukle(d) {
+  if (!d) return;
+  CH.hazir = d.hazir === true ? true : null; CH.uid = d.uid || null; CH.rev = d.rev || 0; CH.o = d.o || [];
+  CH.m = Object.fromEntries((d.m || []).map(x => [x.id, x])); CH.f = Object.fromEntries((d.f || []).map(x => [x.id, x])); CH.ix = null;
+}
+let chSaxT = 0;
+function chSaxla() {
+  clearTimeout(chSaxT);
+  chSaxT = setTimeout(() => {
+    const m = [], f = [];
+    for (const [, l] of chIx().ms) for (const x of l.slice(-CH_KES)) { m.push(x); for (const y of chIx().fy.get(x.id) || []) f.push(y); }
+    KV.set('chat', {hazir: CH.hazir === true, uid: CH.uid, rev: CH.rev, o: CH.o, m, f});
+  }, 400);
+}
+let chThT = 0;
+function chThSaxla() {
+  clearTimeout(chThT);
+  chThT = setTimeout(() => { const k = Object.keys(CH.th); for (const x of k.slice(0, Math.max(0, k.length - 150))) delete CH.th[x]; KV.set('chatTh', CH.th); }, 1000);
+}
+function chBirlesdir(r) {                                                  // → dəyişiklik oldumu (yeni mesaj/fayl, otaq siyahısı)
+  let dey = false;
+  if (r.ilk) { CH.m = {}; CH.f = {}; dey = true; }
+  if (r.o) { if (JSON.stringify(CH.o) !== JSON.stringify(r.o)) dey = true; CH.o = r.o; }
+  for (const x of r.m || []) { if (JSON.stringify(CH.m[x.id]) !== JSON.stringify(x)) dey = true; CH.m[x.id] = x; }
+  for (const x of r.f || []) { if (JSON.stringify(CH.f[x.id]) !== JSON.stringify(x)) dey = true; CH.f[x.id] = x; }
+  CH.ix = null;
+  return dey;
+}
+function navDarla() { const n = document.querySelectorAll('nav button:not([hidden])').length; $('nav').classList.toggle('sx', n >= 8); }
+function chNav() {
+  const b = $('nav button[data-v="chat"]'), n = $('#nChat'), ac = !!S.giris && CH.hazir === true, d = ac ? chSayac().say : 0;
+  b.hidden = !ac; n.hidden = !d; n.textContent = d > 99 ? '99+' : d; navDarla();
+  if (!ac && document.querySelector('.v.sec').id === 'v-chat') gorunus('skan');
+}
+async function chYenile(sakit) {
+  if (!S.giris || CH.yuk) return;
+  if (CH.hazir === false && Date.now() - CH.yoxT < CH_KOHNE_GOZLE) return;
+  const me = tkMe();
+  if (CH.uid !== me.id) { chSifirla(); CH.uid = me.id; }                   // başqa istifadəçi — əvvəlkinin yazışmaları qalmasın
+  CH.yuk = true;
+  try {
+    const r = await api('api_chat_pull', tok(), CH.rev);
+    CH.hazir = true; const dey = chBirlesdir(r); CH.rev = r.max_rev || 0; if (r.now) TK.fark = tkT(r.now) - Date.now();
+    const dq = Math.floor(Date.now() / 60000);
+    if (dey) chSaxla();
+    chNav();
+    if (dey || dq !== CH.dq) { CH.dq = dq; chCiz(); }
+  } catch (e) {
+    if (e.kod === 'KOHNE') { CH.hazir = false; CH.yoxT = Date.now(); chNav(); }
+    else if (e.kod === 'AUTH') { if (!sakit) girisForm('Sessiya bitib — yenidən daxil olun.'); }
+    else if (!sakit) toast(e.message, 4);
+  } finally { CH.yuk = false; }
+}
+async function chKimler() {
+  if (CH.kimler) return CH.kimler;
+  const r = await api('api_chat_kimler', tok()); return CH.kimler = r.rows || [];
+}
+async function chTarixYukle(id, before) {                                  // before-dan əvvəlki 100 mesaj; «var» = daha köhnələri də var
+  const r = await api('api_chat_tarix', tok(), id, before == null ? null : before, 100);
+  for (const x of r.m || []) CH.m[x.id] = x;
+  for (const x of r.f || []) CH.f[x.id] = x;
+  CH.var[id] = !!r.var; CH.ix = null; chSaxla();
+}
+
+// ---- ekran: siyahı
+const chQisa = s => tkQisa(s);
+function chOnizle(o) {
+  const l = o.last; if (!l) return 'Hələ mesaj yoxdur';
+  const kim = l.by === tkMe().id ? 'Mən: ' : o.k === 'hami' ? (l.by_ad || '') + ': ' : '';
+  return kim + (l.txt || (l.f ? '📎 fayl' : ''));
+}
+function chIskelet() {
+  const v = $('#v-chat'); if (v.dataset.qurulu) return; v.dataset.qurulu = '1';
+  const ax = el('input', {id: 'chAxtar', type: 'search', placeholder: 'Axtar: ad və ya mesaj…', autocomplete: 'off', enterkeyhint: 'search'});
+  let dt = 0;
+  ax.addEventListener('input', () => { CH.q = ax.value; CH.ax = null; chListeCiz(); clearTimeout(dt); dt = setTimeout(chAxtar, 450); });
+  v.replaceChildren(
+    el('div', {id: 'chListe'},
+      el('div', {class: 'basliq'}, el('h3', {text: 'Çat'}), el('button', {class: 'b esas', type: 'button', id: 'chYeni', text: '+ Yeni', onclick: chYeniSec})),
+      ax, el('div', {id: 'chQeyd', class: 'qeyd'}), el('div', {id: 'chSiy'})),
+    el('div', {id: 'chDetal', hidden: true}, el('div', {id: 'chBas'}), el('div', {id: 'chMesaj'}), el('div', {id: 'chYaz', class: 'tkyaz'})));
+}
+function chCiz() {
+  if (document.querySelector('.v.sec').id !== 'v-chat') return;
+  chIskelet();
+  $('#chListe').hidden = !!CH.cari; $('#chDetal').hidden = !CH.cari;
+  if (CH.cari) chDetalCiz(); else chListeCiz();
+}
+function chKart(o) {
+  const ox = o.unread > 0;
+  return el('button', {class: 'tkc chk' + (ox ? ' diqqet' : ''), type: 'button', 'data-otaq': o.id, onclick: () => chAc(o.id)},
+    el('div', {class: 't'}, (o.k === 'hami' ? '👥 ' : '👤 ') + o.with_ad + (o.with_on === false ? ' (aktiv deyil)' : ''), ox ? el('span', {class: 'nis qy', text: o.unread > 99 ? '99+' : o.unread}) : null),
+    el('div', {class: 'm'}, el('span', {class: 'chon', text: chOnizle(o)}), o.last ? el('span', {text: chQisa(o.last.at)}) : null));
+}
+async function chAxtar() {
+  const q = CH.q.trim();
+  if (norm(q).length < 2) { CH.ax = null; return chListeCiz(); }
+  try {
+    const r = await api('api_chat_axtar', tok(), q);
+    if (q !== CH.q.trim()) return;                                         // bu arada axtarış dəyişib
+    CH.ax = {q, rows: r.rows || []};
+  } catch (e) { CH.ax = {q, rows: []}; }
+  chListeCiz();
+}
+function chAxNetice(x) {
+  const o = chOtaq(x.o), ad = o ? o.with_ad : 'Söhbət';
+  return el('button', {class: 'tkc chk', type: 'button', 'data-mid': x.id, onclick: () => chAc(x.o, x.id)},
+    el('div', {class: 't', text: `${o && o.k === 'hami' ? '👥' : '👤'} ${ad}`}),
+    el('div', {class: 'm'}, el('span', {class: 'chon', text: `${x.by === tkMe().id ? 'Mən' : x.by_ad}: ${x.txt || '📎 fayl'}`}), el('span', {text: tkQisa(x.at)})));
+}
+function chListeCiz() {
+  const s = norm(CH.q), rows = s ? CH.o.filter(o => norm(o.with_ad).includes(s)) : CH.o;
+  const kar = rows.map(chKart);
+  const cixar = [];
+  if (s) {                                                                 // hələ yazışma olmayan işçilər (yazdıqca) — toxunanda söhbət başlayır
+    const var0 = new Set(CH.o.filter(o => o.k === 'ozel').map(o => o.with));
+    const kl = (CH.kimler || []).filter(k => !var0.has(k.id) && norm(k.ad).includes(s));
+    if (kl.length) cixar.push(el('div', {class: 'qeyd', text: 'Yazışma başlat'}), ...kl.map(k => el('button', {class: 'tkc chk', type: 'button', 'data-kim': k.id, onclick: () => chAc(null, null, k)}, el('div', {class: 't', text: '👤 ' + k.ad}))));
+    if (CH.ax && CH.ax.q === CH.q.trim()) cixar.push(el('div', {class: 'qeyd', text: CH.ax.rows.length ? `Mesajlarda tapıldı (${CH.ax.rows.length})` : 'Mesajlarda tapılmadı'}), ...CH.ax.rows.map(chAxNetice));
+  }
+  $('#chQeyd').textContent = CH.o.length || s ? '' : 'Yüklənir…';
+  $('#chSiy').replaceChildren(...tkAt(kar, cixar));
+}
+async function chYeniSec() {
+  let kl;
+  try { kl = await chKimler(); } catch (e) { toast(e.message, 4); return; }
+  pdAc(el('div', null, el('div', {class: 'ad', text: 'Kimə yazmaq istəyirsiniz?'}),
+    el('div', {class: 'tkkim chkim'}, ...(kl.length ? kl.map(k => el('button', {class: 'b', type: 'button', 'data-kim': k.id, text: k.ad, onclick: () => { pdBagla(); chAc(null, null, k); }})) : [el('div', {class: 'qeyd', text: 'Başqa istifadəçi yoxdur.'})])),
+    el('div', {class: 'row'}, el('button', {class: 'b', type: 'button', text: 'Ləğv', onclick: pdBagla}))));
+}
+
+// ---- ekran: söhbət
+function chYazQur() {                                                      // yazı xanası; şəxsi söhbət hələ yaranmayıbsa fayl əlavə etmək olmur (otaq ilk mesajla yaranır)
+  const var0 = CH.cari && CH.cari.otaq != null;
+  const y = CH.yaz = {kim: yeniUuid(), imza: '', ek: var0 ? tkEklenti(CH.cari.otaq, CHC) : null, ta: el('textarea', {id: 'chMetn', rows: 2, placeholder: 'Mesaj yazın…'}), btn: null};
+  y.btn = el('button', {class: 'b esas', type: 'button', id: 'chGonder', text: 'Göndər', onclick: chGonder});
+  $('#chYaz').replaceChildren(...tkAt(y.ta, y.ek ? y.ek.node : el('div', {class: 'qeyd', text: 'Fayl göndərmək üçün əvvəl bir mesaj yazın.'}), el('div', {class: 'row'}, y.btn)));
+}
+async function chAc(id, mid, yeni) {
+  chIskelet();
+  if (id == null && yeni) { const v = CH.o.find(o => o.k === 'ozel' && o.with === yeni.id); if (v) id = v.id; }
+  CH.cari = id != null ? {otaq: id} : {kim: yeni.id, ad: yeni.ad};
+  CH.vurgu = mid || null;
+  if (id != null && mid && !CH.m[mid]) { try { await chTarixYukle(id, mid + 1); } catch (e) { toast(e.message, 4); } }
+  chYazQur(); chCiz();
+  const m = document.querySelector('main'); m.scrollTop = m.scrollHeight;
+  if (CH.vurgu) setTimeout(() => { const n = document.getElementById('chm' + CH.vurgu); if (n) n.scrollIntoView({block: 'center'}); setTimeout(() => { CH.vurgu = null; document.querySelectorAll('#chMesaj .tkm.vur').forEach(x => x.classList.remove('vur')); }, 3500); }, 60);
+}
+function chGeri() { CH.cari = null; CH.yaz = null; CH.vurgu = null; chCiz(); window.scrollTo(0, 0); document.querySelector('main').scrollTop = 0; }
+function chBasliq() {
+  const o = CH.cari.otaq != null ? chOtaq(CH.cari.otaq) : null;
+  return el('div', null, el('button', {class: 'lnk', type: 'button', id: 'chGeri', text: '‹ Çatlar', onclick: chGeri}),
+    el('div', {class: 'ad', text: (o ? (o.k === 'hami' ? '👥 ' : '👤 ') + o.with_ad : '👤 ' + CH.cari.ad)}),
+    el('div', {class: 'alt', text: o ? (o.k === 'hami' ? 'Hamı görür' : 'Şəxsi söhbət — yalnız siz və ' + o.with_ad + ' görür') : 'Şəxsi söhbət — yalnız siz və ' + CH.cari.ad + ' görəcək (ilk mesajla başlayır)'}));
+}
+function chMesajlar(id) {
+  const me = tkMe(), o = chOtaq(id), ms = chMsgs(id), nodes = [];
+  const var0 = CH.var[id] === true || (CH.var[id] === undefined && ms.length >= 100);
+  if (var0 && ms.length) nodes.push(el('button', {class: 'b', type: 'button', id: 'chEvvel', text: '↑ Əvvəlki mesajlar', onclick: async () => { try { await chTarixYukle(id, ms[0].id); chCiz(); } catch (e) { toast(e.message, 4); } }}));
+  let gun = '';
+  for (const x of ms) {
+    const g = (x.at || '').slice(0, 10);
+    if (g && g !== gun) { gun = g; nodes.push(el('div', {class: 'tkgun', text: '— ' + tarixAz(g) + ' —'})); }
+    const men = x.by === me.id, fl = (chIx().fy.get(x.id) || []).map(f => tkFaylDuymesi(f, CHC));
+    nodes.push(el('div', {class: 'tkm' + (men ? ' men' : '') + (CH.vurgu === x.id ? ' vur' : ''), id: 'chm' + x.id, 'data-mid': x.id},
+      el('small', {text: `${men ? 'Mən' : x.by_ad} · ${chQisa(x.at)}`}), x.txt ? el('div', {text: x.txt}) : null, fl.length ? el('div', {class: 'tkfl'}, fl) : null));
+  }
+  if (!ms.length) nodes.push(el('div', {class: 'qeyd', text: o ? 'Hələ mesaj yoxdur — ilk mesajı yazın.' : 'Hələ mesaj yoxdur — ilk mesajı yazın, söhbət onunla başlayacaq.'}));
+  return nodes;
+}
+function chDetalCiz() {
+  if (CH.cari.otaq != null && !chOtaq(CH.cari.otaq)) { CH.cari = null; return chCiz(); }
+  const id = CH.cari.otaq, m = document.querySelector('main'), alt = m.scrollHeight - m.scrollTop - m.clientHeight < 90, ix0 = $('#chMesaj').dataset.imza || '';
+  $('#chBas').replaceChildren(chBasliq());
+  const ms = id != null ? chMsgs(id) : [], imza = `${id}:${ms.length}:${ms.length ? ms[ms.length - 1].id : 0}:${CH.var[id]}:${ms.filter(x => (chIx().fy.get(x.id) || []).length).length}`;
+  if (imza !== ix0) {
+    $('#chMesaj').replaceChildren(...chMesajlar(id)); $('#chMesaj').dataset.imza = imza;
+    if (alt && ix0) m.scrollTop = m.scrollHeight;
+  }
+  const o = id != null ? chOtaq(id) : null, aktivdeyil = o && o.k === 'ozel' && o.with_on === false;
+  $('#chYaz').hidden = !!aktivdeyil;
+  if (aktivdeyil && !$('#chMesaj').querySelector('.chpas')) $('#chMesaj').append(el('div', {class: 'qeyd chpas', text: 'Bu istifadəçi artıq aktiv deyil — mesaj göndərmək olmur (köhnə yazışma görünür).'}));
+  chOxu();
+}
+async function chOxu() {                                                   // açıq otaqın sonuna baxıldı → mərkəzə (🔔 və nişan da təmizlənir)
+  if (document.hidden || CH.oxuYuk || !CH.cari || CH.cari.otaq == null) return;
+  const id = CH.cari.otaq, o = chOtaq(id), ms = chMsgs(id), son = ms.length ? ms[ms.length - 1].id : 0;
+  if (!o || !son || o.son >= son) return;
+  CH.oxuYuk = true;
+  try {
+    const r = await api('api_chat_oxu', tok(), id, son);
+    if (r && r.o) { const i = CH.o.findIndex(x => x.id === id); if (i >= 0) CH.o[i] = r.o; }
+    chSaxla(); chNav();
+  } catch (e) { /* növbəti yenilənmədə yenə cəhd olunur */ } finally { CH.oxuYuk = false; }
+}
+async function chGonder() {
+  const y = CH.yaz; if (!y || !CH.cari) return;
+  const metn = y.ta.value.trim();
+  if (navigator.onLine === false) { toast('İnternet yoxdur — mesaj internet olanda göndərilir (yazdığınız yerində qalır).', 3.5); return; }
+  if (y.ek && y.ek.yuklenir()) { toast('Fayllar hələ yüklənir — bir az gözləyin', 2.5); return; }
+  if (y.ek && y.ek.xeta()) { toast('Yüklənməyən fayl var — silin (✕) və ya yenidən əlavə edin', 3.5); return; }
+  const idler = y.ek ? y.ek.idler() : [];
+  if (!metn && !idler.length) { toast('Mesaj yazın və ya fayl əlavə edin', 2.5); return; }
+  const imza = metn + '|' + idler.join(',');
+  if (y.imza !== imza) { y.imza = imza; y.kim = yeniUuid(); }              // eyni mətnlə təkrar cəhd = eyni kimlik (təkrar mesaj yaranmır)
+  y.btn.disabled = true;
+  try {
+    const p = {txt: metn, fayllar: idler, kimlik: y.kim};
+    if (CH.cari.otaq != null) p.otaq = CH.cari.otaq; else p.kim = CH.cari.kim;
+    const r = await api('api_chat_gonder', tok(), p);
+    const yeniOtaq = CH.cari.otaq == null;
+    CH.m[r.m.id] = r.m; for (const f of r.f || []) CH.f[f.id] = f; CH.ix = null;
+    const i = CH.o.findIndex(x => x.id === r.o.id); if (i >= 0) CH.o[i] = r.o; else CH.o.push(r.o);
+    chSirala(); chSaxla(); chNav();
+    if (yeniOtaq) { CH.cari = {otaq: r.o.id}; chYazQur(); }                  // otaq yarandı — indi fayl da əlavə etmək olar
+    else { y.ta.value = ''; if (y.ek) y.ek.sifirla(); y.kim = yeniUuid(); y.imza = ''; }
+    chCiz();
+    const m = document.querySelector('main'); m.scrollTop = m.scrollHeight;
+  } catch (e) { toast(e.message, 4); } finally { y.btn.disabled = false; }
+}
+let chTik = 0;
+setInterval(() => {                                                        // «Çat» açıqdırsa 15 san-dən bir; qalan səhifələrdə nişan üçün dəqiqədə bir (push yoxdur)
+  if (document.hidden || !S.giris || navigator.onLine === false || CH.hazir === false) return;
+  chTik++;
+  if (document.querySelector('.v.sec').id === 'v-chat') chYenile(true); else if (CH.hazir === true && chTik % 4 === 0) chYenile(true);
 }, 15000);
 
 // ---------------------------------------------------------------- başlanğıc
