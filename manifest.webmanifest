@@ -1,17 +1,17 @@
 {
-  "name": "Anbar Mobil",
-  "short_name": "Anbar Mobil",
+  "name": "R&C Anbar",
+  "short_name": "R&C Anbar",
   "description": "Barkod skanı, anbar qalığı, mədaxil və məxaric jurnalı",
   "lang": "az",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f3f5f4",
+  "background_color": "#141414",
   "theme_color": "#0f5c4c",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
