@@ -131,6 +131,8 @@ textarea { min-height: 70px; resize: vertical; }
 .qek[data-rg] { border-left-width: 5px; }
 .qezn { display: flex; gap: 4px; flex-wrap: wrap; margin: 8px 0 4px; } .qezn span { font-size: 12px; padding: 3px 9px; border-radius: 10px; background: var(--xett); color: var(--boz); } .qezn span.on { background: var(--y); color: #fff; font-weight: 600; } .qezn span.gz { background: var(--sari); color: #fff; font-weight: 600; } .qezn span.bit { background: #1f8a4c; color: #fff; font-weight: 600; }
 .qest { color: var(--y); font-weight: 600; } .qest.gozle { color: var(--sari); } .qest.bitdi { color: var(--boz); } .qesb { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; } .qesb .b { text-align: left; }
+.cih .b.sec { background: var(--y); color: #fff; } .cik { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 9px; background: var(--xett); color: var(--mt); } .cik.qus { background: var(--qr); color: #fff; } .cik.tem { background: var(--sari); color: #fff; }
+.cihr { border-left: 3px solid var(--xett); padding: 4px 0 4px 10px; margin: 8px 0; overflow-wrap: anywhere; } .cihr small { display: block; color: var(--boz); font-size: 12px; } .cvez { display: flex; gap: 6px; } .cvez .b { flex: 1; }
 .qegz { background: var(--xett); border-radius: 10px; padding: 8px 10px; margin: 6px 0; overflow-wrap: anywhere; }
 /* çat (0.3.23) */
 nav.sx button { font-size: 11px; letter-spacing: -.2px; } nav.sx i { right: 0; }
@@ -418,7 +420,7 @@ function girisForm(mesaj) {
 async function cixis() {
   if (!await sorus('Hesabdan çıxılsın? Göndərilməmiş sənədlər telefonda qalır.', 'Çıx', 'Ləğv')) return;
   const t = tok(); S.giris = null; await saxla('giris');
-  tkSifirla(); KV.set('tsk', null); TK.th = {}; KV.set('tskTh', {}); chSifirla(); KV.set('chat', null); CH.th = {}; KV.set('chatTh', {}); qeSifirla(); KV.set('qeyd', null); KV.set('qeydTh', {});          // başqa istifadəçi girəndə əvvəlkinin tapşırıqları qalmasın
+  tkSifirla(); KV.set('tsk', null); TK.th = {}; KV.set('tskTh', {}); chSifirla(); KV.set('chat', null); CH.th = {}; KV.set('chatTh', {}); qeSifirla(); KV.set('qeyd', null); KV.set('qeydTh', {}); ciSifirla(); KV.set('cihaz', null);          // başqa istifadəçi girəndə əvvəlkinin tapşırıqları qalmasın
   if (t) api('api_logout', t).catch(() => {});
   ciz();
 }
@@ -433,6 +435,7 @@ async function yukle() {
   if (qos) S.qos = qos; if (giris) S.giris = giris; if (srv) S.srv = srv;
   try { const [tk, th] = await Promise.all([KV.get('tsk'), KV.get('tskTh')]); tkYukle(tk); if (th) TK.th = th; } catch (e) {}
   try { const [qq, qth] = await Promise.all([KV.get('qeyd'), KV.get('qeydTh')]); qeYukle(qq); if (qth) QE.th = qth; } catch (e) {}                    // 0.3.24: Qeydlərim-in yerli surəti
+  try { ciYukle(await KV.get('cihaz')); } catch (e) {}                                                                                                 // 0.3.26: Cihazlar-ın yerli surəti (admin)
   try { const [ch, cth] = await Promise.all([KV.get('chat'), KV.get('chatTh')]); chYukle(ch); if (cth) CH.th = cth; } catch (e) {}      // 0.3.23: çatın yerli surəti      // 0.3.21: tapşırıqların yerli surəti (oflayn baxış)
   if (!(ayar && ayar.gSur)) { S.ayar.gmodel = ''; S.ayar.gSur = 1; await saxla('ayar'); }   // 21.11: əvvəl seçilmiş (gec) model sıfırlanır — ən sürətlisi seçilsin
   if (!S.ayar.cihaz) { S.ayar.cihaz = 'T' + Array.from({length: 4}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join(''); await saxla('ayar'); }
@@ -478,7 +481,7 @@ async function yenile(sakit) {                                            // mə
     if (qv != null) { S.qaytVar = qv; saxla('qaytVar'); }
     qsKohne();                                                          // satıcı siyahıları yenilənmiş qalıqla birlikdə yenidən oxunur
     chYenile(true);                                                     // 0.3.23: ümumi çat (mərkəzdə 040 yoxdursa «Çat» bölməsi görünmür)
-    tkYenile(true); qeYenile(true);                                    // 0.3.21: tapşırıqlar (038 yoxdursa «Tapşırıq» bölməsi görünmür) · 0.3.24: Qeydlərim (041; köhnə admin «Özümə» tapşırıqları mərkəzdə qeydə köçür — tapşırıq siyahısından sonrakı çəkmədə çıxır)
+    ciYenile(true); tkYenile(true); qeYenile(true);                    // 0.3.26: Cihazlar (yalnız admin; 043 yoxdursa tab görünmür) · 0.3.21: tapşırıqlar (038 yoxdursa «Tapşırıq» bölməsi görünmür) · 0.3.24: Qeydlərim (041; köhnə admin «Özümə» tapşırıqları mərkəzdə qeydə köçür — tapşırıq siyahısından sonrakı çəkmədə çıxır)
     if (!sakit) toast(`Yeniləndi: ${d.mallar.length} mal`, 1.8);
   } catch (e) {
     if (e.kod === 'AUTH') girisForm('Sessiya bitib — yenidən daxil olun.');
@@ -1807,7 +1810,7 @@ function gorunus(ad) {
   if (ad === 'silinme') masaCiz();
   if (ad === 'axtar') { axtarCiz(); setTimeout(() => $('#iAxtar').focus(), 50); }
   if (ad === 'qaliq') qaliqCiz();
-  if (ad === 'tapsiriq') { tkCiz(); if (S.giris) { tkYenile(true); qeYenile(true); } }
+  if (ad === 'tapsiriq') { tkCiz(); if (S.giris) { tkYenile(true); qeYenile(true); ciYenile(true, CI.gor); } }
   if (ad === 'chat') { chCiz(); if (S.giris) { chYenile(true); chKimler().then(() => chCiz()).catch(() => {}); } }
   if (ad === 'jurnal') { jurnalCiz(); if (S.giris && Date.now() - S.sonYenileme > 20000) yenile(true); }
   if (ad === 'ayar') ayarCiz();
@@ -2193,18 +2196,20 @@ function tkIskelet() {
       el('div', {class: 'basliq'}, el('h3', {text: 'Tapşırıqlar'}), el('button', {class: 'b esas', type: 'button', id: 'tkYeni', text: '+ Yeni', hidden: true, onclick: () => tkYeniForm()})),
       el('div', {id: 'tkChip', class: 'row filt'}), ax, ay, el('div', {id: 'tkQeyd', class: 'qeyd'}), el('div', {id: 'tkSiy'})),
     el('div', {id: 'tkDetal', hidden: true}, el('div', {id: 'tkBas'}), el('div', {id: 'tkTarix'}), el('div', {id: 'tkYaz', class: 'tkyaz'})),
-    el('div', {id: 'qeSeh', hidden: true}), el('div', {id: 'qeDetal', hidden: true}));
+    el('div', {id: 'qeSeh', hidden: true}), el('div', {id: 'qeDetal', hidden: true}), el('div', {id: 'ciSeh', hidden: true}), el('div', {id: 'ciDetal', hidden: true}));
 }
 function tkCiz() {
   if (document.querySelector('.v.sec').id !== 'v-tapsiriq') return;
   tkIskelet();
   if (QE.hazir !== true) QE.gor = false;
-  const qe = QE.gor && !TK.cari;
+  if (CI.hazir !== true || !ciAdmin()) { CI.gor = false; CI.cari = null; }
+  const qe = QE.gor && !TK.cari, ci = CI.gor && !TK.cari && !qe;
   if (QE.cari != null && !QE.q[QE.cari]) { QE.cari = null; QE.d = null; }                  // silinib (başqa cihazdan) — siyahıya
-  const qd = qe && QE.cari != null;
+  if (CI.cari != null && !CI.c[CI.cari]) CI.cari = null;
+  const qd = qe && QE.cari != null, cd = ci && CI.cari != null;
   tkTabCiz();
-  $('#tkListe').hidden = !!TK.cari || qe; $('#tkDetal').hidden = !TK.cari; $('#qeSeh').hidden = !qe || qd; $('#qeDetal').hidden = !qd;
-  if (TK.cari) tkDetalCiz(); else if (qd) qeDetalCiz(); else if (qe) qeCiz(); else tkListeCiz();
+  $('#tkListe').hidden = !!TK.cari || qe || ci; $('#tkDetal').hidden = !TK.cari; $('#qeSeh').hidden = !qe || qd; $('#qeDetal').hidden = !qd; $('#ciSeh').hidden = !ci || cd; $('#ciDetal').hidden = !cd;
+  if (TK.cari) tkDetalCiz(); else if (qd) qeDetalCiz(); else if (qe) qeCiz(); else if (cd) ciDetalCiz(); else if (ci) ciCiz(); else tkListeCiz();
 }
 function tkKart(t) {
   const me = tkMe(), [dt, ton] = tkDl(t), lazim = tkEmelLazim(t), ox = tkOxunmamis(t).filter(x => x.k === 'msg').length;
@@ -2705,13 +2710,20 @@ function qeDurumMenyu(id) {                                                 // s
 
 // ---- ekran
 function tkTabCiz() {
-  const t = $('#tkTabs'), goster = QE.hazir === true && !TK.cari && QE.cari == null; t.hidden = !goster; if (!goster) return;
-  const d = tkSayac().diqqet, n = qeNisan();
+  const t = $('#tkTabs'), goster = QE.hazir === true && !TK.cari && QE.cari == null && CI.cari == null; t.hidden = !goster; if (!goster) return;
+  const d = tkSayac().diqqet, n = qeNisan(), cv = CI.hazir === true && ciAdmin();
   t.replaceChildren(
-    el('button', {class: 'b' + (QE.gor ? '' : ' sec'), type: 'button', 'data-tab': 'tsk', text: 'Tapşırıqlar' + (d ? ` (${d})` : ''), onclick: () => tkTabSec(false)}),
-    el('button', {class: 'b' + (QE.gor ? ' sec' : ''), type: 'button', 'data-tab': 'qeyd', text: 'Qeydlərim' + (n ? ` (${n})` : ''), onclick: () => tkTabSec(true)}));
+    el('button', {class: 'b' + (QE.gor || CI.gor ? '' : ' sec'), type: 'button', 'data-tab': 'tsk', text: 'Tapşırıqlar' + (d ? ` (${d})` : ''), onclick: () => tkTabSec(false)}),
+    el('button', {class: 'b' + (QE.gor ? ' sec' : ''), type: 'button', 'data-tab': 'qeyd', text: 'Qeydlərim' + (n ? ` (${n})` : ''), onclick: () => tkTabSec(true)}),
+    ...(cv ? [el('button', {class: 'b' + (CI.gor ? ' sec' : ''), type: 'button', 'data-tab': 'cihaz', text: 'Cihazlar', onclick: () => tkTabSec('cihaz')})] : []));        // null vermə — replaceChildren «null» mətni yazır
 }
-function tkTabSec(qe) { if (QE.d) qeYaz(); QE.cari = null; QE.d = null; QE.gor = qe; if (qe) { TK.cari = null; TK.yaz = null; } tkCiz(); if (qe && S.giris) qeYenile(true); window.scrollTo(0, 0); document.querySelector('main').scrollTop = 0; }
+function tkTabSec(k) {                                                     // false / 'tsk' — Tapşırıqlar · true / 'qeyd' — Qeydlərim · 'cihaz' — Cihazlar (yalnız admin, 0.3.26)
+  if (QE.d) qeYaz(); QE.cari = null; QE.d = null; CI.cari = null;
+  QE.gor = k === true || k === 'qeyd'; CI.gor = k === 'cihaz';
+  if (QE.gor || CI.gor) { TK.cari = null; TK.yaz = null; }
+  tkCiz(); if (S.giris && QE.gor) qeYenile(true); if (S.giris && CI.gor) ciYenile(true, true);
+  window.scrollTo(0, 0); document.querySelector('main').scrollTop = 0;
+}
 function qeIskelet() {
   const v = $('#qeSeh'); if (v.dataset.qurulu) return; v.dataset.qurulu = '1';
   const yaz = el('input', {id: 'qeYaz', placeholder: 'Yeni qeyd yazın…', maxlength: 500, autocomplete: 'off', enterkeyhint: 'done'});
@@ -3146,11 +3158,225 @@ async function qeMsgSil(eid) {
     qeBirlesdir({q: r.q || [], e: r.e, f: r.f}, false); qeSaxla(); if (QE.d) QE.d.sig = ''; tkCiz();
   } catch (e) { toast(e.message, 4); }
 }
+// ---------------------------------------------------------------- CİHAZLAR (0.3.26 · mərkəz sql/043 `api_cihaz_*` · YALNIZ ADMİN)
+// «Kimlərdə kompüter / notebook / rasiya / monitor / alət var» reyestri: cihaz kartı (növ, ad, inventar №, seriya №, vəziyyət), «Kimdədir», təhvil ver / anbara qaytar / təmirə ver,
+// işdən çıxan işçinin bütün cihazları bir toxunuşla anbara, tarixçə (heç vaxt silinmir). Arxa planda yenilənmir — bölmə açılanda və hər əməldən sonra çəkilir. Mərkəzdə 043 yoxdursa / admin deyilsə «Cihazlar» tabı görünmür.
+const CI = {hazir: null, uid: null, c: {}, k: [], h: {}, gor: false, cari: null, yuk: false, yoxT: 0, oflayn: false, gorunus: 'kimde', tip: '', soz: ''};
+const CI_TIP = [['notebook', 'Notebook', '💻'], ['rasiya', 'Rasiya', '📻'], ['monitor', 'Monitor', '🖥'], ['pc', 'Kompüter (PC)', '🖳'], ['alet', 'Alət', '🔧']];
+const CI_TIPAD = Object.fromEntries(CI_TIP.map(x => [x[0], x[1]])), CI_IKON = Object.fromEntries(CI_TIP.map(x => [x[0], x[2]]));
+const CI_YER = {anbar: 'Anbardadır', isci: 'Kimdədir', temir: 'Təmirdədir', silinib: 'Siyahıdan çıxarılıb'};
+const CI_VEZ = {sag: 'Sağlam', qusurlu: 'Qüsurlu'};
+const CI_HR = {yarat: 'Qeydə alındı', ver: 'Təhvil verildi', qaytar: 'Anbara qaytarıldı', temir: 'Təmirə verildi', temirden: 'Təmirdən qayıtdı', vez: 'Vəziyyət dəyişdi', deyis: 'Məlumat düzəldildi', sil: 'Siyahıdan çıxarıldı'};
+const CI_HRI = {yarat: '＋', ver: '➜', qaytar: '↩', temir: '🛠', temirden: '✔', vez: '◐', deyis: '✎', sil: '✖'};
+const CI_SAHE = {tip: 'növ', ad: 'ad / model', inv: 'inventar №', seriya: 'seriya №', qeyd: 'qeyd'};
+const CI_GOR = [['kimde', 'Kimdə nə var'], ['anbar', 'Anbardadır'], ['temir', 'Təmirdədir'], ['hamisi', 'Hamısı']];
+const ciAdmin = () => tkMe().role === 'admin';
+const ciFold = x => norm(x);
+function ciSifirla() { CI.hazir = null; CI.c = {}; CI.k = []; CI.h = {}; CI.gor = false; CI.cari = null; CI.oflayn = false; CI.gorunus = 'kimde'; CI.tip = ''; CI.soz = ''; CI.uid = null; }
+function ciYukle(d) { if (d && d.uid) { CI.uid = d.uid; CI.hazir = d.hazir === true ? true : null; CI.c = Object.fromEntries((d.c || []).map(x => [x.id, x])); CI.k = d.k || []; } }
+let ciSaxT = 0;
+function ciSaxla() { clearTimeout(ciSaxT); ciSaxT = setTimeout(() => KV.set('cihaz', {uid: CI.uid, hazir: CI.hazir === true, c: Object.values(CI.c), k: CI.k}), 400); }
+function ciSayYenile() {
+  const n = {}; for (const c of Object.values(CI.c)) if (c.yer === 'isci') n[ciFold(c.sahib)] = (n[ciFold(c.sahib)] || 0) + 1;
+  for (const x of CI.k) x.n = n[ciFold(x.ad)] || 0;
+}
+function ciTetbiq(r) {                                                     // api_cihaz_pull → tam əvəz
+  CI.c = Object.fromEntries((r.c || []).filter(x => x.yer !== 'silinib').map(x => [x.id, x])); CI.k = (r.k || []).map(x => Object.assign({}, x)); CI.hazir = true;
+  for (const k of Object.keys(CI.h)) if (!CI.c[k]) delete CI.h[k];
+  ciSayYenile();
+}
+function ciEmrTetbiq(r) {                                                  // api_cihaz_emel cavabı: dəyişən cihazlar + yeni hərəkətlər
+  for (const x of r.c || []) { if (x.yer === 'silinib') { delete CI.c[x.id]; delete CI.h[x.id]; } else CI.c[x.id] = x; }
+  for (const h of r.h || []) {
+    if (CI.h[h.c] && !CI.h[h.c].some(z => z.id === h.id)) CI.h[h.c].push(h);
+    if (h.kime && !CI.k.some(z => ciFold(z.ad) === ciFold(h.kime))) CI.k.push({ad: h.kime, n: 0});
+  }
+  ciSayYenile(); ciSaxla();
+}
+async function ciYenile(sakit, zorla) {
+  if (!S.giris || !ciAdmin() || CI.yuk) return;
+  if (CI.hazir === true && !zorla) return;                                 // arxa planda yox — açanda / əməldən sonra / «↻»
+  if (CI.hazir === false && !zorla && Date.now() - CI.yoxT < TK_KOHNE_GOZLE) return;
+  const me = tkMe(); if (CI.uid !== me.id) { ciSifirla(); CI.uid = me.id; }
+  CI.yuk = true;
+  try { ciTetbiq(await api('api_cihaz_pull', tok())); CI.oflayn = false; ciSaxla(); tkCiz(); }
+  catch (e) {
+    if (e.kod === 'KOHNE' || e.kod === 'RIGHT') { CI.hazir = false; CI.yoxT = Date.now(); CI.gor = false; tkCiz(); }
+    else if (e.kod === 'AUTH') { if (!sakit) girisForm('Sessiya bitib — yenidən daxil olun.'); }
+    else { if (e.kod === 'OFFLINE') CI.oflayn = true; if (!sakit) toast(e.message, 4); }
+  } finally { CI.yuk = false; }
+}
+async function ciEmr(p) {
+  if (navigator.onLine === false) throw new ApiXeta('OFFLINE', 'İnternet yoxdur — cihaz əməlləri internet olanda edilir.');
+  const r = await api('api_cihaz_emel', tok(), p);
+  ciEmrTetbiq(r); tkCiz(); return r;
+}
+const ciAdlar = () => CI.k.slice().sort((a, b) => (b.n ? 1 : 0) - (a.n ? 1 : 0) || String(a.ad).localeCompare(String(b.ad), 'az')).map(x => x.ad);
+const ciNomre = c => [c.inv ? 'İnv № ' + c.inv : '', c.seriya ? 'Seriya № ' + c.seriya : ''].filter(Boolean).join(' · ');
+const ciYerYazi = c => c.yer === 'isci' ? `Kimdədir: ${c.sahib}` + (c.st ? ` (${qeTarixAd(c.st)}-dən)` : '') : CI_YER[c.yer] || c.yer;
+function ciSiyahi() {
+  const ws = ciFold(CI.soz).split(' ').filter(Boolean);
+  return Object.values(CI.c).filter(c => {
+    if (CI.gorunus === 'anbar' && c.yer !== 'anbar') return false; if (CI.gorunus === 'temir' && c.yer !== 'temir') return false; if (CI.gorunus === 'kimde' && c.yer !== 'isci') return false;
+    if (CI.tip && c.tip !== CI.tip) return false;
+    if (!ws.length) return true;
+    const hay = ciFold([c.ad, c.inv, c.seriya, c.sahib, c.qeyd, CI_TIPAD[c.tip], CI_YER[c.yer]].filter(Boolean).join(' '));
+    return ws.every(w => hay.includes(w));
+  }).sort((a, b) => ciFold(a.ad).localeCompare(ciFold(b.ad)) || a.id - b.id);
+}
+function ciSay() { const d = {hamisi: 0, anbar: 0, isci: 0, temir: 0}; for (const c of Object.values(CI.c)) { d.hamisi++; d[c.yer]++; } return d; }
+// ---- siyahı
+function ciIskelet() {
+  const v = $('#ciSeh'); if (v.dataset.qurulu) return; v.dataset.qurulu = '1'; v.classList.add('cih');
+  const ax = el('input', {id: 'ciAxtar', type: 'search', placeholder: 'Axtar: ad, inv №, seriya №, kimdə…', autocomplete: 'off', enterkeyhint: 'search'}); ax.addEventListener('input', () => { CI.soz = ax.value; ciListeCiz(); });
+  const tip = el('select', {id: 'ciTip', 'aria-label': 'Növ'}, el('option', {value: '', text: 'Bütün növlər'}), ...CI_TIP.map(([k, a, i]) => el('option', {value: k, text: i + ' ' + a}))); tip.addEventListener('change', () => { CI.tip = tip.value; ciListeCiz(); });
+  v.replaceChildren(
+    el('div', {class: 'basliq'}, el('h3', {text: 'Cihazlar'}), el('button', {class: 'b esas', type: 'button', id: 'ciYeni', text: '+ Yeni cihaz', onclick: () => ciYeniForm()})),
+    el('div', {id: 'ciCh', class: 'row filt'}), tip, ax,
+    el('div', {class: 'row'}, el('button', {class: 'b', type: 'button', id: 'ciIsden', text: '👤 İşdən çıxan işçi…', onclick: ciHamisi}), el('button', {class: 'b', type: 'button', id: 'ciYenile', text: '↻ Yenilə', onclick: () => ciYenile(false, true)})),
+    el('div', {id: 'ciBos', class: 'qeyd'}), el('div', {id: 'ciSiy'}));
+}
+function ciKart(c) {
+  const ms = [];
+  const nm = ciNomre(c); if (nm) ms.push(el('span', {text: nm}));
+  ms.push(el('span', {class: 'cik' + (c.yer === 'temir' ? ' tem' : ''), text: c.yer === 'isci' ? '👤 ' + c.sahib : CI_YER[c.yer]}));
+  if (c.vez === 'qusurlu') ms.push(el('span', {class: 'cik qus', text: 'Qüsurlu'}));
+  return el('button', {class: 'tkc', type: 'button', 'data-cid': c.id, onclick: () => ciAc(c.id)}, el('div', {class: 't', text: `${CI_IKON[c.tip] || '•'} ${c.ad}`}), el('div', {class: 'm'}, ms));
+}
+function ciListeCiz() {
+  const sy = ciSay(), rows = ciSiyahi();
+  $('#ciCh').replaceChildren(...CI_GOR.map(([k, a]) => el('button', {class: 'b' + (CI.gorunus === k ? ' sec' : ''), type: 'button', 'data-gor': k, text: `${a} (${k === 'kimde' ? sy.isci : k === 'hamisi' ? sy.hamisi : sy[k]})`, onclick: () => { CI.gorunus = k; ciListeCiz(); }})));
+  $('#ciTip').value = CI.tip;
+  $('#ciBos').textContent = rows.length ? '' : (!sy.hamisi ? 'Hələ cihaz yoxdur. «+ Yeni cihaz» ilə qeydə alın.' : 'Heç nə tapılmadı.') + (CI.oflayn ? ' (internet yoxdur — son yüklənən siyahı)' : '');
+  const o = [];
+  if (CI.gorunus === 'kimde') {                                           // «Kimdə nə var»: adamlar əlifba ilə, hər birinin cihazları
+    const qr = new Map(); for (const c of rows) { const a = ciFold(c.sahib); if (!qr.has(a)) qr.set(a, [c.sahib, []]); qr.get(a)[1].push(c); }
+    for (const [ad, cs] of [...qr.values()].sort((a, b) => ciFold(a[0]).localeCompare(ciFold(b[0])))) o.push(el('div', {class: 'qegr', text: `${ad} (${cs.length})`}), ...cs.map(ciKart));
+  } else o.push(...rows.map(ciKart));
+  $('#ciSiy').replaceChildren(...o);
+}
+function ciCiz() { ciIskelet(); ciListeCiz(); }
+// ---- cihazın səhifəsi
+async function ciAc(id) {
+  CI.cari = id; tkCiz(); window.scrollTo(0, 0); document.querySelector('main').scrollTop = 0;
+  try { const r = await api('api_cihaz_detay', tok(), id); if (r && r.c) { if (r.c.yer === 'silinib') delete CI.c[r.c.id]; else CI.c[r.c.id] = r.c; CI.h[id] = r.h || []; } CI.oflayn = false; }
+  catch (e) { if (e.kod === 'OFFLINE') CI.oflayn = true; else toast(e.message, 4); }
+  if (CI.cari === id) tkCiz();
+}
+function ciGeri() { CI.cari = null; tkCiz(); window.scrollTo(0, 0); document.querySelector('main').scrollTop = 0; }
+function ciHrYazi(h) {
+  const ad = CI_HR[h.k] || h.k || '';
+  if (h.k === 'ver') return `${ad}: ${h.kimden || 'Anbar'} → ${h.kime}`;
+  if (h.k === 'qaytar') return `${ad}: ${h.kimden || '?'} → Anbar`;
+  if (h.k === 'sil' && h.kimden) return `${ad} (üzərində idi: ${h.kimden})`;
+  if (h.k === 'deyis') { const sh = ((h.data || {}).sahe || []).map(x => CI_SAHE[x] || x); if (sh.length) return `${ad}: ${sh.join(', ')}`; }
+  return ad;
+}
+function ciDetalCiz() {
+  const c = CI.c[CI.cari], v = $('#ciDetal'); if (!c) { CI.cari = null; return tkCiz(); }
+  const h = (CI.h[c.id] || []).slice().sort((a, b) => b.id - a.id), dm = (emr, yazi, f) => el('button', {class: 'b' + (emr === 'ver' || emr === 'temirden' ? ' esas' : ''), type: 'button', 'data-ci': emr, text: yazi, onclick: f});
+  const d = [];
+  if (c.yer === 'anbar') d.push(dm('ver', '➜ Təhvil ver…', () => ciHrkForm('ver', c)), dm('temir', '🛠 Təmirə ver…', () => ciHrkForm('temir', c)));
+  if (c.yer === 'isci') d.push(dm('qaytar', '↩ Anbara qaytar…', () => ciHrkForm('qaytar', c)), dm('ver', '➜ Başqasına ver…', () => ciHrkForm('ver', c)));
+  if (c.yer === 'temir') d.push(dm('temirden', '✔ Təmirdən qayıtdı…', () => ciHrkForm('temirden', c)));
+  d.push(dm('vez', '◐ Vəziyyət…', () => ciHrkForm('vez', c)), dm('deyis', '✎ Düzəlt…', () => ciYeniForm(c)), dm('sil', '🗑 Siyahıdan çıxar…', () => ciHrkForm('sil', c)));
+  v.replaceChildren(el('div', {class: 'qetop'}, el('button', {class: 'lnk', type: 'button', id: 'ciDGeri', text: '‹ Siyahı', onclick: ciGeri})),
+    el('div', {class: 'kart'}, el('div', {class: 'ad', id: 'ciDAd', text: `${CI_IKON[c.tip] || '•'} ${c.ad}`}),
+      el('div', {class: 'alt', text: `${CI_TIPAD[c.tip] || c.tip}` + (ciNomre(c) ? ' · ' + ciNomre(c) : '')}),
+      el('div', {class: 'm', style: 'margin-top:8px'}, el('span', {class: 'cik' + (c.yer === 'temir' ? ' tem' : ''), id: 'ciDYer', text: ciYerYazi(c)}), ' ', el('span', {class: 'cik' + (c.vez === 'qusurlu' ? ' qus' : ''), text: CI_VEZ[c.vez] || c.vez})),
+      c.qeyd ? el('div', {class: 'tkn', text: c.qeyd}) : null),
+    el('div', {class: 'row filt', id: 'ciDEmr'}, d),
+    el('div', {class: 'qeb2', text: 'Tarixçə'}),
+    el('div', {id: 'ciDHr'}, ...(h.length ? h.map(x => el('div', {class: 'cihr'}, el('div', {text: `${CI_HRI[x.k] || '•'} ${ciHrYazi(x)}`}),
+        el('small', {text: [tarixAz(x.d), x.by, ['ver', 'qaytar', 'temir', 'temirden', 'vez'].includes(x.k) && x.vez ? CI_VEZ[x.vez] : ''].filter(Boolean).join(' · ')}), x.qeyd ? el('div', {class: 'alt', text: x.qeyd}) : null))
+      : [el('div', {class: 'qeyd', text: CI.oflayn ? 'Tarixçə üçün internet lazımdır.' : 'Yüklənir…'})])));
+}
+// ---- formlar (Promise ilə: cavab = {…} və ya null)
+function ciTarixInp() { const i = el('input', {id: 'ciFTarix', type: 'date', 'aria-label': 'Tarix', max: qeGun(qeBugun(), 1)}); i.value = qeBugun(); return i; }
+function ciVezSec(ilkin) {
+  let vez = ilkin || ''; const yer = el('div', {class: 'cvez', id: 'ciFVez'});
+  const ciz = () => yer.replaceChildren(...['sag', 'qusurlu'].map(k => el('button', {class: 'b' + (vez === k ? ' sec' : ''), type: 'button', 'data-vez': k, text: CI_VEZ[k], onclick: () => { vez = vez === k && !ilkin ? '' : k; ciz(); }})));
+  ciz(); return {node: yer, al: () => vez};
+}
+function ciHrkForm(rejim, c) {                                              // ver | qaytar | temir | temirden | vez | sil
+  const bas = {ver: c.yer === 'isci' ? '➜ Başqasına ver' : '➜ Təhvil ver', qaytar: '↩ Anbara qaytar', temir: '🛠 Təmirə ver', temirden: '✔ Təmirdən qayıtdı', vez: '◐ Vəziyyət', sil: '🗑 Siyahıdan çıxar'}[rejim];
+  const kim = el('input', {id: 'ciFKime', maxlength: 80, placeholder: 'Kimə? (ad, soyad)', autocomplete: 'off'}), kimL = yazdiqcaSiyahi(kim, ciAdlar, 6);
+  const tarix = ciTarixInp(), vez = ciVezSec(rejim === 'temirden' ? 'sag' : rejim === 'vez' ? c.vez : c.vez), qeyd = el('textarea', {id: 'ciFQeyd', rows: 2, maxlength: 500, placeholder: 'Qeyd (istəyə bağlı)'}), xeta = el('div', {class: 'xeta', id: 'ciFXeta'});
+  const vezGoster = ['ver', 'qaytar', 'temirden', 'vez'].includes(rejim), tarixGoster = rejim !== 'vez';
+  return new Promise(res => {
+    const bagla = () => { o.remove(); res(null); };
+    const ok = el('button', {class: 'b esas' + (rejim === 'sil' ? ' tehluke' : ''), type: 'button', id: 'ciFOk', text: rejim === 'sil' ? 'Çıxar' : 'Təsdiq et', onclick: async () => {
+      xeta.textContent = '';
+      const p = {emr: rejim, id: c.id, qeyd: qeyd.value.trim()};
+      if (rejim === 'ver') { const k = kim.value.trim().replace(/\s+/g, ' '); if (k.length < 2) { xeta.textContent = 'Cihazın kimə verildiyini yazın (ən azı 2 simvol).'; return; } if (k.length > 80) { xeta.textContent = 'Ad çox uzundur (ən çox 80 simvol).'; return; } p.kime = k; }
+      if (tarixGoster) { const t = tarix.value; if (!t || t < '2000-01-01') { xeta.textContent = 'Tarixi seçin.'; return; } if (t > qeGun(qeBugun(), 1)) { xeta.textContent = 'Tarix gələcəkdə ola bilməz.'; return; } p.tarix = t; }
+      if (vezGoster) { const v = vez.al(); if (rejim === 'vez' && !v) { xeta.textContent = 'Vəziyyəti seçin (sağlam / qüsurlu).'; return; } if (v) p.vez = v; }
+      ok.disabled = true;
+      try { await ciEmr(p); o.remove(); res(p); } catch (e) { xeta.textContent = e.message; } finally { ok.disabled = false; }
+    }});
+    const o = el('div', {class: 'sorgu', id: 'ciForm'}, el('div', {style: 'max-height:90vh;overflow:auto'}, el('div', {class: 'ad', text: bas}), el('div', {class: 'alt', text: `${CI_IKON[c.tip] || ''} ${c.ad}` + (c.yer === 'isci' ? ` · ${c.sahib}-dədir` : '')}),
+      rejim === 'ver' ? el('div', {class: 'sahe'}, 'Kimə?', kim, kimL) : null,
+      tarixGoster ? el('div', {class: 'sahe'}, 'Tarix', tarix) : null,
+      vezGoster ? el('div', {class: 'sahe'}, 'Vəziyyət' + (rejim === 'vez' ? '' : ' (istəyə bağlı)'), vez.node) : null,
+      rejim === 'temir' ? el('div', {class: 'qeyd', text: 'Cihaz «qüsurlu» olaraq təmirə yazılır.'}) : null,
+      rejim === 'sil' ? el('div', {class: 'qeyd', text: 'Cihaz siyahıdan çıxır; tarixçəsi mərkəzdə qalır.'}) : null,
+      el('label', {class: 'sahe'}, 'Qeyd', qeyd), xeta, el('div', {class: 'row'}, el('button', {class: 'b', type: 'button', id: 'ciFLeg', text: 'Ləğv', onclick: bagla}), ok)));
+    document.body.append(o); if (rejim === 'ver') setTimeout(() => kim.focus(), 60);
+  });
+}
+function ciYeniForm(c) {                                                    // c verilibsə — düzəliş (yalnız dəyişənlər göndərilir)
+  const yeni = !c, tip = el('select', {id: 'ciFTip', 'aria-label': 'Növ'}, ...CI_TIP.map(([k, a, i]) => el('option', {value: k, text: i + ' ' + a, selected: c ? c.tip === k : k === 'notebook'})));
+  const ad = el('input', {id: 'ciFAd', maxlength: 120, placeholder: 'Ad / model (məs. Dell Latitude 5420)', autocomplete: 'off'}), inv = el('input', {id: 'ciFInv', maxlength: 40, placeholder: 'İnventar №', autocomplete: 'off'}), seriya = el('input', {id: 'ciFSeriya', maxlength: 60, placeholder: 'Seriya №', autocomplete: 'off'});
+  const qeyd = el('textarea', {id: 'ciFQeyd', rows: 2, maxlength: 500, placeholder: 'Qeyd (istəyə bağlı)'}), kime = el('input', {id: 'ciFKime', maxlength: 80, placeholder: 'Kimdədir? (boşdursa — anbarda)', autocomplete: 'off'}), xeta = el('div', {class: 'xeta', id: 'ciFXeta'});
+  const tarix = ciTarixInp(), kimlik = yeniUuid();
+  if (c) { ad.value = c.ad || ''; inv.value = c.inv || ''; seriya.value = c.seriya || ''; qeyd.value = c.qeyd || ''; }
+  return new Promise(res => {
+    const bagla = () => { o.remove(); res(null); };
+    const ok = el('button', {class: 'b esas', type: 'button', id: 'ciFOk', text: 'Yadda saxla', onclick: async () => {
+      xeta.textContent = ''; const a = ad.value.trim();
+      if (!a) { xeta.textContent = 'Cihazın adını / modelini yazın.'; return; }
+      const iv = inv.value.trim(), dup = iv && Object.values(CI.c).find(x => x.inv && ciFold(x.inv) === ciFold(iv) && (!c || x.id !== c.id));
+      if (dup) { xeta.textContent = 'Bu inventar nömrəsi artıq başqa cihazdadır: ' + dup.ad; return; }
+      let p;
+      if (yeni) {
+        p = {emr: 'elave', tip: tip.value, ad: a, inv: iv, seriya: seriya.value.trim(), qeyd: qeyd.value.trim(), kimlik};
+        const k = kime.value.trim().replace(/\s+/g, ' '); if (k) { if (k.length < 2) { xeta.textContent = 'Ad ən azı 2 simvol olmalıdır.'; return; } p.kime = k; p.tarix = tarix.value; if (!tarix.value || tarix.value > qeGun(qeBugun(), 1)) { xeta.textContent = 'Tarix səhvdir.'; return; } }
+      } else {
+        p = {emr: 'deyis', id: c.id}; if (tip.value !== c.tip) p.tip = tip.value; if (a !== c.ad) p.ad = a; if (iv !== (c.inv || '')) p.inv = iv; if (seriya.value.trim() !== (c.seriya || '')) p.seriya = seriya.value.trim(); if (qeyd.value.trim() !== (c.qeyd || '')) p.qeyd = qeyd.value.trim();
+        if (Object.keys(p).length === 2) { o.remove(); res(null); return; }
+      }
+      ok.disabled = true;
+      try { const r = await ciEmr(p); o.remove(); res(r); if (yeni && r.c && r.c[0]) { CI.gorunus = r.c[0].yer === 'isci' ? 'kimde' : 'anbar'; tkCiz(); } } catch (e) { xeta.textContent = e.message; } finally { ok.disabled = false; }
+    }});
+    const o = el('div', {class: 'sorgu', id: 'ciForm'}, el('div', {style: 'max-height:90vh;overflow:auto'}, el('div', {class: 'ad', text: yeni ? '＋ Yeni cihaz' : '✎ Cihazı düzəlt'}),
+      el('div', {class: 'sahe'}, 'Növ', tip), el('div', {class: 'sahe'}, 'Ad / model', ad), el('div', {class: 'sahe'}, 'İnventar №', inv), el('div', {class: 'sahe'}, 'Seriya №', seriya),
+      yeni ? el('div', {class: 'sahe'}, 'Kimdədir? (istəyə bağlı)', kime, yazdiqcaSiyahi(kime, ciAdlar, 6)) : null, yeni ? el('div', {class: 'sahe'}, 'Təhvil tarixi (kimdədirsə)', tarix) : null,
+      el('label', {class: 'sahe'}, 'Qeyd', qeyd), xeta, el('div', {class: 'row'}, el('button', {class: 'b', type: 'button', id: 'ciFLeg', text: 'Ləğv', onclick: bagla}), ok)));
+    document.body.append(o); setTimeout(() => ad.focus(), 60);
+  });
+}
+function ciHamisi() {                                                       // işdən çıxan işçi: üzərindəki bütün cihazlar anbara
+  const adlar = CI.k.filter(x => x.n > 0).sort((a, b) => String(a.ad).localeCompare(String(b.ad), 'az'));
+  if (!adlar.length) { toast('Heç kimin üzərində cihaz yoxdur', 3); return Promise.resolve(null); }
+  const sec = el('select', {id: 'ciFKim', 'aria-label': 'İşçi'}, ...adlar.map(x => el('option', {value: x.ad, text: `${x.ad} (${x.n} cihaz)`}))), tarix = ciTarixInp(), qeyd = el('textarea', {id: 'ciFQeyd', rows: 2, maxlength: 500, placeholder: 'Qeyd (istəyə bağlı, məs. işdən çıxdı)'}), xeta = el('div', {class: 'xeta', id: 'ciFXeta'});
+  return new Promise(res => {
+    const bagla = () => { o.remove(); res(null); };
+    const ok = el('button', {class: 'b esas', type: 'button', id: 'ciFOk', text: 'Hamısını anbara qaytar', onclick: async () => {
+      xeta.textContent = ''; const t = tarix.value; if (!t || t > qeGun(qeBugun(), 1)) { xeta.textContent = 'Tarix səhvdir.'; return; }
+      ok.disabled = true;
+      try { const r = await ciEmr({emr: 'qaytar_hamisi', kim: sec.value, tarix: t, qeyd: qeyd.value.trim()}); o.remove(); toast(`${(r.c || []).length} cihaz anbara qayıtdı`, 3); res(r); } catch (e) { xeta.textContent = e.message; } finally { ok.disabled = false; }
+    }});
+    const o = el('div', {class: 'sorgu', id: 'ciForm'}, el('div', {style: 'max-height:90vh;overflow:auto'}, el('div', {class: 'ad', text: '👤 İşdən çıxan işçi'}), el('div', {class: 'qeyd', text: 'Üzərindəki bütün cihazlar bir toxunuşla anbara qayıdır (hər biri tarixçəyə yazılır).'}),
+      el('div', {class: 'sahe'}, 'İşçi', sec), el('div', {class: 'sahe'}, 'Tarix', tarix), el('label', {class: 'sahe'}, 'Qeyd', qeyd), xeta, el('div', {class: 'row'}, el('button', {class: 'b', type: 'button', id: 'ciFLeg', text: 'Ləğv', onclick: bagla}), ok)));
+    document.body.append(o);
+  });
+}
+
 document.addEventListener('visibilitychange', () => { if (document.hidden && QE.d) qeYaz(); });      // ekran söndü / başqa proqrama keçdi — yazılan itməsin
 window.addEventListener('pagehide', () => { if (QE.d) qeYaz(); });
 
 setInterval(() => {                                                        // «Tapşırıq» səhifəsi açıqdırsa: 15 san-dən bir yeni məlumat (qalan vaxt sayğacı da dəqiqədə bir yenilənir)
-  if (!document.hidden && S.giris && navigator.onLine !== false && document.querySelector('.v.sec').id === 'v-tapsiriq') { tkYenile(true); qeYenile(true); }
+  if (!document.hidden && S.giris && navigator.onLine !== false && document.querySelector('.v.sec').id === 'v-tapsiriq') { tkYenile(true); qeYenile(true); ciYenile(true, CI.gor); }
 }, 15000);
 
 // ---------------------------------------------------------------- ÜMUMİ ÇAT (0.3.23 · mərkəz sql/040 · 09.12 istifadəçi: «ümumi çat — hamı ilə və şəxsi söhbətlər, telefonda da»)
