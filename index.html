@@ -129,6 +129,9 @@ textarea { min-height: 70px; resize: vertical; }
 #qeDYaz { position: static; padding-bottom: 6px; }                                         /* qeyd səhifəsi uzun formdur — yapışqan yazı xanası ekranın dörddə birini örtürdü */
 #qeDAd { font-weight: 650; font-size: 18px; } #qeDCat { padding-bottom: 6px; } #qeDCat .tkm .lnk { display: block; margin-top: 4px; font-size: 12px; color: var(--boz); }
 .qek[data-rg] { border-left-width: 5px; }
+.qezn { display: flex; gap: 4px; flex-wrap: wrap; margin: 8px 0 4px; } .qezn span { font-size: 12px; padding: 3px 9px; border-radius: 10px; background: var(--xett); color: var(--boz); } .qezn span.on { background: var(--y); color: #fff; font-weight: 600; } .qezn span.gz { background: var(--sari); color: #fff; font-weight: 600; } .qezn span.bit { background: #1f8a4c; color: #fff; font-weight: 600; }
+.qest { color: var(--y); font-weight: 600; } .qest.gozle { color: var(--sari); } .qest.bitdi { color: var(--boz); } .qesb { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; } .qesb .b { text-align: left; }
+.qegz { background: var(--xett); border-radius: 10px; padding: 8px 10px; margin: 6px 0; overflow-wrap: anywhere; }
 /* çat (0.3.23) */
 nav.sx button { font-size: 11px; letter-spacing: -.2px; } nav.sx i { right: 0; }
 .chk .t { display: flex; gap: 8px; align-items: center; justify-content: space-between; } .chk .m { flex-wrap: nowrap; justify-content: space-between; } .chk .chon { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
@@ -2489,7 +2492,7 @@ async function tkYeniForm(ilk) {                                           // 0.
 // ---------------------------------------------------------------- QEYDLƏRİM (0.3.24 · mərkəz sql/041 · 09.12 istifadəçi: «özümə qeydiyyat — adı Qeydlərim»)
 // Şəxsi yüngül siyahı «Tapşırıqlar» bölməsinin içində: bir sətir yaz → Enter; istəyə görə tarix və ☆ vacib. «Görüləcəklər» (Gecikib / Bu gün / Tezliklə / Tarixsiz)
 // və «Görülənlər» (heç vaxt silinmir, geri qaytarıla bilir). Qeyd YALNIZ sahibinə görünür (admin də başqasınınkını görmür). Mərkəzdə 041 yoxdursa bölmə görünmür.
-const QE = {hazir: null, uid: null, rev: 0, q: {}, e: {}, f: {}, p: false, th: {}, ix: null, cari: null, d: null, oflayn: false, qov: '', yuk: false, yoxT: 0, gor: false, tab: 'aciq', soz: '', bitSay: 30, yaz: {tarix: '', vacib: false, kim: null, sig: ''}};
+const QE = {hazir: null, uid: null, rev: 0, q: {}, e: {}, f: {}, p: false, s43: false, th: {}, ix: null, cari: null, d: null, oflayn: false, qov: '', yuk: false, yoxT: 0, gor: false, tab: 'aciq', soz: '', bitSay: 30, yaz: {tarix: '', vacib: false, kim: null, sig: ''}};
 const QE_QRUP = [['gecikib', 'Gecikib'], ['bugun', 'Bu gün'], ['tezlikle', 'Tezliklə'], ['tarixsiz', 'Tarixsiz']];
 const QE_AY = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avq', 'sen', 'okt', 'noy', 'dek'];
 const qeBugun = () => tkIso(tkIndi()).slice(0, 10);                         // mərkəzin saatı ilə (telefonun saatı yanlış olsa da düz)
@@ -2524,15 +2527,15 @@ const qeHad = id => qeIx().ev.get(id) || [];
 function qeSay(id) { const ms = qeHad(id); let f = 0; for (const e of ms) f += (qeIx().fy.get(e.id) || []).length; return [ms.filter(e => e.k === 'msg').length, f]; }
 const qeTamDeyil = q => { const [m, f] = qeSay(q.id); return m < (q.ne || 0) || f < (q.nf || 0); };        // surətdə çatın / faylların hamısı yoxdur (köhnə bağlanmış qeyd) → mərkəzdən gətirilir
 
-function qeSifirla() { QE.hazir = null; QE.rev = 0; QE.q = {}; QE.e = {}; QE.f = {}; QE.p = false; QE.th = {}; QE.ix = null; QE.cari = null; QE.d = null; QE.oflayn = false; QE.qov = ''; QE.gor = false; QE.tab = 'aciq'; QE.soz = ''; QE.bitSay = 30; QE.yaz = {tarix: '', vacib: false, kim: null, sig: ''}; }
+function qeSifirla() { QE.hazir = null; QE.rev = 0; QE.q = {}; QE.e = {}; QE.f = {}; QE.p = false; QE.s43 = false; QE.th = {}; QE.ix = null; QE.cari = null; QE.d = null; QE.oflayn = false; QE.qov = ''; QE.gor = false; QE.tab = 'aciq'; QE.soz = ''; QE.bitSay = 30; QE.yaz = {tarix: '', vacib: false, kim: null, sig: ''}; }
 function qeYukle(d) {
   if (!d) return;
   QE.hazir = d.hazir === true ? true : null; QE.uid = d.uid || null; QE.rev = d.rev || 0;
   QE.q = Object.fromEntries((d.q || []).map(x => [x.id, x]));
-  QE.e = Object.fromEntries((d.e || []).map(x => [x.id, x])); QE.f = Object.fromEntries((d.f || []).map(x => [x.id, x])); QE.p = d.p === true; QE.ix = null;
+  QE.e = Object.fromEntries((d.e || []).map(x => [x.id, x])); QE.f = Object.fromEntries((d.f || []).map(x => [x.id, x])); QE.p = d.p === true; QE.s43 = d.s43 === true; QE.ix = null;
 }
 let qeSaxT = 0;
-function qeSaxla() { clearTimeout(qeSaxT); qeSaxT = setTimeout(() => KV.set('qeyd', {hazir: QE.hazir === true, uid: QE.uid, rev: QE.rev, q: Object.values(QE.q), e: Object.values(QE.e), f: Object.values(QE.f), p: QE.p}), 400); }
+function qeSaxla() { clearTimeout(qeSaxT); qeSaxT = setTimeout(() => KV.set('qeyd', {hazir: QE.hazir === true, uid: QE.uid, rev: QE.rev, q: Object.values(QE.q), e: Object.values(QE.e), f: Object.values(QE.f), p: QE.p, s43: QE.s43}), 400); }
 function qeBirlesdir(r, ilk) {                                             // → dəyişiklik oldumu
   let dey = !!ilk;
   if (ilk) { QE.q = {}; QE.e = {}; QE.f = {}; }
@@ -2541,6 +2544,7 @@ function qeBirlesdir(r, ilk) {                                             // �
     if (JSON.stringify(QE.q[x.id]) !== JSON.stringify(x)) dey = true;
     QE.q[x.id] = x;
   }
+  if ((r.q || []).some(x => x && 'st' in x)) QE.s43 = true;                // mərkəzdə 043 var (statuslar, ertələmə səbəbi) — cavabda `st` gəlib
   if (Array.isArray(r.e)) QE.p = true;                                     // mərkəzdə 042 var (çat, fayl, addımlar …); köhnə mərkəz «e» göndərmir
   for (const x of r.e || []) {
     if (x.s) { if (QE.e[x.id]) dey = true; delete QE.e[x.id]; continue; }  // silinmiş mesaj
@@ -2585,11 +2589,118 @@ async function qeYenile(sakit) {
     else if (!sakit) toast(e.message, 4);
   } finally { QE.yuk = false; }
 }
-async function qeEmr(p) {                                                  // əmr → mərkəz → yerli surət dərhal yenilənir
+async function qeEmr(p) {                                                  // əmr → mərkəz → yerli surət dərhal yenilənir (ERTƏLƏMƏ üçün səbəb burada soruşulur — bütün tarix yolları bu nöqtədən keçir)
   if (navigator.onLine === false) throw new ApiXeta('OFFLINE', 'İnternet yoxdur — qeyd əməlləri internet olanda göndərilir (yazdığınız mətn xanada qalır).');
+  if (p.emr === 'deyis' && 'tarix' in p && !('sebeb' in p) && QE.s43) {
+    const q = QE.q[p.id];
+    if (q && qeErteleMi(q, p.tarix || '')) {
+      const s = await qeSebebSor(q, p.tarix || '');
+      if (!s) throw new ApiXeta('IPTAL', 'Ertələmə ləğv edildi.');
+      p = Object.assign({}, p, {sebeb: s.sebeb, sebeb_txt: s.sebeb_txt});
+    }
+  }
   const r = await api('api_qeyd_emel', tok(), p);
   qeBirlesdir({q: r.q || [], e: r.e, f: r.f}, false); qeSaxla(); tkNav(); tkCiz();
   return r;
+}
+
+// ---- 0.3.26 (mərkəz sql/043): statuslar (Yeni → İşi aldım → İcradadır → Bitdi, «Gözləyirəm» ayrıca), ertələmə SƏBƏBİ məcburi, «necə bitdi» istəyə bağlı
+const QE_ST = {yeni: 'Yeni', aldi: 'İşi aldım', icra: 'İcradadır', gozle: 'Gözləyirəm', bitdi: 'Bitdi'};
+const QE_STI = {yeni: '○', aldi: '◐', icra: '▶', gozle: '⏳', bitdi: '✓'};
+const QE_SEBEB = [['gozle', '⏳ Kimisə / nəyisə gözləyirəm'], ['material', '📦 Material / sənəd yoxdur'], ['vaxt', '🕐 Vaxt olmadı'], ['basqa', '🔀 Başqa iş çıxdı'], ['qerar', '❓ Qərar gözlənilir'], ['oz', '✍ Öz yazım']];
+const qeSt = q => QE.s43 && QE_ST[q.st] ? q.st : (q.x ? 'bitdi' : 'yeni');          // mərkəz hesablayır; 042 mərkəzdə yalnız yeni / bitdi
+function qeErteleMi(q, yeni) {                                              // masaüstü / mərkəzlə eyni qayda: tarix var və sonraya keçir / silinir (əvvələ çəkmək və ilk dəfə tarix qoymaq ertələmə deyil)
+  if (!QE.s43 || !q || q.x || !q.d) return false;
+  return !yeni || yeni > q.d;
+}
+function qeEmrler(q) {                                                      // indiki statusa görə mümkün əməllər (masaüstü duymeler ilə eyni)
+  const st = qeSt(q);
+  if (st === 'bitdi') return q.tn ? [] : ['geri'];
+  if (!QE.s43) return ['bitdi'];
+  const r = {yeni: ['aldi', 'basla', 'gozle'], aldi: ['basla', 'gozle'], icra: ['gozle'], gozle: ['basla', 'gozle']}[st].slice();
+  if (q.d) r.push('ertele');
+  return r.concat('bitdi');
+}
+function qeEmrAd(emr, q) {
+  const st = q ? qeSt(q) : 'yeni';
+  if (emr === 'basla') return st === 'gozle' ? '▶ Davam edirəm' : '▶ Başladım';
+  if (emr === 'gozle') return st === 'gozle' ? '⏳ Gözləməni dəyiş…' : '⏳ Gözləyirəm…';
+  return {aldi: '🤝 İşi aldım', ertele: '📅 Ertələ…', bitdi: '✓ Bitirdim', geri: '↩ Geri qaytar'}[emr];
+}
+const qeErteleAd = n => n ? `${n} dəfə ertələnib` : '';
+function qeErteleYazi(d, txt) {                                             // «12 dek → 20 dek · Material yoxdur (cəmi 3 dəfə)»
+  d = d || {};
+  const lbl = (QE_SEBEB.find(x => x[0] === d.sebeb) || [])[1], ad = lbl ? lbl.replace(/^\S+\s/, '') : 'səbəb yazılmayıb';
+  const sb = txt ? (d.sebeb === 'oz' ? txt : `${ad}: ${txt}`) : ad;
+  return `${qeTarixAd(d.eski)} → ${d.yeni ? qeTarixAd(d.yeni) : 'tarix silindi'} · ${sb}` + (d.n ? ` (cəmi ${d.n} dəfə)` : '');
+}
+function qeOverlay(id, ...uz) {                                             // ortada pəncərə (sorus kimi) — hər cavab Promise ilə qaytarılır; bağlanmaqla «imtina» (null) olur
+  return new Promise(res => {
+    const bagla = v => { o.remove(); res(v); };
+    const o = el('div', {class: 'sorgu', id}, el('div', {style: 'max-height:90vh;overflow:auto'}, ...(uz.map(f => typeof f === 'function' ? f(bagla) : f))));
+    document.body.append(o);
+  });
+}
+function qeSebebSor(q, yeni) {                                              // ERTƏLƏMƏ səbəbi (məcburi). `yeni` verilməyibsə (undefined) — yeni tarix də burada seçilir. → {sebeb, sebeb_txt, tarix?} | null
+  const tarixSec = yeni === undefined; let kod = '', tarix = '';
+  const xeta = el('div', {class: 'xeta', id: 'qeSebebXeta'});
+  const txt = el('textarea', {id: 'qeSebebTxt', rows: 2, maxlength: 300, placeholder: 'Qısa izah («Öz yazım» üçün məcburi)'});
+  const duymeler = QE_SEBEB.map(([k, y]) => el('button', {class: 'b', type: 'button', 'data-sebeb': k, text: y, onclick: () => {
+    kod = k; xeta.textContent = ''; for (const b of duymeler) b.classList.toggle('sec', b.dataset.sebeb === k); if (k === 'oz') txt.focus();
+  }}));
+  const tInp = el('input', {id: 'qeSebebTarix', type: 'date', 'aria-label': 'Yeni tarix'}); tInp.addEventListener('change', () => { tarix = tInp.value || ''; xeta.textContent = ''; });
+  const baza = [qeBugun(), q.d || ''].sort().pop(), sec = n => el('button', {class: 'b', type: 'button', 'data-gun': n, text: n === 7 ? '+1 həftə' : '+' + n + ' gün', onclick: () => { tarix = qeGun(baza, n); tInp.value = tarix; xeta.textContent = ''; }});
+  const bas = `${qeTarixAd(q.d)} → ${tarixSec ? '?' : (yeni ? qeTarixAd(yeni) : 'tarix silinir')}`;
+  return qeOverlay('qeSebebSor', el('div', {class: 'ad', text: '📅 Niyə ertələnir?'}), el('div', {class: 'alt', text: q.t.slice(0, 80)}), el('div', {class: 'alt', id: 'qeSebebBas', text: bas}),
+    tarixSec ? el('div', {class: 'sahe'}, 'Yeni tarix', el('div', {class: 'row filt'}, sec(1), sec(3), sec(7)), tInp) : null,
+    el('div', {class: 'sahe'}, 'Səbəb (məcburi)', el('div', {class: 'qesb'}, duymeler), txt), xeta,
+    b => el('div', {class: 'row'}, el('button', {class: 'b', type: 'button', id: 'qeSebebLeg', text: 'Ləğv', onclick: () => b(null)}),
+      el('button', {class: 'b esas', type: 'button', id: 'qeSebebOk', text: 'Ertələ', onclick: () => {
+        if (tarixSec) { if (!tarix) { xeta.textContent = 'Yeni tarixi seçin.'; return; } if (tarix <= (q.d || '')) { xeta.textContent = 'Yeni tarix əvvəlkindən sonra olmalıdır.'; return; } }
+        if (!kod) { xeta.textContent = 'Ertələmə səbəbini seçin.'; return; }
+        const t = txt.value.trim(); if (kod === 'oz' && t.length < 3) { xeta.textContent = 'Səbəbi yazın (ən azı 3 simvol).'; return; }
+        b(Object.assign({sebeb: kod, sebeb_txt: t}, tarixSec ? {tarix} : {}));
+      }})));
+}
+function qeGozleSor(q) {                                                    // «Gözləyirəm»: kimi / nəyi (2–300) + istəyə görə «nə vaxt yoxlayım» → {txt, tarix?} | null  (ertələmə SAYILMIR)
+  const xeta = el('div', {class: 'xeta'}), txt = el('input', {id: 'qeGozleTxt', maxlength: 300, placeholder: 'Kimi / nəyi gözləyirəm?', autocomplete: 'off'}); txt.value = q.gz || '';
+  const tInp = el('input', {id: 'qeGozleTarix', type: 'date', 'aria-label': 'Nə vaxt yoxlayım'}); tInp.value = q.d || '';
+  setTimeout(() => txt.focus(), 60);
+  return qeOverlay('qeGozleSor', el('div', {class: 'ad', text: '⏳ Gözləyirəm'}), el('div', {class: 'alt', text: q.t.slice(0, 80)}),
+    el('div', {class: 'sahe'}, 'Kimi / nəyi?', txt), el('div', {class: 'sahe'}, 'Nə vaxt yoxlayım? (istəyə bağlı — qeydin tarixi bu günə keçir)', tInp), xeta,
+    b => el('div', {class: 'row'}, el('button', {class: 'b', type: 'button', text: 'Ləğv', onclick: () => b(null)}),
+      el('button', {class: 'b esas', type: 'button', id: 'qeGozleOk', text: 'Yadda saxla', onclick: () => {
+        const t = txt.value.trim(); if (t.length < 2) { xeta.textContent = 'Kimi / nəyi gözlədiyinizi yazın (ən azı 2 simvol).'; return; }
+        const r = {txt: t}; if (tInp.value && tInp.value !== (q.d || '')) r.tarix = tInp.value; b(r);
+      }})));
+}
+function qeBitirSor(q) {                                                    // «Bitirdim»: necə bitdi (istəyə bağlı) → {txt} | null
+  const txt = el('textarea', {id: 'qeBitirTxt', rows: 3, maxlength: 500, placeholder: 'Necə bitdi? (istəyə bağlı — tarixçədə qalır)'});
+  setTimeout(() => txt.focus(), 60);
+  return qeOverlay('qeBitirSor', el('div', {class: 'ad', text: '✓ Bitirdim'}), el('div', {class: 'alt', text: q.t.slice(0, 80)}), txt,
+    b => el('div', {class: 'row'}, el('button', {class: 'b', type: 'button', text: 'Ləğv', onclick: () => b(null)}),
+      el('button', {class: 'b esas', type: 'button', id: 'qeBitirOk', text: 'Bitirdim', onclick: () => b({txt: txt.value.trim()})})));
+}
+async function qeDurumEt(id, emr) {                                         // bir status əməli (siyahıdakı menyu və qeydin səhifəsi)
+  const d = QE.d && QE.d.id === id ? QE.d : null; if (d) await qeYaz(d);
+  const q = QE.q[id]; if (!q) return;
+  try {
+    if (emr === 'aldi' || emr === 'basla' || emr === 'geri') { await qeEmr({emr, id}); return; }
+    if (emr === 'gozle') { const s = await qeGozleSor(q); if (s) await qeEmr(Object.assign({emr: 'gozle', id}, s)); return; }
+    if (emr === 'ertele') { const s = await qeSebebSor(q); if (s) await qeEmr({emr: 'deyis', id, tarix: s.tarix, sebeb: s.sebeb, sebeb_txt: s.sebeb_txt}); return; }
+    if (emr === 'bitdi') {
+      const s = QE.s43 ? await qeBitirSor(q) : {txt: ''}; if (!s) return;
+      const tc0 = q.tc || 0;
+      await qeEmr({emr: 'bitdi', id, txt: s.txt});
+      const q2 = QE.q[id]; if (q2 && !q2.x && (q2.tc || 0) > tc0) toast('🔁 Təkrarlanan qeyd — növbəti tarix: ' + qeTarixAd(q2.d), 3.5);
+    }
+  } catch (e) { if (e.kod !== 'IPTAL') toast(e.message, 4); }
+}
+function qeDurumMenyu(id) {                                                 // siyahıda status işarəsinə toxunanda: əmrlər (qeydi bağlamır — «bitirdim» ayrıca sorulur)
+  const q = QE.q[id]; if (!q) return;
+  const dm = qeEmrler(q).map(e => el('div', {class: 'row'}, el('button', {class: 'b' + (e === 'bitdi' ? ' esas' : ''), type: 'button', 'data-emr': e, text: qeEmrAd(e, q), onclick: () => { pdBagla(); qeDurumEt(id, e); }})));
+  pdAc(el('div', null, el('div', {class: 'ad', text: (q.v ? '★ ' : '') + q.t}), el('div', {class: 'alt', id: 'qeMDurum', text: `${QE_STI[qeSt(q)]} ${QE_ST[qeSt(q)]}` + (q.gz && qeSt(q) === 'gozle' ? ' — ' + q.gz : '') + (q.et ? ' · ' + qeErteleAd(q.et) : '')}),
+    ...dm, el('div', {class: 'row'}, el('button', {class: 'b', type: 'button', id: 'qeMAc', text: 'Qeydi aç', onclick: () => { pdBagla(); qeSheet(id); }}), el('button', {class: 'b', type: 'button', text: 'Bağla', onclick: pdBagla}))));
 }
 
 // ---- ekran
@@ -2642,8 +2753,16 @@ function qeSetir(x) {
   if (x.nf) m.push(el('span', {text: '📎 ' + x.nf}));
   if ((x.bg || []).length) m.push(el('span', {text: '🔗 ' + x.bg.length}));
   if (x.tn) m.push(el('span', {class: 'nis', text: '➜ ' + x.tn}));
-  return el('div', {class: 'qek' + (biten ? ' bit' : ''), 'data-qid': x.id, 'data-rg': x.rg || null, style: x.rg && QE_RENG[x.rg] ? 'border-left-color:' + QE_RENG[x.rg] : null},
-    el('button', {class: 'qeok', type: 'button', 'data-qok': x.id, 'aria-label': biten ? 'Geri qaytar' : 'Görüldü', text: biten ? '↩' : '○', onclick: () => qeBitdi(x.id, !biten)}),
+  const st = qeSt(x);
+  if (QE.s43 && !biten) {                                                  // 0.3.26: status (qalıb işarəsi YOX — «bitirdim» ayrıca düymə ilə) · gözləmə · ertələmə sayı
+    if (st !== 'yeni') m.unshift(el('span', {class: 'qest ' + st, text: `${QE_STI[st]} ${QE_ST[st]}`}));
+    if (st === 'gozle' && x.gz) m.push(el('span', {text: '⏳ ' + (x.gz.length > 40 ? x.gz.slice(0, 40) + '…' : x.gz)}));
+    if (x.et) m.push(el('span', {class: 'qetar gecikib', text: '📅 ' + qeErteleAd(x.et)}));
+  }
+  const glif = QE.s43 && !biten ? QE_STI[st] : biten ? '↩' : '○';
+  return el('div', {class: 'qek' + (biten ? ' bit' : ''), 'data-qid': x.id, 'data-rg': x.rg || null, 'data-st': st, style: x.rg && QE_RENG[x.rg] ? 'border-left-color:' + QE_RENG[x.rg] : null},
+    el('button', {class: 'qeok', type: 'button', 'data-qok': x.id, 'aria-label': biten ? 'Geri qaytar' : QE.s43 ? 'Status: ' + QE_ST[st] : 'Görüldü', text: glif,
+      onclick: () => (biten || !QE.s43) ? qeBitdi(x.id, !biten) : qeDurumMenyu(x.id)}),
     el('button', {class: 'qetx', type: 'button', 'data-qac': x.id, onclick: () => qeSheet(x.id)}, el('div', {class: 't', text: (x.v ? '★ ' : '') + x.t}), m.length ? el('div', {class: 'm'}, m) : null));
 }
 function qeListeCiz() {
@@ -2784,12 +2903,12 @@ function qeYaz(d = QE.d) {
   const f = qeFark(q);
   if (!Object.keys(f).length) { d.dirty = false; d.tox.clear(); return Promise.resolve(); }
   if ('txt' in f && !f.txt) { d.dirty = false; d.tox.clear(); toast('Qeyd boş ola bilməz.', 3); d.r.ad.value = q.t || ''; return Promise.resolve(); }
-  const tox = new Set(d.tox); d.dirty = false; d.tox.clear();
+  const tox = new Set(d.tox), sb = 'tarix' in f ? d.sebeb : null; d.dirty = false; d.tox.clear(); if ('tarix' in f) d.sebeb = null;
   d.saxlanir = (async () => {
-    try { await qeEmr(Object.assign({emr: 'deyis', id: q.id}, f)); }
+    try { await qeEmr(Object.assign({emr: 'deyis', id: q.id}, f, sb || {})); }
     catch (e) {
-      toast(e.message, 4);
-      if (e.kod === 'OFFLINE') { for (const x of tox) d.tox.add(x); d.dirty = true; }          // internet yoxdur — yazılan xanada qalır, internet gələndə yenidən cəhd
+      if (e.kod !== 'IPTAL') toast(e.message, 4);
+      if (e.kod === 'OFFLINE') { for (const x of tox) d.tox.add(x); d.dirty = true; d.sebeb = sb; }          // internet yoxdur — yazılan xanada qalır, internet gələndə yenidən cəhd
       else { d.rev = null; if (QE.d === d) tkCiz(); }                                          // mərkəz rədd etdi — sahələr serverdəki dəyərə qayıdır
     }
   })().finally(() => { d.saxlanir = null; });
@@ -2798,12 +2917,13 @@ function qeYaz(d = QE.d) {
 
 // ---- səhifənin qurulması
 function qeQur(q) {
-  const d = QE.d = {id: q.id, rev: null, dirty: false, tox: new Set(), zaman: 0, tarix: '', xat: false, vacib: false, reng: '', adimlar: [], bag: [], sig: '', saxlanir: null, yaz: {kim: yeniUuid()}};
+  const d = QE.d = {id: q.id, rev: null, dirty: false, tox: new Set(), zaman: 0, tarix: '', sebeb: null, xat: false, vacib: false, reng: '', adimlar: [], bag: [], sig: '', saxlanir: null, yaz: {kim: yeniUuid()}};
   const R = d.r = {}, dey = sahe => { d.tox.add(sahe); qePlan(); };
   R.geri = el('button', {class: 'lnk', type: 'button', id: 'qeDGeri', text: '‹ Siyahı', onclick: qeGeri});
   R.menyu = el('button', {class: 'b', type: 'button', id: 'qeDMenyu', text: '⋯', 'aria-label': 'Daha çox', onclick: qeMenyu});
   R.ad = el('input', {id: 'qeDAd', maxlength: 500, placeholder: 'Qeyd', autocomplete: 'off'}); R.ad.addEventListener('input', () => dey('txt'));
   R.bitdi = el('button', {class: 'b esas', type: 'button', id: 'qeDBitdi', onclick: qeDBitdi});
+  R.zencir = el('div', {class: 'qezn', id: 'qeDZencir'}); R.gozB = el('div', {class: 'qegz', id: 'qeDGoz', hidden: true}); R.emr = el('div', {class: 'row filt', id: 'qeDEmr'});
   R.durum = el('div', {class: 'alt', id: 'qeDDurum'});
   R.tarix = el('input', {id: 'qeDTarix', type: 'date', 'aria-label': 'Tarix'}); R.tarix.addEventListener('change', () => qeTarixQoy(R.tarix.value || ''));
   R.bugun = el('button', {class: 'b', type: 'button', id: 'qeDBugun', text: 'Bu gün', onclick: () => qeTarixQoy(qeBugun())});
@@ -2830,7 +2950,7 @@ function qeQur(q) {
   y.ek = tkEklenti(q.id, QEC);
   y.btn = el('button', {class: 'b esas', type: 'button', id: 'qeDGonder', text: 'Göndər', onclick: qeMesaj});
   y.ta.addEventListener('paste', ev => { const fl = [...((ev.clipboardData && ev.clipboardData.files) || [])].filter(f => /^image\//.test(f.type)); if (fl.length) { ev.preventDefault(); y.ek.elave(fl); } });   // Ctrl+V — ekran görüntüsü
-  $('#qeDetal').replaceChildren(el('div', {class: 'qetop'}, R.geri, R.menyu), R.ad, el('div', {class: 'row'}, R.bitdi), R.durum, R.alan,
+  $('#qeDetal').replaceChildren(el('div', {class: 'qetop'}, R.geri, R.menyu), R.ad, R.zencir, R.gozB, R.emr, el('div', {class: 'row'}, R.bitdi), R.durum, R.alan,
     el('div', {class: 'qeb2', text: '💬 Çat — mesaj, şəkil, video, fayl'}), R.cat, el('div', {class: 'tkyaz', id: 'qeDYaz'}, y.ta, y.ek.node, el('div', {class: 'row'}, y.btn)));
 }
 function qeToggleCiz() {
@@ -2840,8 +2960,15 @@ function qeToggleCiz() {
   for (const b of R.rengYer.querySelectorAll('[data-reng]')) b.classList.toggle('sec', b.dataset.reng === d.reng);
   R.saat.disabled = !d.tarix;
 }
-function qeTarixQoy(t) {
-  const d = QE.d; d.tarix = t; d.r.tarix.value = t; d.tox.add('tarix');
+async function qeTarixQoy(t) {
+  const d = QE.d, q = QE.q[d.id];
+  if (q && qeErteleMi(q, t)) {                                              // ERTƏLƏMƏ — səbəb məcburidir; imtina = tarix dəyişmir
+    const s = await qeSebebSor(q, t);
+    if (QE.d !== d) return;
+    if (!s) { d.r.tarix.value = d.tarix; return; }
+    d.sebeb = {sebeb: s.sebeb, sebeb_txt: s.sebeb_txt};
+  } else if (q) d.sebeb = null;                                           // əvvəlki tarixə qayıtdı / ertələmə deyil
+  d.tarix = t; d.r.tarix.value = t; d.tox.add('tarix');
   if (!t) { d.r.saat.value = ''; d.r.tekrar.value = ''; d.tox.add('saat'); d.tox.add('tekrar'); }       // tarix olmadan saat və təkrar mənasızdır
   qeToggleCiz(); qePlan();
 }
@@ -2854,14 +2981,27 @@ function qeDoldur(q) {
   if (!R.adimYer.contains(document.activeElement)) qeAdimCiz(); else qeAdimSay();
   qeBagCiz(); qeToggleCiz();
   R.alan.disabled = biten; R.ad.readOnly = biten;                         // görülən qeyd: sahələr kilidli (yalnız çat açıq); dəyişmək üçün əvvəl «Geri qaytar»
-  R.bitdi.textContent = biten ? '↩ Geri qaytar' : '✓ Görüldü'; R.bitdi.hidden = biten && !!q.tn;
+  R.bitdi.textContent = biten ? '↩ Geri qaytar' : QE.s43 ? '✓ Bitirdim' : '✓ Görüldü'; R.bitdi.hidden = biten && !!q.tn;
+  qeStatusCiz(q);
   d.rev = q.rev;
+}
+function qeStatusCiz(q) {                                                   // 0.3.26: addım zənciri (Yeni → İşi aldım → İcradadır → Bitdi), Gözləyirəm paneli, status düymələri
+  const R = QE.d.r, st = qeSt(q), biten = !!q.x;
+  R.zencir.hidden = !QE.s43; R.emr.hidden = !QE.s43; R.gozB.hidden = !(QE.s43 && st === 'gozle');
+  if (!QE.s43) return;
+  const sira = ['yeni', 'aldi', 'icra', 'bitdi'], i = sira.indexOf(st === 'gozle' ? 'icra' : st);
+  R.zencir.replaceChildren(...sira.map((k, j) => el('span', {class: (j === i && st !== 'gozle' ? (k === 'bitdi' ? 'bit' : 'on') : '') + (j < i ? ' bit' : ''), 'data-zn': k, text: (j < i || (k === 'bitdi' && st === 'bitdi') ? '✓ ' : '') + QE_ST[k]})),
+    ...(st === 'gozle' ? [el('span', {class: 'gz', 'data-zn': 'gozle', text: '⏳ Gözləyirəm'})] : []));
+  if (st === 'gozle') R.gozB.textContent = '⏳ Gözləyirəm: ' + (q.gz || '') + (q.gt ? ` · ${tkTarix(q.gt)}-dən` : '');
+  R.emr.replaceChildren(...qeEmrler(q).filter(e => e !== 'bitdi' && e !== 'geri').map(e => el('button', {class: 'b', type: 'button', 'data-emr': e, text: qeEmrAd(e, q), onclick: () => qeDurumEt(q.id, e)})));
+  R.emr.hidden = biten || !R.emr.childNodes.length;
 }
 function qeDurum(q) {
   const p = [];
   if (q.x) p.push('✓ Görülüb ' + tkTarix(q.x) + (q.tn ? ' → ' + q.tn : '') + ' — dəyişmək üçün əvvəl «Geri qaytar»; çata yazmaq olur');
   else if (q.c) p.push('Yazılıb: ' + tkTarix(q.c));
   if (q.tc) p.push(`🔁 ${q.tc} dəfə təkrarlanıb`);
+  if (QE.s43 && q.et) p.push('📅 ' + qeErteleAd(q.et));
   if (QE.oflayn && qeTamDeyil(q)) p.push('⚠ Çatın məzmunu üçün internet lazımdır');
   return p.join(' · ');
 }
@@ -2931,6 +3071,7 @@ function qeBagForm() {
 // ---- görüldü / menyu
 async function qeDBitdi() {
   const d = QE.d, q = d && QE.q[d.id]; if (!q) return;
+  if (QE.s43) return qeDurumEt(q.id, q.x ? 'geri' : 'bitdi');             // 043: «necə bitdi» sorğusu + təkrar bildirişi qeDurumEt-dədir
   await qeYaz(d);
   const tc0 = q.tc || 0, x0 = q.x;
   try {
@@ -2955,8 +3096,11 @@ function qeMenyu() {
 
 // ---- çat
 function qeSistem(e) {
-  const d = e.d || {}, m = e.k === 'bitdi' ? '✓ Görüldü' : e.k === 'geri' ? '↩ Geri qaytarıldı' : e.k === 'tekrar' ? `🔁 Təkrar: ${qeTarixAd(d.eski)} → ${qeTarixAd(d.yeni)} (${d.n || ''}-ci dəfə)`
-    : e.k === 'cevir' ? '➜ Tapşırığa çevrildi' + (d.no ? ` (${d.no})` : '') : String(e.k);
+  const d = e.d || {}, m = e.k === 'bitdi' ? (QE.s43 ? '✓ Bitirdim' : '✓ Görüldü') + (e.txt ? ': ' + e.txt : '') : e.k === 'geri' ? '↩ Geri qaytarıldı' : e.k === 'tekrar' ? `🔁 Təkrar: ${qeTarixAd(d.eski)} → ${qeTarixAd(d.yeni)} (${d.n || ''}-ci dəfə)` + (e.txt ? ' · ' + e.txt : '')
+    : e.k === 'cevir' ? '➜ Tapşırığa çevrildi' + (d.no ? ` (${d.no})` : '')
+    : e.k === 'aldi' ? '🤝 İşi aldım' : e.k === 'basla' ? (d.davam ? '▶ Davam edirəm' : '▶ Başladım')
+    : e.k === 'gozle' ? '⏳ Gözləyirəm: ' + (e.txt || '') + (d.yeni ? ` (tarix: ${qeTarixAd(d.eski)} → ${qeTarixAd(d.yeni)})` : '')
+    : e.k === 'ertele' ? '📅 Ertələndi: ' + qeErteleYazi(d, e.txt) : String(e.k);
   return `${tkQisa(e.at)} · ${m}`;
 }
 function qeCatCiz(q, zorla) {
