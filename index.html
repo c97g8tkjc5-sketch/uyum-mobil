@@ -132,11 +132,13 @@ textarea { min-height: 70px; resize: vertical; }
 .qek[data-rg] { border-left-width: 5px; }
 .qezn { display: flex; gap: 4px; flex-wrap: wrap; margin: 8px 0 4px; } .qezn span { font-size: 12px; padding: 3px 9px; border-radius: 10px; background: var(--xett); color: var(--boz); } .qezn span.on { background: var(--y); color: #fff; font-weight: 600; } .qezn span.gz { background: var(--sari); color: #fff; font-weight: 600; } .qezn span.bit { background: #1f8a4c; color: #fff; font-weight: 600; }
 .qest { color: var(--y); font-weight: 600; } .qest.gozle { color: var(--sari); } .qest.bitdi { color: var(--boz); } .qesb { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; } .qesb .b { text-align: left; }
+.syf { font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; } .syf.g { color: #1f8a4c; } .syf.q, .syq { color: var(--qr); } @media (prefers-color-scheme: dark) { .syf.g { color: #5fd08f; } }
+.sym select { margin: 6px 0; } .sym .tkc .m .syqal { font-weight: 650; color: var(--mt); } #syXet .xeta { cursor: pointer; } label.qutu-sat { display: block; margin: 10px 0 0; font-size: 14px; color: var(--mt); }
 .cih .b.sec { background: var(--y); color: #fff; } .cik { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 9px; background: var(--xett); color: var(--mt); } .cik.qus { background: var(--qr); color: #fff; } .cik.tem { background: var(--sari); color: #fff; }
 .cihr { border-left: 3px solid var(--xett); padding: 4px 0 4px 10px; margin: 8px 0; overflow-wrap: anywhere; } .cihr small { display: block; color: var(--boz); font-size: 12px; } .cvez { display: flex; gap: 6px; } .cvez .b { flex: 1; }
 .qegz { background: var(--xett); border-radius: 10px; padding: 8px 10px; margin: 6px 0; overflow-wrap: anywhere; }
 /* çat (0.3.23) */
-nav.sx button { font-size: 11px; letter-spacing: -.2px; } nav.sx i { right: 0; }
+nav.sx button { font-size: 11px; letter-spacing: -.2px; } nav.sx i { right: 0; } nav.sxx button { font-size: 10.5px; letter-spacing: -.3px; }
 .chk .t { display: flex; gap: 8px; align-items: center; justify-content: space-between; } .chk .m { flex-wrap: nowrap; justify-content: space-between; } .chk .chon { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
 .tkm.vur { outline: 2px solid var(--sari); background: rgba(255, 221, 120, .25); } #chMesaj { padding-bottom: 6px; } #chMesaj #chEvvel { width: 100%; margin: 4px 0 8px; }
 .chkim .b { flex: 1 0 40%; }
@@ -175,6 +177,7 @@ nav.sx button { font-size: 11px; letter-spacing: -.2px; } nav.sx i { right: 0; }
   <section id="v-silinme" class="v masa"></section>
   <section id="v-tapsiriq" class="v"></section>
   <section id="v-chat" class="v"></section>
+  <section id="v-sayim" class="v"></section>
   <section id="v-jurnal" class="v"></section>
   <section id="v-ayar" class="v"></section>
 </main>
@@ -185,6 +188,7 @@ nav.sx button { font-size: 11px; letter-spacing: -.2px; } nav.sx i { right: 0; }
   <button data-v="qaliq" type="button">Qalıq</button>
   <button data-v="tapsiriq" type="button" hidden>Tapşırıq<i id="nTsk" hidden></i></button>
   <button data-v="chat" type="button" hidden>Çat<i id="nChat" hidden></i></button>
+  <button data-v="sayim" type="button" hidden>Sayım</button>
   <button data-v="jurnal" type="button">Jurnal<i id="nJurnal" hidden></i></button>
   <button data-v="ayar" type="button">Ayarlar</button>
 </nav>
@@ -193,7 +197,7 @@ nav.sx button { font-size: 11px; letter-spacing: -.2px; } nav.sx i { right: 0; }
 <datalist id="dlTey"></datalist><datalist id="dlKont"></datalist>
 <script>
 'use strict';
-const SURUM = '0.3.27 · 11.12.2026';
+const SURUM = '0.3.28 · 26.12.2026';
 const LIB = 'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.3/dist/iife/ponyfill.min.js';
 const FORMATLAR = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code', 'data_matrix'];
 const NOV_AD = {MEDAXIL: 'Mədaxil', MEXARIC: 'Çıxış'};
@@ -421,7 +425,7 @@ function girisForm(mesaj) {
 async function cixis() {
   if (!await sorus('Hesabdan çıxılsın? Göndərilməmiş sənədlər telefonda qalır.', 'Çıx', 'Ləğv')) return;
   const t = tok(); S.giris = null; await saxla('giris');
-  tkSifirla(); KV.set('tsk', null); TK.th = {}; KV.set('tskTh', {}); chSifirla(); KV.set('chat', null); CH.th = {}; KV.set('chatTh', {}); qeSifirla(); KV.set('qeyd', null); KV.set('qeydTh', {}); ciSifirla(); KV.set('cihaz', null);          // başqa istifadəçi girəndə əvvəlkinin tapşırıqları qalmasın
+  tkSifirla(); KV.set('tsk', null); TK.th = {}; KV.set('tskTh', {}); chSifirla(); KV.set('chat', null); CH.th = {}; KV.set('chatTh', {}); qeSifirla(); KV.set('qeyd', null); KV.set('qeydTh', {}); ciSifirla(); KV.set('cihaz', null); sySifirla(); KV.set('sayim', null);          // başqa istifadəçi girəndə əvvəlkinin tapşırıqları qalmasın
   if (t) api('api_logout', t).catch(() => {});
   ciz();
 }
@@ -436,7 +440,8 @@ async function yukle() {
   if (qos) S.qos = qos; if (giris) S.giris = giris; if (srv) S.srv = srv;
   try { const [tk, th] = await Promise.all([KV.get('tsk'), KV.get('tskTh')]); tkYukle(tk); if (th) TK.th = th; } catch (e) {}
   try { const [qq, qth] = await Promise.all([KV.get('qeyd'), KV.get('qeydTh')]); qeYukle(qq); if (qth) QE.th = qth; } catch (e) {}                    // 0.3.24: Qeydlərim-in yerli surəti
-  try { ciYukle(await KV.get('cihaz')); } catch (e) {}                                                                                                 // 0.3.26: Cihazlar-ın yerli surəti (admin)
+  try { ciYukle(await KV.get('cihaz')); } catch (e) {}
+  try { syYukle(await KV.get('sayim')); SY.nov = (await KV.get('sayimNov')) || []; } catch (e) {}                                                 // 0.3.28: Anbar sayımı (yerli surət + göndərilməmiş sətirlər)                                                                                                 // 0.3.26: Cihazlar-ın yerli surəti (admin)
   try { const [ch, cth] = await Promise.all([KV.get('chat'), KV.get('chatTh')]); chYukle(ch); if (cth) CH.th = cth; } catch (e) {}      // 0.3.23: çatın yerli surəti      // 0.3.21: tapşırıqların yerli surəti (oflayn baxış)
   if (!(ayar && ayar.gSur)) { S.ayar.gmodel = ''; S.ayar.gSur = 1; await saxla('ayar'); }   // 21.11: əvvəl seçilmiş (gec) model sıfırlanır — ən sürətlisi seçilsin
   if (!S.ayar.cihaz) { S.ayar.cihaz = 'T' + Array.from({length: 4}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join(''); await saxla('ayar'); }
@@ -482,6 +487,7 @@ async function yenile(sakit) {                                            // mə
     if (qv != null) { S.qaytVar = qv; saxla('qaytVar'); }
     qsKohne();                                                          // satıcı siyahıları yenilənmiş qalıqla birlikdə yenidən oxunur
     chYenile(true);                                                     // 0.3.23: ümumi çat (mərkəzdə 040 yoxdursa «Çat» bölməsi görünmür)
+    syGonder(); syYenile(true);                                        // 0.3.28: Anbar sayımı (mərkəzdə 045 yoxdursa «Sayım» bölməsi görünmür)
     ciYenile(true); tkYenile(true); qeYenile(true);                    // 0.3.26: Cihazlar (yalnız admin; 043 yoxdursa tab görünmür) · 0.3.21: tapşırıqlar (038 yoxdursa «Tapşırıq» bölməsi görünmür) · 0.3.24: Qeydlərim (041; köhnə admin «Özümə» tapşırıqları mərkəzdə qeydə köçür — tapşırıq siyahısından sonrakı çəkmədə çıxır)
     if (!sakit) toast(`Yeniləndi: ${d.mallar.length} mal`, 1.8);
   } catch (e) {
@@ -639,6 +645,7 @@ async function sekildenOxu(fayl) {
 }
 function kodAc(b) {
   const q = qosOxu(b); if (q) { bip(); return qosQebul(q); }           // proqramın «Telefonu qoş» QR kodu
+  if (S.sayimSkan && S.db) { S.sayimSkan = false; return sySkanNetice(b); }                     // 0.3.28: Anbar sayımı — skan nəticəsi sayım formasına gedir
   if (!S.db) { toast(S.giris ? 'Mal siyahısı hələ yüklənməyib — bir az gözləyin' : 'Əvvəlcə mərkəzə qoşulub daxil olun (Ayarlar)', 4); return; }
   const m = S.ix.get(b.toLowerCase());                                    // stok kodu əllə yazılıb
   if (m) { bip(); return S.masaSkan ? masaSec(m, '') : S.kassa ? kassaElave(m, 1, '') : malKarti(m, ''); }
@@ -650,7 +657,7 @@ function kodAc(b) {
 
 // ---------------------------------------------------------------- mal kartı
 function malKarti(m, barkod) {
-  const ql = qaliqlar(m), cem = cemQ(m), bl = barkodlari(m.k), info = el('div');
+  const ql = qaliqlar(m), cem = cemQ(m), bl = barkodlari(m.k), info = el('div'), sinfo = el('div', {class: 'kart sinfo', hidden: true});
   const bk = barkod || bl[0] || '';
   pdAc(el('div', null,
     el('div', {class: 'kart'},
@@ -659,6 +666,7 @@ function malKarti(m, barkod) {
       ql.length ? ql.map(x => el('div', {class: 'sr'}, el('span', {text: x.anbar}), el('b', {text: say(x.q)}),
         x.tel ? el('i', {text: (x.tel > 0 ? '+' : '−') + say(Math.abs(x.tel)) + ' telefonda'}) : null)) : el('div', {class: 'qeyd', text: 'Heç bir anbarda qalıq yoxdur.'}),
       el('div', {class: 'qeyd', text: `Qalıq ${vaxtQisa(S.db.vaxt)} vəziyyətinədir.`})),
+    sinfo,
     el('div', {class: 'row'},
       el('button', {class: 'b esas', type: 'button', text: 'Mədaxil', onclick: () => emForm(m, 'MEDAXIL', barkod)}),
       el('button', {class: 'b esas2', type: 'button', text: 'Çıxış', onclick: () => emForm(m, 'MEXARIC', barkod)})),
@@ -672,6 +680,7 @@ function malKarti(m, barkod) {
       : el('button', {class: 'b', type: 'button', text: 'Barkod ver', onclick: async () => { const b = await barkodVer(m); if (b) capForm(m, b, `Barkod verildi: ${b}`); }})),
     el('div', {class: 'qeyd'}, 'Barkod: ' + (bl.length ? bl.join(', ') : 'bağlanmayıb') + '. ',
       el('button', {class: 'lnk', type: 'button', text: 'Barkod bağla', onclick: () => barkodForm(m)}))));
+  syMalInfo(m.k, sinfo);                                                     // 0.3.28: sayım varsa — faktiki / fərq / yer
 }
 // ---------------------------------------------------------------- barkod ver + etiket çapı (Zebra kompüterdədir — sorğu mərkəz növbəsinə, sql/024)
 const yat = ms => new Promise(r => setTimeout(r, ms));
@@ -783,9 +792,13 @@ function qaliqCiz() {
   $('#qToplu').replaceChildren(...(l.length ? [el('div', {class: 'row'},
     f === 'barkodsuz' ? el('button', {class: 'b esas', type: 'button', text: `Göstərilənlərə barkod ver (${Math.min(l.length, 100)})`, onclick: () => topluBarkod(l.map(x => x.m))}) : null,
     el('button', {class: 'b', type: 'button', text: '⬇ Excel', onclick: () => qaliqExcel(l, f)}))] : []));
-  $('#qSiy').replaceChildren(...l.slice(0, HEDD).map(({m, q, bar}) => el('button', {type: 'button', onclick: () => malKarti(m, '')},
-    el('span', null, el('div', {text: m.a}), el('div', {class: 'alt', text: m.k + (bar ? ' · ▮ barkod var' : ' · barkodsuz')})),
-    el('b', {class: 'q' + (q < 0 ? ' qr' : ''), text: say(q) + ' ' + (m.v || '')}))));
+  const sq = syQaliqAnbar(S.db.anbarlar[+$('#qAnbar').value]);                 // 0.3.28: bu anbarda sayımı olan mallar — faktiki + fərq + yer
+  if (SY.hazir === true && !sq) syQaliq().then(() => { if (SY.q && $('#v-qaliq').classList.contains('sec') && SY.qCiz !== SY.qT) { SY.qCiz = SY.qT; qaliqCiz(); } });
+  $('#qSiy').replaceChildren(...l.slice(0, HEDD).map(({m, q, bar}) => { const sx = sq && sq.get(m.k.toLowerCase());
+    return el('button', {type: 'button', onclick: () => malKarti(m, '')},
+    el('span', null, el('div', {text: m.a}), el('div', {class: 'alt', text: m.k + (bar ? ' · ▮ barkod var' : ' · barkodsuz')}),
+      sx ? el('div', {class: 'alt', text: `sayım: ${sx.fakt != null ? 'faktiki ' + say(sx.fakt) + ' (fərq ' + syFerqYazi(sx) + ')' : 'tapılıb ' + say(sx.tap) + ' (qismən)'}` + (syYerlerYazi(sx) ? ' · 📍 ' + syYerlerYazi(sx) : '')}) : null),
+    el('b', {class: 'q' + (q < 0 ? ' qr' : ''), text: say(q) + ' ' + (m.v || '')})); }));
 }
 async function topluBarkod(mallar) {
   if (!S.giris || navigator.onLine === false) return toast('Barkod vermək üçün internet və giriş lazımdır', 3.5);
@@ -1807,17 +1820,18 @@ function gorunus(ad) {
   document.querySelectorAll('.v').forEach(x => x.classList.toggle('sec', x.id === 'v-' + ad));
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('sec', x.dataset.v === ad));
   if (ad !== 'skan' && K.aktiv) kamBagla();
-  if (ad !== 'skan') S.masaSkan = false;
+  if (ad !== 'skan') { S.masaSkan = false; S.sayimSkan = false; }
   if (ad === 'silinme') masaCiz();
   if (ad === 'axtar') { axtarCiz(); setTimeout(() => $('#iAxtar').focus(), 50); }
   if (ad === 'qaliq') qaliqCiz();
   if (ad === 'tapsiriq') { tkCiz(); if (S.giris) { tkYenile(true); qeYenile(true); ciYenile(true, CI.gor); } }
+  if (ad === 'sayim') { syCiz(); if (S.giris) { syGonder(); syYenile(true); } }
   if (ad === 'chat') { chCiz(); if (S.giris) { chYenile(true); chKimler().then(() => chCiz()).catch(() => {}); } }
   if (ad === 'jurnal') { jurnalCiz(); if (S.giris && Date.now() - S.sonYenileme > 20000) yenile(true); }
   if (ad === 'ayar') ayarCiz();
 }
 function ciz() {
-  durumYaz(); nisan(); kassaCiz(); tkNav(); chNav();
+  durumYaz(); nisan(); kassaCiz(); tkNav(); chNav(); syNav();
   $('#skanAlt').hidden = !!S.kassa;
   $('#skanAlt').replaceChildren(S.db ? el('div', {class: 'qeyd', text: 'Barkodu çərçivəyə gətirin. Barkodsuz mal üçün «Axtar» bölməsindən adına görə tapın.'})
     : el('div', {class: 'kart'}, el('div', {class: 'ad', text: !S.qos ? 'Telefonu mərkəzə qoşun' : !S.giris ? 'Daxil olun' : 'Mal siyahısı yüklənir…'}),
@@ -1827,7 +1841,7 @@ function ciz() {
           : !S.giris ? el('button', {class: 'b esas', type: 'button', text: 'Daxil ol', onclick: () => girisForm()})
           : el('button', {class: 'b', type: 'button', text: 'Yenilə', onclick: () => yenile()}))));
   const sec = document.querySelector('.v.sec').id.slice(2);
-  if (sec === 'axtar') axtarCiz(); if (sec === 'qaliq') qaliqCiz(); if (sec === 'jurnal') jurnalCiz(); if (sec === 'ayar') ayarCiz(); if (sec === 'tapsiriq') tkCiz(); if (sec === 'chat') chCiz();
+  if (sec === 'axtar') axtarCiz(); if (sec === 'qaliq') qaliqCiz(); if (sec === 'jurnal') jurnalCiz(); if (sec === 'ayar') ayarCiz(); if (sec === 'tapsiriq') tkCiz(); if (sec === 'chat') chCiz(); if (sec === 'sayim') syCiz();
   if (sec === 'silinme' && !MS.mal && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('#v-silinme'))) masaCiz();
 }
 
@@ -3429,7 +3443,7 @@ function chBirlesdir(r) {                                                  // �
   CH.ix = null;
   return dey;
 }
-function navDarla() { const n = document.querySelectorAll('nav button:not([hidden])').length; $('nav').classList.toggle('sx', n >= 8); }
+function navDarla() { const n = document.querySelectorAll('nav button:not([hidden])').length; $('nav').classList.toggle('sx', n >= 8); $('nav').classList.toggle('sxx', n >= 9); }
 function chNav() {
   const b = $('nav button[data-v="chat"]'), n = $('#nChat'), ac = !!S.giris && CH.hazir === true, d = ac ? chSayac().say : 0;
   b.hidden = !ac; n.hidden = !d; n.textContent = d > 99 ? '99+' : d; navDarla();
@@ -3626,6 +3640,359 @@ setInterval(() => {                                                        // «
   if (document.hidden || !S.giris || navigator.onLine === false || CH.hazir === false) return;
   chTik++;
   if (document.querySelector('.v.sec').id === 'v-chat') chYenile(true); else if (CH.hazir === true && chTik % 4 === 0) chYenile(true);
+}, 15000);
+
+// ---------------------------------------------------------------- Anbar sayımı (0.3.28; mərkəz sql/045)
+// Anbarda gəzib malı saymaq: mal (skan / axtarış) → say + «Mal harada durur?» (yer; yazıldıqca öyrənilən siyahı) + aid olduğu anbar hesabı (124, 124.01 …).
+// Yer yalnız məlumatdır — silinmə / yerdəyişmə köhnə qayda ilə anbar hesabından gedir. Sayan adam proqramdakı qalığı say yazandan SONRA görür.
+// İnternetsiz də yazılır (növbə; internet gələndə göndərilir, eyni kimlik = təkrar sətir yaranmır). Sayımı yalnız admin bağlayır (kompüterdə).
+// Mərkəzdə 045 yoxdursa «Sayım» bölməsi görünmür (KOHNE).
+const SY = {hazir: null, uid: null, ver: null, rev: 0, son: 0, anbar: [], yer: [], kim: [], mal: [], ses: [], set: [], wh: null, nov: [], xet: [], yuk: false, yoxT: 0, oflayn: false,
+  q: null, qT: 0, qYuk: false, qCiz: 0, gonderilir: false, sonYer: '', net: null, son_kimlik: '', sonId: 0};
+const syFold = x => norm(x);
+let sySaxT = 0;
+function sySaxla() { clearTimeout(sySaxT); sySaxT = setTimeout(() => KV.set('sayim', {uid: SY.uid, hazir: SY.hazir === true, ver: SY.ver, rev: SY.rev, son: SY.son, anbar: SY.anbar, yer: SY.yer, kim: SY.kim, mal: SY.mal, ses: SY.ses, set: SY.set, wh: SY.wh, sonYer: SY.sonYer}), 400); }
+const syNovSaxla = () => KV.set('sayimNov', SY.nov);
+function syYukle(d) { if (d && d.uid) { SY.uid = d.uid; SY.hazir = d.hazir === true ? true : null; SY.ver = d.ver || null; SY.rev = d.rev || 0; SY.son = d.son || 0; SY.anbar = d.anbar || []; SY.yer = d.yer || []; SY.kim = d.kim || []; SY.mal = d.mal || []; SY.ses = d.ses || []; SY.set = d.set || []; SY.wh = d.wh == null ? null : d.wh; SY.sonYer = d.sonYer || ''; } }
+function sySifirla() { SY.hazir = null; SY.uid = null; SY.ver = null; SY.rev = 0; SY.son = 0; SY.anbar = []; SY.yer = []; SY.kim = []; SY.mal = []; SY.ses = []; SY.set = []; SY.wh = null; SY.xet = []; SY.oflayn = false; SY.q = null; SY.qT = 0; SY.net = null; SY.sonYer = ''; }
+const syAdmin = () => tkMe().role === 'admin';
+const syAnbarAd = id => { const a = SY.anbar.find(x => x[0] === id); return a ? a[2] : '?'; };
+const syAnbarKod = id => { const a = SY.anbar.find(x => x[0] === id); return a ? a[1] : '?'; };
+const syYazar = () => SY.anbar.filter(a => a[3]);
+const syAcig = wh => SY.ses.find(x => x.wh === wh && x.st === 'aciq') || null;
+const syYerAd = id => { const y = SY.yer.find(x => x[0] === id); return y ? y[1] : ''; };
+const syQmal = id => SY.mal.find(m => m[0] === id) || null;                 // rəsmi olmayan mal: [id, kod, ad, vahid, barkod, bag_kod]
+function syWh() {
+  const y = syYazar();
+  if (SY.wh != null && y.some(a => a[0] === SY.wh)) return SY.wh;
+  const m = y.find(a => a[2] === S.ayar.anbar);
+  return m ? m[0] : y.length ? y[0][0] : null;
+}
+function syBirlesdir(r) {                                                   // api_say_pull cavabı → tam siyahı (delta: dəyişənlər id ilə birləşir, silinənlər atılır)
+  if (!r.delta) return {ses: r.sessiyalar || [], set: r.setirler || []};
+  const sesIds = new Set((r.sessiyalar || []).map(x => x.id)), by = new Map(SY.set.map(s => [s.id, s]));
+  for (const s of r.setirler || []) by.set(s.id, s);
+  return {ses: r.sessiyalar || [], set: [...by.values()].filter(s => s.st !== 'silinib' && sesIds.has(s.ses)).sort((a, b) => a.id - b.id)};
+}
+function syTetbiq(r) {
+  if (r.deyismedi) { SY.son = r.son_setir || SY.son; SY.hazir = true; return; }
+  const b = syBirlesdir(r);
+  SY.ver = r.ver; SY.rev = r.max_rev || 0; SY.son = r.son_setir || 0; SY.anbar = r.anbarlar || []; SY.yer = r.yerler || []; SY.kim = r.kimler || []; SY.mal = r.mallar || [];
+  SY.ses = b.ses; SY.set = b.set; SY.hazir = true; SY.q = null;
+}
+function syNav() {
+  const b = $('nav button[data-v="sayim"]'); if (!b) return;
+  b.hidden = !(S.giris && SY.hazir === true && syYazar().length); navDarla();
+}
+async function syYenile(sakit, zorla) {
+  if (!S.giris || SY.yuk) return;
+  if (SY.hazir === false && !zorla && Date.now() - SY.yoxT < TK_KOHNE_GOZLE) return;
+  const me = tkMe(); if (SY.uid !== me.id) { sySifirla(); SY.uid = me.id; }
+  SY.yuk = true;
+  try {
+    const r = await api('api_say_pull', tok(), SY.hazir === true ? SY.ver : null, SY.hazir === true && SY.ver ? SY.rev : null);
+    if (r && r.yox) { SY.hazir = false; SY.yoxT = Date.now(); }
+    else { syTetbiq(r); SY.oflayn = false; sySaxla(); }
+    syNav(); if ($('#v-sayim').classList.contains('sec')) syCiz();
+  } catch (e) {
+    if (e.kod === 'KOHNE' || e.kod === 'RIGHT') { SY.hazir = false; SY.yoxT = Date.now(); syNav(); }
+    else if (e.kod === 'AUTH') { if (!sakit) girisForm('Sessiya bitib — yenidən daxil olun.'); }
+    else { if (e.kod === 'OFFLINE') SY.oflayn = true; if (!sakit) toast(e.message, 4); if ($('#v-sayim').classList.contains('sec')) syCiz(); }
+  } finally { SY.yuk = false; }
+}
+// ---- yazmaq: növbə (internetsiz də) → mərkəz
+function syNovMe() { const id = tkMe().id; return SY.nov.filter(x => x.uid === id); }
+async function syYaz(ses, sat) {                                           // sat: {kod|mal|yeni, say, yer, aid, ad, vahid}
+  const k = yeniUuid();
+  SY.nov.push(Object.assign({kimlik: k, uid: tkMe().id, ses: ses.id, at: new Date().toISOString(), son: SY.son}, sat)); syNovSaxla();
+  SY.son_kimlik = k; syCiz();
+  await syGonder();
+  return k;
+}
+function syXetaYaz(m) { SY.xet.push(m); if (SY.xet.length > 6) SY.xet.shift(); }
+async function syGonder() {
+  if (SY.gonderilir || !S.giris || navigator.onLine === false || !syNovMe().length) return;
+  SY.gonderilir = true;
+  try {
+    for (let tur = 0; tur < 50; tur++) {
+      const l = syNovMe(); if (!l.length) break;
+      const ses = l[0].ses, grup = l.filter(x => x.ses === ses).slice(0, 100);
+      const rows = grup.map(x => {
+        const o = {kimlik: x.kimlik, say: x.say, yer: x.yer, aid: x.aid, ad: x.ad, vahid: x.vahid, at: x.at};
+        if (x.kod) o.kod = x.kod; else if (x.mal) o.mal = x.mal; else o.yeni = x.yeni;
+        if (Date.now() - Date.parse(x.at) > 5 * 60000 && x.son) o.son = x.son;                  // təzə sətirdə «son sətir №» göndərilmir — mərkəz özü indikini götürür; köhnə (internetsiz yazılmış) sətirdə sayım anındakı
+        return o;
+      });
+      let r;
+      try { r = await api('api_say_emel', tok(), {emr: 'yaz', ses, rows}); }
+      catch (e) {
+        if (e.kod === 'OFFLINE' || e.kod === 'AUTH') { SY.oflayn = e.kod === 'OFFLINE'; break; }
+        const k = new Set(grup.map(x => x.kimlik)); SY.nov = SY.nov.filter(x => !k.has(x.kimlik)); syNovSaxla();   // qalıcı xəta (hüquq, sayım yoxdur …): sətirlər atılır, istifadəçiyə deyilir
+        syXetaYaz(`${grup.length} sətir yazılmadı: ${e.message}`); continue;
+      }
+      const yazildi = new Set((r.rows || []).map(x => x.kimlik)), xet = r.xetalar || [];
+      for (const x of xet) syXetaYaz(`${x.kod || 'Sətir'}: ${x.msg}`);
+      const at = new Set([...yazildi, ...xet.map(x => x.kimlik)]); SY.nov = SY.nov.filter(x => !at.has(x.kimlik)); syNovSaxla();
+      const by = new Map(SY.set.map(s => [s.id, s]));
+      for (const x of r.rows || []) { by.set(x.id, x); if (x.st === 'gec') syXetaYaz('Sayım artıq bağlanıb — sətir «gecikmiş» kimi qeyd olundu, administrator qərar verəcək.'); }
+      SY.set = [...by.values()].sort((a, b) => a.id - b.id);
+      for (const y of r.yerler || []) if (!SY.yer.some(z => z[0] === y[0])) SY.yer.push([y[0], y[1], 0]);
+      SY.oflayn = false; SY.q = null; sySaxla();
+    }
+  } finally { SY.gonderilir = false; }
+  syCiz(); syYenile(true);                                                  // yeni rəsmi olmayan mal və s. siyahıları yenilənsin
+}
+// ---- səhifə
+function syIskelet() {
+  const v = $('#v-sayim'); if (v.dataset.qurulu) return; v.dataset.qurulu = '1'; v.classList.add('sym');
+  const sel = el('select', {id: 'syAnbar', 'aria-label': 'Sayılan anbar'}); sel.addEventListener('change', () => { SY.wh = +sel.value; SY.net = null; sySaxla(); syCiz(); });
+  const ax = el('input', {id: 'syAx', type: 'search', placeholder: 'Mal: adı, kodu və ya barkodu', autocomplete: 'off', enterkeyhint: 'search'}); ax.addEventListener('input', syAxCiz);
+  v.replaceChildren(
+    el('div', {class: 'basliq'}, el('h3', {text: 'Anbar sayımı'}), el('button', {class: 'b', type: 'button', id: 'syYenile', text: '↻', 'aria-label': 'Yenilə', onclick: () => { syGonder(); syYenile(false, true); }})),
+    sel, el('div', {id: 'syDurum', class: 'qeyd'}), el('div', {id: 'syDugme', class: 'row'}),
+    el('div', {id: 'syIs'},
+      el('form', {class: 'axr', onsubmit: e => { e.preventDefault(); syAxEnter(); }}, ax, el('button', {class: 'b', type: 'button', 'aria-label': 'Skan', text: '📷', onclick: sySkanEt})),
+      el('div', {id: 'syAxNet', class: 'siy'}),
+      el('div', {class: 'row'}, el('button', {class: 'b', type: 'button', id: 'syYeni', text: '＋ Yeni (rəsmi olmayan) mal', onclick: () => syYeniForm('', '')}))),
+    el('div', {id: 'syXet'}), el('div', {id: 'syNet'}), el('div', {id: 'syRows'}));
+}
+function syCiz() {
+  syIskelet();
+  const v = $('#v-sayim'), sel = $('#syAnbar');
+  if (!S.giris) { $('#syDurum').textContent = 'Əvvəlcə daxil olun (Ayarlar).'; $('#syIs').hidden = true; return; }
+  if (SY.hazir !== true) { $('#syDurum').textContent = SY.hazir === false ? 'Sayım bölməsi mərkəzdə hələ qoşulmayıb (administratora deyin).' : 'Yüklənir…'; $('#syIs').hidden = true; sel.hidden = true; return; }
+  const yaz = syYazar(); sel.hidden = !yaz.length;
+  if (sel.options.length !== yaz.length || [...sel.options].some((o, i) => +o.value !== yaz[i][0])) sel.replaceChildren(...yaz.map(a => el('option', {value: a[0], text: a[2]})));
+  const wh = syWh(); if (wh != null) sel.value = String(wh);
+  const ses = wh != null ? syAcig(wh) : null, nov = syNovMe();
+  const oz = ses ? SY.set.filter(s => s.ses === ses.id && s.st !== 'silinib' && (syAdmin() || s.user === tkMe().id)) : [];
+  $('#syDurum').textContent = !yaz.length ? 'Sizin sayım yazmaq hüququnuz olan anbar yoxdur.' : ses ? `Sayım № ${ses.no} açıqdır · açan: ${ses.acan || '—'} · ${ses.at} · sətir: ${ses.n}` +
+      (SY.oflayn ? ' · internet yoxdur — yazdıqlarınız göndərilməyib, internet gələndə özü gedəcək' : '') : (SY.oflayn ? 'İnternet yoxdur — son yüklənən məlumat. ' : '') + 'Bu anbarda açıq sayım yoxdur.';
+  const dug = [];
+  if (!ses && wh != null) dug.push(el('button', {class: 'b esas', type: 'button', id: 'syAc', text: 'Sayıma başla', onclick: () => syAc(wh)}));
+  if (ses) dug.push(el('button', {class: 'b', type: 'button', id: 'syNetBtn', text: '📊 Nəticə (fərqlər)', onclick: () => syNetice(wh)}));
+  $('#syDugme').replaceChildren(...dug);
+  $('#syIs').hidden = !ses; $('#syYeni').hidden = !ses;
+  $('#syXet').replaceChildren(...SY.xet.map((m, i) => el('div', {class: 'xeta', onclick: () => { SY.xet.splice(i, 1); syCiz(); }}, m + '  ✕')));
+  syNetCiz();
+  const sirala = oz.slice().sort((a, b) => b.id - a.id);
+  const bekleyen = nov.filter(x => ses && x.ses === ses.id).slice().reverse().map(x => ({nov: true, x}));
+  const sat = [...bekleyen, ...sirala.map(s => ({s}))];
+  $('#syRows').replaceChildren(...(sat.length ? [el('div', {class: 'qegr', text: `Bu sayımda yazdıqlarım (${sat.length})`}), ...sat.map(syRowCiz)] : []));
+  syAxCiz();
+}
+function syMalAdi(s) {
+  if (s.kod) { const m = S.ix.get(String(s.kod).toLowerCase()); return {ad: m ? m.a : s.kod, kod: s.kod, vahid: s.vahid || (m && m.v) || ''}; }
+  const q = syQmal(s.mal); return {ad: (q ? q[2] : '?') + ' (rəsmi deyil)', kod: q ? q[1] : '', vahid: s.vahid || (q && q[3]) || ''};
+}
+function syRowCiz(o) {
+  if (o.nov) {
+    const x = o.x, q = x.kod ? S.ix.get(String(x.kod).toLowerCase()) : x.mal ? syQmal(x.mal) : null;
+    const ad = x.yeni ? x.yeni.ad + ' (rəsmi deyil)' : q ? (x.kod ? q.a : q[2]) : '?';
+    return el('div', {class: 'tkc'}, el('div', {class: 't', text: ad}), el('div', {class: 'm'}, el('span', {text: `${say(x.say)} ${x.vahid || ''}`}), x.yer ? el('span', {text: '📍 ' + x.yer}) : null, el('span', {class: 'cik tem', text: '⏳ göndərilməyib'})));
+  }
+  const s = o.s, a = syMalAdi(s), ses = SY.ses.find(z => z.id === s.ses), basqa = ses && s.aid !== ses.wh;
+  const m = [el('span', {class: 'syqal', text: `${say(s.say)} ${a.vahid}`})];
+  if (s.yer) m.push(el('span', {text: '📍 ' + syYerAd(s.yer)}));
+  if (basqa) m.push(el('span', {class: 'cik', text: 'aid: ' + syAnbarKod(s.aid)}));
+  if (s.ad && (!s.kod || s.ad !== a.ad)) m.push(el('span', {text: 'faktiki ad: ' + s.ad}));
+  if (s.prog != null) { const f = s.say - s.prog; m.push(el('span', {class: 'syf ' + (Math.abs(f) < 1e-9 ? '' : f > 0 ? 'g' : 'q'), text: `proqramda ${say(s.prog)}` + (Math.abs(f) < 1e-9 ? ' — uyğundur' : ` (fərq ${f > 0 ? '+' : '−'}${say(Math.abs(f))})`)})); }
+  if (s.st === 'gec') m.push(el('span', {class: 'cik qus', text: 'gecikmiş — admin qərar verəcək'}));
+  return el('button', {class: 'tkc' + (s.id === SY.sonId ? ' diqqet' : ''), type: 'button', 'data-sid': s.id, onclick: () => syRedakte(s)}, el('div', {class: 't', text: a.ad}), el('div', {class: 'm'}, m));
+}
+async function syAc(wh) {
+  if (navigator.onLine === false) { toast('Sayıma başlamaq üçün internet lazımdır', 3.5); return; }
+  try {
+    const r = await api('api_say_emel', tok(), {emr: 'ac', wh});
+    SY.ses = SY.ses.filter(x => x.id !== r.s.id); SY.ses.push(r.s); SY.wh = wh; sySaxla(); syCiz();
+    toast(r.movcud ? 'Bu anbarda sayım artıq açıqdır — ona qoşuldunuz' : 'Sayım başladı', 3);
+  } catch (e) { toast(e.message, 5); }
+}
+// ---- mal axtarışı / skan
+function syAxNetice(q) {                                                    // rəsmi mallar (axtar) + rəsmi olmayanlar
+  const out = [], s = syFold(q); if (!s) return out;
+  const sz = s.split(' ');
+  for (const m of axtar(q, 12)) out.push({m});
+  for (const x of SY.mal) { const h = syFold(x[2] + ' ' + x[1] + ' ' + (x[4] || '')); if (sz.every(w => h.includes(w))) out.push({q: x}); if (out.length >= 20) break; }
+  return out;
+}
+function syAxCiz() {
+  const ax = $('#syAx'), yer = $('#syAxNet'); if (!ax || !yer) return;
+  const q = ax.value;
+  if (!q.trim()) { yer.replaceChildren(); return; }
+  const l = syAxNetice(q);
+  yer.replaceChildren(...(l.length ? l.map(x => x.m ? malSetri(x.m, () => { ax.value = ''; syAxCiz(); syForm(x.m, '', null); })
+    : el('button', {type: 'button', onclick: () => { ax.value = ''; syAxCiz(); syForm(null, '', x.q); }}, el('span', null, el('div', {text: x.q[2] + ' (rəsmi deyil)'}), el('div', {class: 'alt', text: x.q[1] + (x.q[4] ? ' · ' + x.q[4] : '')})), el('b', {class: 'q sif', text: '＋'})))
+    : [el('div', {class: 'qeyd', text: 'Tapılmadı. Barkodu skan edin və ya «＋ Yeni (rəsmi olmayan) mal» seçin.'})]));
+}
+function syAxEnter() {                                                      // Enter: kod / barkod birbaşa
+  const b = $('#syAx').value.trim(); if (!b) return;
+  if (syBarkodAc(b, true)) { $('#syAx').value = ''; syAxCiz(); return; }
+  const l = syAxNetice(b); if (l.length === 1) { $('#syAx').value = ''; syAxCiz(); if (l[0].m) syForm(l[0].m, '', null); else syForm(null, '', l[0].q); }
+}
+function syBarkodAc(b, sakit) {                                             // kod / barkod → mal formu; tapılmadısa false
+  const m = S.ix.get(b.toLowerCase()) || (barkodKod(b) && S.ix.get(barkodKod(b).toLowerCase()));
+  if (m) { syForm(m, S.ix.get(b.toLowerCase()) ? '' : b, null); return true; }
+  const q = SY.mal.find(x => x[4] === b || String(x[1]).toLowerCase() === b.toLowerCase());
+  if (q) { syForm(null, b, q); return true; }
+  return false;
+}
+function sySkanEt() { S.sayimSkan = true; gorunus('skan'); if (!K.aktiv) kamAc(); toast('Barkodu skan edin — mal sayıma gələcək', 2.5); }
+function sySkanNetice(b) {                                                  // kodAc-dan: sayım üçün skan nəticəsi
+  gorunus('sayim');
+  if (syBarkodAc(b)) { bip(); return; }
+  if (!/^[\d\s-]{6,}$/.test(b)) { const ax = $('#syAx'); if (ax) { ax.value = b; syAxCiz(); } return; }      // barkod deyil (söz / kod) — axtarış xanasına
+  pisBip(); syYeniForm(b, '');                                              // sistemdə olmayan barkod — rəsmi olmayan yeni mal (barkod hazır yazılır)
+}
+// ---- say yazmaq
+function syFormSahe(ses, ilk) {                                             // ortaq xanalar: say, yer, aid anbar, faktiki ad
+  const say_ = el('input', {inputmode: 'decimal', placeholder: '0', autocomplete: 'off', enterkeyhint: 'next', value: ilk && ilk.say != null ? String(ilk.say).replace('.', ',') : ''});
+  const yer = el('input', {placeholder: 'Mal harada durur? (məs: Stok yerində)', autocomplete: 'off', value: ilk ? ilk.yer : SY.sonYer});
+  const yl = yazdiqcaSiyahi(yer, () => SY.yer.map(y => y[1]));
+  const aid = el('select', null, ...SY.anbar.map(a => el('option', {value: a[0], text: a[2], selected: a[0] === (ilk ? ilk.aid : ses.wh)})));
+  const ad = el('input', {placeholder: 'Faktiki ad (sənəddəkindən fərqlidirsə)', autocomplete: 'off', value: ilk ? ilk.ad : ''});
+  return {say_, yer, yl, aid, ad};
+}
+function syForm(m, barkod, q) {                                             // m — rəsmi mal; q — rəsmi olmayan mal
+  const wh = syWh(), ses = wh != null ? syAcig(wh) : null; if (!ses) { toast('Əvvəlcə sayıma başlayın'); return; }
+  const f = syFormSahe(ses, null), xeta = el('div', {class: 'xeta'}), btn = el('button', {class: 'b esas', type: 'button', id: 'syYaz', text: 'Yaz'});
+  const vahid = m ? (m.v || '') : (q[3] || ''), ad = m ? m.a : q[2] + ' (rəsmi deyil)', kod = m ? m.k : q[1];
+  const yaz = async () => {
+    const n = ededOxu(f.say_.value);
+    if (!f.say_.value.trim() || !isFinite(n) || n < 0) { xeta.textContent = 'Sayı yazın (0 da ola bilər).'; f.say_.focus(); return; }
+    const y = f.yer.value.trim(); SY.sonYer = y; sySaxla();
+    const sat = {say: n, yer: y, aid: +f.aid.value, ad: f.ad.value.trim(), vahid};
+    if (m) sat.kod = m.k; else sat.mal = q[0];
+    pdBagla();
+    const k = await syYaz(ses, sat);
+    const s = SY.set.find(z => z.kimlik === k);
+    SY.sonId = s ? s.id : 0; syCiz();
+    toast(s ? `✔ Yazıldı: ${say(n)} ${vahid}` + (s.prog != null ? ` · proqramda ${say(s.prog)}` : '') : navigator.onLine === false ? 'Yazıldı — internet gələndə göndəriləcək' : 'Yazıldı', 3.5);
+  };
+  btn.addEventListener('click', yaz);
+  f.say_.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); yaz(); } });
+  pdAc(el('div', null, el('div', {class: 'kart'}, el('div', {class: 'ad', text: ad}), el('div', {class: 'alt', text: kod + ' · ' + (vahid || 'vahid yoxdur')}),
+      el('label', {class: 'sahe'}, 'Say (saydığınız miqdar' + (vahid ? ', ' + vahid : '') + ')', f.say_),
+      el('label', {class: 'sahe'}, 'Mal harada durur?', f.yer), f.yl,
+      el('label', {class: 'sahe'}, 'Hansı anbar hesabına aiddir', f.aid), el('label', {class: 'sahe'}, 'Faktiki ad (istəyə bağlı)', f.ad), xeta,
+      el('div', {class: 'qeyd', text: 'Proqramdakı qalığı yazandan sonra görəcəksiniz.'})),
+    el('div', {class: 'row'}, btn)));
+  setTimeout(() => f.say_.focus(), 80);
+}
+function syYeniForm(barkod, ad0) {                                          // rəsmi olmayan yeni mal (UyumSoft-da kartı yoxdur)
+  const wh = syWh(), ses = wh != null ? syAcig(wh) : null; if (!ses) { toast('Əvvəlcə sayıma başlayın'); return; }
+  const f = syFormSahe(ses, null), xeta = el('div', {class: 'xeta'}), btn = el('button', {class: 'b esas', type: 'button', id: 'syYeniYaz', text: 'Yaz'});
+  const ad = el('input', {placeholder: 'Malın adı (sizin yazdığınız — faktiki ad)', autocomplete: 'off', value: ad0 || ''});
+  const bk = el('input', {inputmode: 'numeric', placeholder: 'Barkod (varsa)', autocomplete: 'off', value: barkod || ''});
+  const vah = el('input', {placeholder: 'Vahid (ədəd, metr …)', autocomplete: 'off'});
+  const ver = el('input', {type: 'checkbox', id: 'syBkVer'}); const verL = el('label', {class: 'qutu-sat'}, ver, ' Barkod yoxdur — mərkəz öz barkodunu versin');
+  const yaz = async () => {
+    const n = ededOxu(f.say_.value);
+    if (!ad.value.trim()) { xeta.textContent = 'Malın adını yazın.'; ad.focus(); return; }
+    if (!f.say_.value.trim() || !isFinite(n) || n < 0) { xeta.textContent = 'Sayı yazın (0 da ola bilər).'; f.say_.focus(); return; }
+    const y = f.yer.value.trim(); SY.sonYer = y; sySaxla();
+    const yeni = {ad: ad.value.trim(), vahid: vah.value.trim(), kimlik: yeniUuid()};
+    if (bk.value.trim()) yeni.barkod = bk.value.trim(); else if (ver.checked) yeni.barkod_ver = true;
+    pdBagla();
+    const k = await syYaz(ses, {yeni, say: n, yer: y, aid: +f.aid.value, ad: '', vahid: yeni.vahid});
+    const s = SY.set.find(z => z.kimlik === k);
+    SY.sonId = s ? s.id : 0; syCiz();
+    toast(s ? '✔ Yazıldı' + (s.barkod ? ` · barkod: ${s.barkod}` : '') : 'Yazıldı — internet gələndə göndəriləcək', 4);
+  };
+  btn.addEventListener('click', yaz);
+  pdAc(el('div', null, el('div', {class: 'kart'}, el('div', {class: 'ad', text: 'Yeni (rəsmi olmayan) mal'}),
+      el('div', {class: 'qeyd', text: barkod ? 'Bu barkod sistemdə yoxdur. Malın adını yazın — o, UyumSoft kartına bağlanana qədər «rəsmi olmayan» sayılacaq.' : 'UyumSoft-da kartı olmayan mal. Adını yazın — sonra administrator UyumSoft kartına bağlaya bilər.'}),
+      el('label', {class: 'sahe'}, 'Ad', ad), el('label', {class: 'sahe'}, 'Barkod', bk), verL, el('label', {class: 'sahe'}, 'Vahid', vah),
+      el('label', {class: 'sahe'}, 'Say', f.say_), el('label', {class: 'sahe'}, 'Mal harada durur?', f.yer), f.yl,
+      el('label', {class: 'sahe'}, 'Hansı anbar hesabına aiddir', f.aid), xeta), el('div', {class: 'row'}, btn)));
+  setTimeout(() => (ad.value ? f.say_ : ad).focus(), 80);
+}
+function syRedakte(s) {                                                     // sətri dəyiş / sil (internet lazımdır)
+  const wh = syWh(), ses = SY.ses.find(z => z.id === s.ses); if (!ses) return;
+  const a = syMalAdi(s), f = syFormSahe(ses, {say: s.say, yer: syYerAd(s.yer), aid: s.aid, ad: s.ad || ''}), xeta = el('div', {class: 'xeta'});
+  const sakla = el('button', {class: 'b esas', type: 'button', id: 'syDeyis', text: 'Yadda saxla'}), sil = el('button', {class: 'b', type: 'button', id: 'sySil', text: '🗑 Sətri sil'});
+  const emr = async (p, ok) => {
+    if (navigator.onLine === false) { xeta.textContent = 'Dəyişmək üçün internet lazımdır.'; return; }
+    sakla.disabled = sil.disabled = true;
+    try {
+      const r = await api('api_say_emel', tok(), Object.assign({id: s.id, ver: s.ver}, p));
+      const by = new Map(SY.set.map(z => [z.id, z])); for (const x of r.rows || []) { if (x.st === 'silinib') by.delete(x.id); else by.set(x.id, x); }
+      SY.set = [...by.values()].sort((u, w) => u.id - w.id); SY.q = null; sySaxla(); pdBagla(); syCiz(); toast(ok, 2.5); syYenile(true);
+    } catch (e) {
+      xeta.textContent = e.kod === 'CONFLICT' ? 'Sətir artıq dəyişib — səhifə yenilənir, yenidən açın.' : e.message;
+      if (e.kod === 'CONFLICT') syYenile(true);
+    } finally { sakla.disabled = sil.disabled = false; }
+  };
+  sakla.addEventListener('click', () => {
+    const n = ededOxu(f.say_.value);
+    if (!f.say_.value.trim() || !isFinite(n) || n < 0) { xeta.textContent = 'Sayı yazın (0 da ola bilər).'; return; }
+    emr({emr: 'deyis', say: n, yer: f.yer.value.trim(), aid: +f.aid.value, ad: f.ad.value.trim()}, '✔ Dəyişdi');
+  });
+  sil.addEventListener('click', async () => { if (await sorus(`«${a.ad}» sətri silinsin?`, 'Sil', 'Ləğv')) emr({emr: 'sil'}, 'Silindi'); });
+  pdAc(el('div', null, el('div', {class: 'kart'}, el('div', {class: 'ad', text: a.ad}), el('div', {class: 'alt', text: (a.kod || '') + ' · ' + (a.vahid || 'vahid yoxdur')}),
+      el('label', {class: 'sahe'}, 'Say', f.say_), el('label', {class: 'sahe'}, 'Mal harada durur?', f.yer), f.yl,
+      el('label', {class: 'sahe'}, 'Hansı anbar hesabına aiddir', f.aid), el('label', {class: 'sahe'}, 'Faktiki ad', f.ad), xeta,
+      s.prog != null ? el('div', {class: 'qeyd', text: `Yazılanda proqramda: ${say(s.prog)}`}) : null),
+    el('div', {class: 'row'}, sakla, sil)));
+}
+// ---- nəticə: bu sayımda fərqlər (api_say_qaliq)
+const syFerqYazi = x => x.ferq == null ? 'qismən' : Math.abs(x.ferq) < 1e-9 ? '0' : (x.ferq > 0 ? '+' : '−') + say(Math.abs(x.ferq));
+const syQSetir = x => ({aid: x[0], ak: x[1], kod: x[2], mal: x[3], ad: x[4], real: x[5], prog: x[6], fakt: x[7], ferq: x[8], tap: x[9], har: x[10], xeb: x[11], son: x[12], yerler: x[13] || [], oz: x[14], aciq: x[15]});
+function syYerlerYazi(x) { return (x.yerler || []).map(y => `${y[0] || 'yer yazılmayıb'} ${say(y[1])}`).join(' · '); }
+function syQSetirCiz(x, adGoster) {
+  const ferqS = syFerqYazi(x), rg = x.ferq == null || Math.abs(x.ferq) < 1e-9 ? '' : x.ferq > 0 ? 'g' : 'q';
+  const l1 = [x.fakt != null ? `faktiki ${say(x.fakt)}` : `tapılıb ${say(x.tap)} (qismən)`, x.prog != null ? `proqram ${say(x.prog)}` : null].filter(Boolean).join(' · ');
+  return el('div', {class: 'sr'}, el('span', null, el('div', {text: (adGoster ? (x.real || x.ad || x.kod) + ' · ' : '') + syAnbarKod(x.aid)}), el('div', {class: 'alt', text: l1}),
+      syYerlerYazi(x) ? el('div', {class: 'alt', text: '📍 ' + syYerlerYazi(x)}) : null, x.xeb ? el('div', {class: 'alt syq', text: '⚠ yoxla — sayımdan sonra hərəkət var'}) : null),
+    el('b', {class: 'syf ' + rg, text: ferqS}));
+}
+async function syQaliq(zorla) {                                             // bütün görünən (anbar, mal) sətirləri: kod → [sətirlər]
+  if (SY.hazir !== true || !S.giris || navigator.onLine === false) return SY.q;
+  if (SY.q && !zorla && Date.now() - SY.qT < 45000) return SY.q;
+  if (SY.qYuk) return SY.q;
+  SY.qYuk = true;
+  try {
+    const r = await api('api_say_qaliq', tok(), {}), m = new Map();
+    for (const row of r.rows || []) { const x = syQSetir(row), k = String(x.kod || '').toLowerCase(); if (!m.has(k)) m.set(k, []); m.get(k).push(x); }
+    SY.q = m; SY.qT = Date.now();
+  } catch (e) { /* səssiz — nəticə sonra gələr */ } finally { SY.qYuk = false; }
+  return SY.q;
+}
+async function syNetice(wh) {
+  const yer = $('#syNet'); yer.replaceChildren(el('div', {class: 'qeyd', text: 'Yüklənir…'}));
+  if (navigator.onLine === false) { yer.replaceChildren(el('div', {class: 'qeyd', text: 'Nəticə üçün internet lazımdır.'})); return; }
+  await syQaliq(true);
+  SY.net = wh; syNetCiz();
+}
+function syNetCiz() {
+  const yer = $('#syNet'); if (!yer) return;
+  if (SY.net == null) { yer.replaceChildren(); return; }
+  if (!SY.q) { yer.replaceChildren(el('div', {class: 'qeyd', text: 'Yüklənir…'})); return; }
+  const l = []; for (const a of SY.q.values()) for (const x of a) if (x.aid === SY.net || (x.yerler || []).some(y => y[2] === SY.net)) l.push(x);
+  const fx = l.filter(x => x.ferq != null && Math.abs(x.ferq) > 1e-9).sort((a, b) => Math.abs(b.ferq) - Math.abs(a.ferq)), xe = l.filter(x => x.xeb && !fx.includes(x)), ok = l.length - fx.length;
+  yer.replaceChildren(el('div', {class: 'kart'}, el('div', {class: 'ad', text: `Nəticə — ${l.length} mal sayılıb`}), el('div', {class: 'qeyd', text: `Fərqli: ${fx.length} · uyğun: ${ok}` + (xe.length ? ` · yoxlamalı: ${xe.length}` : '')}),
+    ...(fx.length ? [el('div', {class: 'qegr', text: 'Fərqlər (faktiki − proqram)'}), ...fx.slice(0, 80).map(x => syQSetirCiz(x, true))] : [el('div', {class: 'okm', text: 'Hələlik fərq yoxdur.'})]),
+    ...(xe.length ? [el('div', {class: 'qegr', text: '⚠ Yoxlamalı'}), ...xe.slice(0, 40).map(x => syQSetirCiz(x, true))] : []),
+    el('div', {class: 'row'}, el('button', {class: 'b', type: 'button', text: 'Bağla', onclick: () => { SY.net = null; syNetCiz(); }}))));
+}
+// ---- mal kartında və qalıq siyahısında: proqram + faktiki + fərq + yer
+function syMalInfo(kod, yer) {
+  if (SY.hazir !== true || !yer) return;
+  syQaliq().then(mp => {
+    const l = mp && mp.get(String(kod).toLowerCase()); if (!l || !l.length || !yer.isConnected) return;
+    yer.hidden = false; yer.replaceChildren(el('div', {class: 'qegr', text: 'Sayım (faktiki qalıq)'}), ...l.map(x => syQSetirCiz(x, false)));
+  });
+}
+function syQaliqAnbar(ad) {                                                 // «Qalıq» siyahısı: seçilən anbar üçün kod → sətir (sayım olan mallar)
+  if (SY.hazir !== true || !SY.q) return null;
+  const a = SY.anbar.find(x => x[2] === ad); if (!a) return null;
+  const m = new Map(); for (const [k, l] of SY.q) { const x = l.find(z => z.aid === a[0]); if (x) m.set(k, x); }
+  return m;
+}
+setInterval(() => {                                                          // «Sayım» açıqdırsa 15 san-dən bir (başqa sayanların sətirləri); növbədəki sətirlər internet gələndə göndərilir
+  if (document.hidden || !S.giris || navigator.onLine === false) return;
+  syGonder();
+  if (document.querySelector('.v.sec').id === 'v-sayim' && SY.hazir === true) syYenile(true);
 }, 15000);
 
 // ---------------------------------------------------------------- başlanğıc
