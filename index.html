@@ -4254,7 +4254,8 @@ function qbQXeta(t) { const x = $('#qbQXeta'); if (x) x.textContent = t; else if
 function qbEyniMi(q, sat, r) {                                               // mərkəzdə artıq yazılmış qəbul (təkrar göndəriş) qaralama ilə eynidir? (başlıq + hər sətrin anbarı və miqdarı)
   const b = r.qebul || {}, ad = t => String(t || '').trim().replace(/\s+/g, ' ');
   if ((ad(b.sat) !== sat && !(b.sy != null && ad(b.sy) === sat)) || b.gun !== q.gun || ad(b.qeyd) !== ad(q.qeyd)) return false;      // satıcı adı sənəddən düzəlibsə (sy = göndərdiyimiz ad) də eynidir
-  const a1 = q.setir.map(x => `${x.wh}|${+x.miq}`).sort(), a2 = (r.setirler || []).map(x => `${x.wh}|${+x.miq}`).sort();
+  const ky = x => `${x.wh}|${+x.miq}|${x.kod ? '' : ad(x.ad).toLowerCase()}|${x.kod ? ad(x.da) : ''}`;                 // 051: kodsuz sətirdə yazılan ad, tanınan sətirdə «doğru ad» da eyni olmalıdır — yoxsa sonradan dəyişən qaralama «yazılıb» sayılıb silinərdi
+  const a1 = q.setir.map(ky).sort(), a2 = (r.setirler || []).map(ky).sort();
   return a1.length === a2.length && a1.every((v, k) => v === a2[k]);
 }
 async function qbGonder() {
