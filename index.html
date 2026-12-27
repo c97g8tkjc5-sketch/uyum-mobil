@@ -4254,9 +4254,17 @@ function qbQXeta(t) { const x = $('#qbQXeta'); if (x) x.textContent = t; else if
 function qbEyniMi(q, sat, r) {                                               // mərkəzdə artıq yazılmış qəbul (təkrar göndəriş) qaralama ilə eynidir? (başlıq + hər sətrin anbarı və miqdarı)
   const b = r.qebul || {}, ad = t => String(t || '').trim().replace(/\s+/g, ' ');
   if ((ad(b.sat) !== sat && !(b.sy != null && ad(b.sy) === sat)) || b.gun !== q.gun || ad(b.qeyd) !== ad(q.qeyd)) return false;      // satıcı adı sənəddən düzəlibsə (sy = göndərdiyimiz ad) də eynidir
-  const ky = x => `${x.wh}|${+x.miq}|${x.kod ? '' : ad(x.ad).toLowerCase()}|${x.kod ? ad(x.da) : ''}`;                 // 051: kodsuz sətirdə yazılan ad, tanınan sətirdə «doğru ad» da eyni olmalıdır — yoxsa sonradan dəyişən qaralama «yazılıb» sayılıb silinərdi
-  const a1 = q.setir.map(ky).sort(), a2 = (r.setirler || []).map(ky).sort();
-  return a1.length === a2.length && a1.every((v, k) => v === a2[k]);
+  // 051: kodsuz sətirdə yazılan ad, tanınan sətirdə «doğru ad» eyni olmalıdır — yoxsa sonradan dəyişən qaralama «yazılıb» deyə silinərdi, dəyişiklik itərdi.
+  // Telefon barkodu tanımayıb sətri adla göndərə bilər, mərkəz isə barkoddan kodu tapıb: belə sətir mərkəzdə «kodlu» görünür, yazılan ad isə «fad»dadır — hər iki oxunuş qəbul olunur
+  const yaz = x => ad(x.fad != null ? x.fad : x.ad).toLowerCase();
+  const kl = q.setir.map(x => x.kod ? `${x.wh}|${+x.miq}|K|${ad(x.da)}` : `${x.wh}|${+x.miq}|N|${ad(x.ad).toLowerCase()}`);
+  const sv = (r.setirler || []).map(x => ({k1: `${x.wh}|${+x.miq}|K|${ad(x.da)}`, k2: `${x.wh}|${+x.miq}|N|${yaz(x)}`, kod: !!x.kod}));
+  const ist = sv.map(() => false);
+  return kl.length === sv.length && kl.every(k => {
+    const i = sv.findIndex((v, j) => !ist[j] && ((v.kod && k === v.k1) || k === v.k2));
+    if (i < 0) return false;
+    ist[i] = true; return true;
+  });
 }
 async function qbGonder() {
   const q = qbQaral(); if (!q || QB.gonderilir) return;
