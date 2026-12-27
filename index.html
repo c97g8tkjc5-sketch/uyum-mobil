@@ -200,7 +200,7 @@ nav.sx button { font-size: 11px; letter-spacing: -.2px; } nav.sx i { right: 0; }
 <datalist id="dlTey"></datalist><datalist id="dlKont"></datalist>
 <script>
 'use strict';
-const SURUM = '0.3.29 · 27.12.2026';
+const SURUM = '0.3.30 · 27.12.2026';
 const LIB = 'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.3/dist/iife/ponyfill.min.js';
 const FORMATLAR = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code', 'data_matrix'];
 const NOV_AD = {MEDAXIL: 'Mədaxil', MEXARIC: 'Çıxış'};
@@ -4044,10 +4044,10 @@ const QB_VEZ = {gozleyir: '⏳ Sənəd gözləyir', mal_yox: '🆕 Yeni mal', ba
 const QB_QERAR = {sened: 'sənədin miqdarı qəbul edildi', duzelt: 'qəbul miqdarı düzəldildi', sorus: 'satıcıdan soruşulur'};
 const QB_SUZ = [['aciq', 'Diqqət tələb edən'], ['bagli', 'Bağlananlar'], ['hamisi', 'Hamısı']];
 let qbSaxT = 0, qbTik = 0;
-function qbSaxla() { clearTimeout(qbSaxT); qbSaxT = setTimeout(() => KV.set('qebul', {uid: QB.uid, hazir: QB.hazir === true, rev: QB.rev, anbar: QB.anbar, sat: QB.sat, set: QB.set, bas: QB.bas}), 300); }
+function qbSaxla() { clearTimeout(qbSaxT); qbSaxT = setTimeout(() => KV.set('qebul', {uid: QB.uid, hazir: QB.hazir === true, rev: QB.rev, anbar: QB.anbar, sat: QB.sat, sb: QB.sb === true, set: QB.set, bas: QB.bas}), 300); }
 const qbQSaxla = () => KV.set('qebulQ', QB.qs);                              // qaralamalar istifadəçi id-sinə görə (başqası öz qaralamasını əzmir)
-function qbYukle(d) { if (d && d.uid) { QB.uid = d.uid; QB.hazir = d.hazir === true ? true : null; QB.rev = d.rev || 0; QB.anbar = d.anbar || []; QB.sat = d.sat || []; QB.set = d.set || []; QB.bas = d.bas || []; } }
-function qbSifirla() { QB.hazir = null; QB.uid = null; QB.rev = 0; QB.anbar = []; QB.sat = []; QB.set = []; QB.bas = []; QB.oflayn = false; QB.sonWh = null; }
+function qbYukle(d) { if (d && d.uid) { QB.uid = d.uid; QB.hazir = d.hazir === true ? true : null; QB.rev = d.rev || 0; QB.anbar = d.anbar || []; QB.sat = d.sat || []; QB.sb = d.sb === true; QB.set = d.set || []; QB.bas = d.bas || []; } }
+function qbSifirla() { QB.hazir = null; QB.uid = null; QB.rev = 0; QB.anbar = []; QB.sat = []; QB.sb = false; QB.set = []; QB.bas = []; QB.oflayn = false; QB.sonWh = null; }
 const qbAdmin = () => tkMe().role === 'admin';
 const qbYazar = () => QB.anbar.filter(a => a[3]);
 const qbAnbarKod = id => { const a = QB.anbar.find(x => x[0] === id); return a ? a[1] : '?'; };
@@ -4067,7 +4067,7 @@ function qbBirlesdir(r) {                                                    // 
   for (const i of [...Bm.keys()]) if (!var_.has(i)) Bm.delete(i);
   QB.set = [...Sm.values()].sort((a, b) => a.id - b.id); QB.bas = [...Bm.values()].sort((a, b) => a.id - b.id);
 }
-function qbTetbiq(r) { qbBirlesdir(r); QB.rev = r.max_rev || 0; QB.anbar = r.anbarlar || []; QB.sat = r.saticilar || []; QB.hazir = true; }
+function qbTetbiq(r) { qbBirlesdir(r); QB.rev = r.max_rev || 0; QB.anbar = r.anbarlar || []; QB.sat = r.saticilar || []; QB.sb = r.sat_bos === true; QB.hazir = true; }
 function qbNav() {
   const b = $('nav button[data-v="qebul"]'), n = $('#nQebul'); if (!b) return;
   const ac = !!S.giris && QB.hazir === true && QB.uid === tkMe().id && qbYazar().length > 0, d = ac ? qbSayac() : 0;
@@ -4125,13 +4125,13 @@ function qbCiz(yalnizSiyahi) {
   $('#qbSuz').replaceChildren(...QB_SUZ.map(([k, t]) => el('button', {class: 'b' + (QB.suz === k ? ' sec' : ''), type: 'button', text: t, onclick: () => { QB.suz = k; qbCiz(true); }})));
   qbSiyahiCiz();
 }
-const qbSatSiyahi = () => [...new Set([...((S.db && S.db.kontragentler) || []), ...QB.sat].map(String))];            // rəsmi kontragent siyahısı + əvvəlki qəbullardakı satıcılar
+const qbSatSiyahi = () => { const gor = new Set(), c = []; for (const x of [...((S.db && S.db.kontragentler) || []), ...QB.sat]) { const a = String(x || '').trim().replace(/\s+/g, ' '), k = norm(a); if (a && !gor.has(k)) { gor.add(k); c.push(a); } } return c; };            // rəsmi kontragent siyahısı + əvvəlki qəbullardakı satıcılar (hərf/boşluq fərqi olan təkrarlar atılır, rəsmi yazılış üstündür)
 function qbQaralCiz() {                                                      // yeni qəbul düyməsi və ya qaralama kartı (yazılan xanalar yenilənmədə pozulmasın deyə yalnız lazım olanda qurulur)
   const yer = $('#qbQaral'), q = qbQaral(); yer.dataset.k = q ? q.kimlik : ''; yer.classList.toggle('qbkilid', QB.gonderilir);
   if (!qbYazar().length) { yer.replaceChildren(el('div', {class: 'qeyd', text: 'Sizin qəbul yazmaq hüququnuz olan anbar yoxdur.'})); return; }
   if (!q) { yer.replaceChildren(el('div', {class: 'row'}, el('button', {class: 'b esas', type: 'button', id: 'qbYeni', text: '＋ Yeni qəbul (mal gəlib)', onclick: qbYeniQaral}))); return; }
-  const sat = el('input', {id: 'qbSat', placeholder: 'Satıcı (məs: Amper MMC)', autocomplete: 'off', value: q.satici}), sl = yazdiqcaSiyahi(sat, qbSatSiyahi), ip = el('div', {class: 'alt', id: 'qbSatIpucu'});
-  const satIpucu = () => { const t = norm(sat.value.trim()); ip.textContent = t && !qbSatSiyahi().some(x => norm(String(x)) === t) ? 'Bu satıcı siyahıda yoxdur. Sənədin avtomatik bağlanması üçün adı UyumSoft-dakı kimi yazın.' : ''; };
+  const sat = el('input', {id: 'qbSat', placeholder: 'Siyahıdan seçin (yazdıqca süzülür)' + (QB.sb ? '; bilmirsinizsə boş buraxın' : ''), autocomplete: 'off', value: q.satici}), sl = yazdiqcaSiyahi(sat, qbSatSiyahi), ip = el('div', {class: 'alt', id: 'qbSatIpucu'});
+  const satIpucu = () => { const t = norm(sat.value.trim()); ip.textContent = !t ? (QB.sb ? 'Satıcını bilmirsinizsə boş buraxın — UyumSoft sənədi yüklənəndə satıcı adı özü dolacaq.' : '') : !qbSatSiyahi().some(x => norm(String(x)) === t) ? 'Siyahıda yoxdur — yeni satıcı kimi yazılacaq. UyumSoft sənədi yüklənəndə rəsmi adla düzələ bilər.' : ''; };
   sat.addEventListener('input', () => { q.satici = sat.value; qbQSaxla(); satIpucu(); });
   sat.addEventListener('change', () => { q.satici = sat.value; qbQSaxla(); satIpucu(); }); satIpucu();
   const gun = el('input', {id: 'qbGun', type: 'date', value: q.gun, max: bugun(), min: qbGunAd(60)});
@@ -4250,7 +4250,7 @@ function qbYeniMalForm(barkod, i) {                                          // 
 function qbQXeta(t) { const x = $('#qbQXeta'); if (x) x.textContent = t; else if (t) toast(t, 5); }                  // xəta xanası səhifə dəyişəndə yenidən qurulur — hər dəfə təzədən tapılır
 function qbEyniMi(q, sat, r) {                                               // mərkəzdə artıq yazılmış qəbul (təkrar göndəriş) qaralama ilə eynidir? (başlıq + hər sətrin anbarı və miqdarı)
   const b = r.qebul || {}, ad = t => String(t || '').trim().replace(/\s+/g, ' ');
-  if (ad(b.sat) !== sat || b.gun !== q.gun || ad(b.qeyd) !== ad(q.qeyd)) return false;
+  if ((ad(b.sat) !== sat && !(b.sy != null && ad(b.sy) === sat)) || b.gun !== q.gun || ad(b.qeyd) !== ad(q.qeyd)) return false;      // satıcı adı sənəddən düzəlibsə (sy = göndərdiyimiz ad) də eynidir
   const a1 = q.setir.map(x => `${x.wh}|${+x.miq}`).sort(), a2 = (r.setirler || []).map(x => `${x.wh}|${+x.miq}`).sort();
   return a1.length === a2.length && a1.every((v, k) => v === a2[k]);
 }
@@ -4259,7 +4259,7 @@ async function qbGonder() {
   const sat = q.satici.trim().replace(/\s+/g, ' ');
   if (q.yazildi) { qbQXeta('Bu qaralama artıq mərkəzdə yazılıb, amma sonradan dəyişdirilib. Dəyişikliyi aşağıdakı siyahıda həmin sətirləri açıb düzəldin, sonra qaralamanı silin.'); return; }
   if (!S.giris) { qbQXeta('Sessiya bitib — Ayarlardan yenidən daxil olun (qaralama itmir).'); return; }
-  if (!sat) { qbQXeta('Satıcını yazın.'); $('#qbSat').focus(); return; }
+  if (!sat && !QB.sb) { qbQXeta('Satıcını yazın.'); $('#qbSat').focus(); return; }                // mərkəzdə 048 yoxdursa satıcı məcburidir
   if (!q.gun || q.gun > bugun() || q.gun < qbGunAd(60)) { qbQXeta('Gəlmə tarixi düzgün deyil (bu gündən gec və ya 60 gündən köhnə ola bilməz).'); return; }
   if (!q.setir.length) { qbQXeta('Ən azı bir mal əlavə edin.'); return; }
   if (navigator.onLine === false) { qbQXeta('Göndərmək üçün internet lazımdır. Qaralama telefonda qalır — internet gələndə yenidən «Göndər» basın.'); return; }
@@ -4291,7 +4291,7 @@ function qbSiyahiCiz() {
   const sirali = [...qrup.entries()].sort((a, b) => (qbBas(a[0]).gun || '').localeCompare(qbBas(b[0]).gun || '') * (QB.suz === 'aciq' ? 1 : -1) || a[0] - b[0]);
   yer.replaceChildren(...sirali.flatMap(([id, sl]) => {
     const b = qbBas(id), gun = qbGunFerq(b.gun);
-    return [el('div', {class: 'qegr' + (sl.some(qbKohne) ? ' gecikib' : ''), text: `${b.sat || '?'} · ${tarixAz(b.gun)}` + (gun > 0 && sl.some(s => s.st === 'gozleyir') ? ` · ${gun} gün` : '') + (b.kimad ? ` · ${b.kimad}` : '')}),
+    return [el('div', {class: 'qegr' + (sl.some(qbKohne) ? ' gecikib' : ''), text: `${b.sat || '(satıcı yazılmayıb)'}${b.sy ? ' (yazılan: ' + b.sy + ')' : ''} · ${tarixAz(b.gun)}` + (gun > 0 && sl.some(s => s.st === 'gozleyir') ? ` · ${gun} gün` : '') + (b.kimad ? ` · ${b.kimad}` : '')}),
       ...sl.map(qbSetirKart)];
   }));
 }
@@ -4312,7 +4312,7 @@ function qbSetirAc(s) {                                                      // 
   const sahib = admin || (s.kim === me.id && QB.anbar.some(a => a[0] === s.wh && a[3]));
   const miq = el('input', {id: 'qbEMiq', inputmode: 'decimal', autocomplete: 'off', value: String(s.miq).replace('.', ',')}), xeta = el('div', {class: 'xeta'});
   const ish = async (fn) => { try { xeta.textContent = ''; await fn(); } catch (e) { xeta.textContent = e.message; } };
-  const al = [el('div', {class: 'alt', text: `${s.kod || 'kodsuz'} · ${QB_VEZ[s.st] || s.st}`}), el('div', {class: 'alt', text: `${b.sat || '?'} · ${tarixAz(b.gun)} · anbar ${qbAnbarKod(s.wh)}` + (b.kimad ? ` · yazan ${b.kimad}` : '')})];
+  const al = [el('div', {class: 'alt', text: `${s.kod || 'kodsuz'} · ${QB_VEZ[s.st] || s.st}`}), el('div', {class: 'alt', text: `${b.sat || '(satıcı yazılmayıb)'}${b.sy ? ' (yazılan: ' + b.sy + ')' : ''} · ${tarixAz(b.gun)} · anbar ${qbAnbarKod(s.wh)}` + (b.kimad ? ` · yazan ${b.kimad}` : '')})];
   if (s.bk) al.push(el('div', {class: 'alt', text: '▮ ' + s.bk}));
   if (s.sn) al.push(el('div', {class: 'alt', text: `Sənəd: ${s.sn}${s.sg ? ' · ' + tarixAz(s.sg) : ''}${s.sm != null ? ' · sənəddə ' + say(s.sm) : ''}`}));
   if (s.st === 'ferq' || s.qr) al.push(el('div', {class: 'qeyd', text: `Qəbul: ${say(s.miq)} ${s.vh || ''} · sənəd: ${s.sm != null ? say(s.sm) : '—'}` + (s.qr ? ` · ${QB_QERAR[s.qr] || s.qr}${s.qk ? ' (' + s.qk + ')' : ''}` : '')}));
@@ -4368,7 +4368,7 @@ function qbKartInfo(kod) {                                                   // 
   const L = qbGozlar(kod); if (!L.length) return null;
   const cem = L.reduce((a, s) => a + (+s.miq || 0), 0), vh = L[0].vh || '';
   return el('div', {class: 'kart qbinfo', id: 'qbKartInfo'}, el('div', {class: 'qbg', text: `⏳ Sənəd gözləyir: ${say(cem)} ${vh}`.trim()}),
-    ...L.slice(0, 5).map(s => el('div', {class: 'alt', text: `${qbAnbarKod(s.wh)}: ${say(s.miq)} · ${qbBas(s.q).sat || '?'} · ${tarixAz(qbBas(s.q).gun)}`})),
+    ...L.slice(0, 5).map(s => el('div', {class: 'alt', text: `${qbAnbarKod(s.wh)}: ${say(s.miq)} · ${qbBas(s.q).sat || '(satıcı yazılmayıb)'} · ${tarixAz(qbBas(s.q).gun)}`})),
     el('div', {class: 'qeyd', text: 'Mal anbara gəlib, sənəd hələ yüklənməyib — yuxarıdakı rəsmi qalıq dəyişməyib. Sənəd gələndə özü bağlanacaq.'}));
 }
 setInterval(() => {                                                          // «Qəbul» açıqdırsa 15 san-dən bir, başqa səhifədə 60 san-dən bir (nişan üçün)
