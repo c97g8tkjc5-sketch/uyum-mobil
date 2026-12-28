@@ -4228,7 +4228,7 @@ function qbSetirForm(m, barkod, i) {                                         // 
       barkod || (x && x.barkod) ? el('div', {class: 'alt', text: '▮ ' + (barkod || x.barkod)}) : null),
     (barkod && barkodEmsal(barkod) !== 1) ? el('div', {class: 'qeyd', id: 'qbQutu', text: `Bu qutu barkodudur: 1 qutu = ${say(barkodEmsal(barkod))} ${vahid || 'vahid'}. Miqdarı ${vahid || 'vahid'} ilə yazın (qutu sayı × ${say(barkodEmsal(barkod))}).`}) : null,
     el('label', {class: 'sahe'}, 'Gələn miqdar' + (vahid ? ` (${vahid})` : ''), miq), el('label', {class: 'sahe'}, 'Hansı anbara gəlib', wh),
-    el('label', {class: 'sahe'}, 'Doğru ad (istəyə bağlı)', da), el('div', {class: 'qeyd', text: 'Sistemdəki ad natamam və ya yanlışdırsa, düzgün adı yazın — qəbul göndəriləndə malın «Faktiki ad» xanasına yazılacaq (xana boşdursa). Eyni mal yenə qəbul olunanda bağlı ad özü görünəcək.'}), xeta,
+    el('label', {class: 'sahe'}, 'Doğru ad (istəyə bağlı)', da), el('div', {class: 'qeyd', text: 'Sistemdəki ad natamam və ya yanlışdırsa, düzgün adı yazın — qəbul göndəriləndə malın «Faktiki ad» xanasına yazılacaq (xana boşdursa). Eyni mal yenə qəbul olunanda, sətrin təfərrüatında bu ad göstəriləcək. Yazılmış adı düzəltmək üçün kompüter proqramından istifadə edin.'}), xeta,
     el('div', {class: 'row'}, i >= 0 ? el('button', {class: 'b', type: 'button', id: 'qbFSil', text: 'Sətri sil', onclick: () => { q.setir.splice(i, 1); qbQSaxla(); pdBagla(); qbSetirlerCiz(); }}) : null,
       el('button', {class: 'b esas', type: 'button', id: 'qbFYaz', text: i >= 0 ? 'Yadda saxla' : 'Əlavə et', onclick: yaz}))));
   setTimeout(() => miq.focus(), 60);
@@ -4287,7 +4287,7 @@ async function qbGonder() {
   const uid = tkMe().id;
   try {
     const r = await api('api_qebul_yarat', tok(), {kimlik: q.kimlik, satici: sat, gun: q.gun, qeyd: q.qeyd.trim(),
-      setirler: q.setir.map(x => { const o = {kimlik: x.kimlik, wh: x.wh, miq: x.miq, vahid: x.vahid || ''}; if (x.kod) { o.kod = x.kod; if (x.da) o.dogru_ad = x.da; } else o.ad = x.ad; if (x.barkod) o.barkod = x.barkod; return o; })});
+      setirler: q.setir.map(x => { const o = {kimlik: x.kimlik, wh: x.wh, miq: x.miq, vahid: x.vahid || ''}; if (x.kod) { o.kod = x.kod; if (x.da) o.dogru_ad = x.da; } else { o.ad = x.ad; if (x.barkod) o.dogru_ad = x.ad; } if (x.barkod) o.barkod = x.barkod; return o; })});     // 053: barkodu yalnız mərkəz tanıyırsa (telefonun siyahısı köhnədir) yazılan ad tapılan kartın «Faktiki ad»ına da yazılsın; mərkəz tanımırsa özü atır
     const n = (r.setirler || []).length || q.setir.length, yeni = (r.setirler || []).filter(s => s.st === 'mal_yox').length;
     if (r.tekrar && !qbEyniMi(q, sat, r)) {                                  // əvvəlki göndəriş mərkəzdə yazılıb (cavab itmişdi), qaralama isə sonradan dəyişib — dəyişiklik yazılmayıb, qaralamanı SİLMİRİK
       q.yazildi = true; qbQSaxla(); await qbYenileGozle(); qbCiz();
