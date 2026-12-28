@@ -111,6 +111,9 @@ textarea { min-height: 70px; resize: vertical; }
 .qeok { flex: none; width: 50px; border: 0; background: transparent; font-size: 24px; color: var(--y); cursor: pointer; }
 .qetx { flex: 1; min-width: 0; text-align: left; border: 0; background: transparent; color: inherit; font: inherit; padding: 10px 12px 10px 0; cursor: pointer; }
 .qetx .t { overflow-wrap: anywhere; font-weight: 600; } .qetx .m { color: var(--boz); font-size: 13px; margin-top: 2px; display: flex; gap: 8px; flex-wrap: wrap; }
+.skb .skb-bas { margin-bottom: 4px; } .skb .skr { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; } .skth { position: relative; width: 88px; } .skth img, .skth .skph { width: 88px; height: 88px; object-fit: cover; border-radius: 10px; border: 1px solid var(--xett); display: flex; align-items: center; justify-content: center; font-size: 28px; background: var(--kart); } .skth.nov img { opacity: .6; }
+.skx { position: absolute; top: -8px; right: -8px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--xett); background: var(--kart); color: var(--qr); font-size: 16px; line-height: 1; padding: 0; } .skz { display: block; text-align: center; font-size: 11px; color: var(--boz); margin-top: 2px; }
+.skadd { width: 88px; height: 88px; border-radius: 10px; border: 2px dashed var(--xett); background: transparent; color: var(--boz); font-size: 13px; padding: 4px; } .skbig img { max-width: 100%; max-height: 68vh; border-radius: 8px; display: block; margin: 0 auto 8px; }
 .qegr { margin: 14px 0 2px; font-weight: 650; font-size: 14px; color: var(--boz); } .qegr.gecikib { color: var(--qr); } .qegr.bugun { color: var(--mt); }
 .qetar.gecikib { color: var(--qr); font-weight: 600; } .qetar.bugun { color: var(--mt); font-weight: 600; }
 #qeKart .row { margin-top: 8px; } #qeKart .row input[type=date] { flex: 1; min-width: 0; } #qeCh .b.sec, #qeTab .b.sec, #tkTabs .b.sec { background: var(--y); border-color: var(--y); color: #fff; font-weight: 600; }
@@ -200,7 +203,7 @@ nav.sx button { font-size: 11px; letter-spacing: -.2px; } nav.sx i { right: 0; }
 <datalist id="dlTey"></datalist><datalist id="dlKont"></datalist>
 <script>
 'use strict';
-const SURUM = '0.3.33 · 28.12.2026';
+const SURUM = '0.3.34 · 29.12.2026';
 const LIB = 'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.3/dist/iife/ponyfill.min.js';
 const FORMATLAR = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code', 'data_matrix'];
 const NOV_AD = {MEDAXIL: 'Mədaxil', MEXARIC: 'Çıxış'};
@@ -444,6 +447,7 @@ async function yukle() {
   try { const [tk, th] = await Promise.all([KV.get('tsk'), KV.get('tskTh')]); tkYukle(tk); if (th) TK.th = th; } catch (e) {}
   try { const [qq, qth] = await Promise.all([KV.get('qeyd'), KV.get('qeydTh')]); qeYukle(qq); if (qth) QE.th = qth; } catch (e) {}                    // 0.3.24: Qeydlərim-in yerli surəti
   try { ciYukle(await KV.get('cihaz')); } catch (e) {}
+  try { SK.nov = (await KV.get('sekilNov')) || []; } catch (e) {}                                       // 0.3.34: göndərilməmiş mal şəkilləri
   try { qbYukle(await KV.get('qebul')); const d = await KV.get('qebulQ'); QB.qs = d && d.setir ? {[d.uid]: d} : (d && typeof d === 'object' ? d : {}); } catch (e) {}                                                                      // 0.3.29: Mal qəbulu (yerli surət + qaralama)
   try { syYukle(await KV.get('sayim')); SY.nov = (await KV.get('sayimNov')) || []; SY.red = (await KV.get('sayimRed')) || []; } catch (e) {}                                                 // 0.3.28: Anbar sayımı (yerli surət + göndərilməmiş sətirlər)                                                                                                 // 0.3.26: Cihazlar-ın yerli surəti (admin)
   try { const [ch, cth] = await Promise.all([KV.get('chat'), KV.get('chatTh')]); chYukle(ch); if (cth) CH.th = cth; } catch (e) {}      // 0.3.23: çatın yerli surəti      // 0.3.21: tapşırıqların yerli surəti (oflayn baxış)
@@ -672,7 +676,7 @@ function malKarti(m, barkod) {
       ql.length ? ql.map(x => el('div', {class: 'sr'}, el('span', {text: x.anbar}), el('b', {text: say(x.q)}),
         x.tel ? el('i', {text: (x.tel > 0 ? '+' : '−') + say(Math.abs(x.tel)) + ' telefonda'}) : null)) : el('div', {class: 'qeyd', text: 'Heç bir anbarda qalıq yoxdur.'}),
       el('div', {class: 'qeyd', text: `Qalıq ${vaxtQisa(S.db.vaxt)} vəziyyətinədir.`})),
-    sinfo, qbKartInfo(m.k),
+    sinfo, qbKartInfo(m.k), skBolme({acarlar: [skKartAcar(m.k)], yaz: skKartAcar(m.k)}),
     el('div', {class: 'row'},
       el('button', {class: 'b esas', type: 'button', text: 'Mədaxil', onclick: () => emForm(m, 'MEDAXIL', barkod)}),
       el('button', {class: 'b esas2', type: 'button', text: 'Çıxış', onclick: () => emForm(m, 'MEXARIC', barkod)})),
@@ -3714,11 +3718,12 @@ function syNovMe() { const id = syUid(); return SY.nov.filter(x => x.uid === id)
 function syRedMe() { const id = syUid(); return SY.red.filter(x => x.uid === id); }
 const SY_QALICI = new Set(['RIGHT', 'NOTFOUND', 'BAD', 'BARKOD', 'BAGLI', 'CONFLICT']);       // yalnız bunlar qalıcı rəddir; qalan xətalar (şəbəkə, 5xx, kilid, dolu server) — sətir növbədə qalır, təkrar cəhd olunur
 function syRedYaz(x, sebeb) { SY.red.push(Object.assign({}, x, {err: sebeb})); syRedSaxla(); }
-async function syYaz(ses, sat) {                                           // sat: {kod|mal|yeni, say, yer, aid, ad, vahid}
-  const k = yeniUuid();
+async function syYaz(ses, sat) {                                           // sat: {kod|mal|yeni, say, yer, aid, ad, vahid[, kimlik — şəkil r:<kimlik> açarı üçün əvvəlcədən məlum]}
+  const k = sat.kimlik || yeniUuid();
   SY.nov.push(Object.assign({kimlik: k, uid: syUid(), ses: ses.id, at: new Date().toISOString(), son: SY.son}, sat)); syNovSaxla();
   SY.son_kimlik = k; syCiz();
   await syGonder();
+  if (SK.nov.length) skGonder(true);                                        // 0.3.34: sətir mərkəzə çatdı — gözləyən şəkillər də getsin
   return k;
 }
 function syYazNetice(k, qisa) {                                            // «Yazıldı» yalnız mərkəz qəbul edəndə; gözləyirsə / rədd olunubsa — açıq deyilir
@@ -3912,6 +3917,7 @@ function syForm(m, barkod, q, yeni) {                                       // m
       el('label', {class: 'sahe'}, 'Mal harada durur?', f.yer), f.yl,
       el('label', {class: 'sahe'}, 'Hansı anbar hesabına aiddir', f.aid), el('label', {class: 'sahe'}, 'Faktiki ad (istəyə bağlı)', f.ad), xeta,
       el('div', {class: 'qeyd', text: 'Proqramdakı qalığı yazandan sonra görəcəksiniz.'})),
+    ...(m || q ? [skBolme({acarlar: [m ? skKartAcar(m.k) : 'q:' + q[1]], yaz: m ? skKartAcar(m.k) : 'q:' + q[1]})] : []),
     el('div', {class: 'row'}, btn)));
   setTimeout(() => f.say_.focus(), 80);
 }
@@ -3921,6 +3927,7 @@ function syYeniForm(barkod, ad0) {                                          // r
   const ad = el('input', {placeholder: 'Malın adı (sizin yazdığınız — faktiki ad)', autocomplete: 'off', value: ad0 || ''});
   const bk = el('input', {inputmode: 'numeric', placeholder: 'Barkod (varsa)', autocomplete: 'off', value: barkod || ''});
   const vah = el('input', {placeholder: 'Vahid (ədəd, metr …)', autocomplete: 'off'});
+  const kim = yeniUuid();                                                  // 0.3.34: sayım sətrinin kimlik-i — şəkil r:<kimlik> açarı ilə
   const ver = el('input', {type: 'checkbox', id: 'syBkVer'}); const verL = el('label', {class: 'qutu-sat'}, ver, ' Barkod yoxdur — mərkəz öz barkodunu versin');
   const yaz = async () => {
     const n = ededOxu(f.say_.value);
@@ -3931,7 +3938,7 @@ function syYeniForm(barkod, ad0) {                                          // r
     const yeni = {ad: ad.value.trim(), vahid: vah.value.trim(), kimlik: yeniUuid()};
     if (bk.value.trim()) yeni.barkod = bk.value.trim(); else if (ver.checked) yeni.barkod_ver = true;
     pdBagla();
-    const k = await syYaz(ses, {yeni, say: n, yer: y, aid: +f.aid.value, ad: '', vahid: yeni.vahid});
+    const k = await syYaz(ses, {yeni, say: n, yer: y, aid: +f.aid.value, ad: '', vahid: yeni.vahid, kimlik: kim});
     syYazNetice(k, `${say(n)} ${yeni.vahid || ''}`.trim());
   };
   btn.addEventListener('click', yaz);
@@ -3939,7 +3946,7 @@ function syYeniForm(barkod, ad0) {                                          // r
       el('div', {class: 'qeyd', text: barkod ? 'Bu barkod sistemdə yoxdur. Malın adını yazın — o, UyumSoft kartına bağlanana qədər «rəsmi olmayan» sayılacaq.' : 'UyumSoft-da kartı olmayan mal. Adını yazın — sonra administrator UyumSoft kartına bağlaya bilər.'}),
       el('label', {class: 'sahe'}, 'Ad', ad), el('label', {class: 'sahe'}, 'Barkod', bk), verL, el('label', {class: 'sahe'}, 'Vahid', vah),
       el('label', {class: 'sahe'}, 'Say', f.say_), el('label', {class: 'sahe'}, 'Mal harada durur?', f.yer), f.yl,
-      el('label', {class: 'sahe'}, 'Hansı anbar hesabına aiddir', f.aid), xeta), el('div', {class: 'row'}, btn)));
+      el('label', {class: 'sahe'}, 'Hansı anbar hesabına aiddir', f.aid), xeta), skBolme({acarlar: ['r:' + kim], yaz: 'r:' + kim}), el('div', {class: 'row'}, btn)));
   setTimeout(() => (ad.value ? f.say_ : ad).focus(), 80);
 }
 function syRedakte(s) {                                                     // sətri dəyiş / sil (internet lazımdır)
@@ -3968,6 +3975,7 @@ function syRedakte(s) {                                                     // s
       el('label', {class: 'sahe'}, 'Say', f.say_), el('label', {class: 'sahe'}, 'Mal harada durur?', f.yer), f.yl,
       el('label', {class: 'sahe'}, 'Hansı anbar hesabına aiddir', f.aid), el('label', {class: 'sahe'}, 'Faktiki ad', f.ad), xeta,
       s.prog != null ? el('div', {class: 'qeyd', text: `Yazılanda proqramda: ${say(s.prog)}`}) : null),
+    ...(a.kod ? [skBolme({acarlar: [s.kod ? skKartAcar(a.kod) : 'q:' + a.kod], yaz: s.kod ? skKartAcar(a.kod) : 'q:' + a.kod})] : []),
     el('div', {class: 'row'}, sakla, sil)));
 }
 // ---- nəticə: bu sayımda fərqlər (api_say_qaliq)
@@ -4229,13 +4237,14 @@ function qbSetirForm(m, barkod, i) {                                         // 
     (barkod && barkodEmsal(barkod) !== 1) ? el('div', {class: 'qeyd', id: 'qbQutu', text: `Bu qutu barkodudur: 1 qutu = ${say(barkodEmsal(barkod))} ${vahid || 'vahid'}. Miqdarı ${vahid || 'vahid'} ilə yazın (qutu sayı × ${say(barkodEmsal(barkod))}).`}) : null,
     el('label', {class: 'sahe'}, 'Gələn miqdar' + (vahid ? ` (${vahid})` : ''), miq), el('label', {class: 'sahe'}, 'Hansı anbara gəlib', wh),
     el('label', {class: 'sahe'}, 'Doğru ad (istəyə bağlı)', da), el('div', {class: 'qeyd', text: 'Sistemdəki ad natamam və ya yanlışdırsa, düzgün adı yazın — qəbul göndəriləndə malın «Faktiki ad» xanasına yazılacaq (xana boşdursa). Eyni mal yenə qəbul olunanda, sətrin təfərrüatında bu ad göstəriləcək. Yazılmış adı düzəltmək üçün kompüter proqramından istifadə edin.'}), xeta,
+    skBolme({acarlar: [skKartAcar(kod)], yaz: skKartAcar(kod)}),
     el('div', {class: 'row'}, i >= 0 ? el('button', {class: 'b', type: 'button', id: 'qbFSil', text: 'Sətri sil', onclick: () => { q.setir.splice(i, 1); qbQSaxla(); pdBagla(); qbSetirlerCiz(); }}) : null,
       el('button', {class: 'b esas', type: 'button', id: 'qbFYaz', text: i >= 0 ? 'Yadda saxla' : 'Əlavə et', onclick: yaz}))));
   setTimeout(() => miq.focus(), 60);
 }
 function qbYeniMalForm(barkod, i) {                                          // sistemdə olmayan mal: ad məcburi; admin mövcud mala bağlayacaq və ya yeni kart açacaq
   const q = qbQaral(); if (!q || QB.gonderilir) return;
-  const x = i != null && i >= 0 ? q.setir[i] : null;
+  const x = i != null && i >= 0 ? q.setir[i] : null, kim = x ? x.kimlik : yeniUuid();                  // 0.3.34: şəkil r:<sətrin kimlik-i> açarı ilə — kimlik formu açanda məlum olur
   const ad = el('input', {id: 'qbYAd', placeholder: 'Malın adı (qutudakı yazı)', autocomplete: 'off', value: x ? x.ad : ''});
   const miq = el('input', {id: 'qbYMiq', inputmode: 'decimal', placeholder: '0', autocomplete: 'off', value: x ? String(x.miq).replace('.', ',') : ''});
   const vh = el('input', {id: 'qbYVh', placeholder: 'Vahid (ədəd, kq, metr …)', autocomplete: 'off', value: x ? x.vahid : ''});
@@ -4244,7 +4253,7 @@ function qbYeniMalForm(barkod, i) {                                          // 
     const a = ad.value.trim().replace(/\s+/g, ' '), n = ededOxu(miq.value);
     if (a.length < 2) { xeta.textContent = 'Malın adını yazın.'; ad.focus(); return; }
     if (!miq.value.trim() || !isFinite(n) || n <= 0 || n > 1e7) { xeta.textContent = 'Miqdarı yazın (0-dan böyük).'; miq.focus(); return; }
-    const s = {kimlik: x ? x.kimlik : yeniUuid(), kod: '', ad: a, barkod: bk, miq: n, vahid: vh.value.trim(), wh: +wh.value};
+    const s = {kimlik: kim, kod: '', ad: a, barkod: bk, miq: n, vahid: vh.value.trim(), wh: +wh.value};
     QB.sonWh = s.wh;
     if (x) q.setir[i] = s; else q.setir.push(s);
     qbQSaxla(); pdBagla(); qbSetirlerCiz();
@@ -4253,7 +4262,8 @@ function qbYeniMalForm(barkod, i) {                                          // 
       el('div', {class: 'qeyd', text: bk ? `Bu barkod (${bk}) sistemdə tanınmır. Malın doğru adını yazın — yazdığınız ad olduğu kimi qalır; sənəd (UyumSoft) gələndə mal özü həmin sənədə bağlanacaq, barkod da həmin mala keçəcək.`
         : 'Malın doğru adını yazın — yazdığınız ad olduğu kimi qalır; sənəd (UyumSoft) gələndə mal özü həmin sənədə bağlanacaq.'})),
     el('label', {class: 'sahe'}, 'Ad', ad), el('label', {class: 'sahe'}, 'Gələn miqdar', miq), el('label', {class: 'sahe'}, 'Vahid', vh), el('label', {class: 'sahe'}, 'Hansı anbara gəlib', wh), xeta,
-    el('div', {class: 'row'}, x ? el('button', {class: 'b', type: 'button', id: 'qbYSil', text: 'Sətri sil', onclick: () => { q.setir.splice(i, 1); qbQSaxla(); pdBagla(); qbSetirlerCiz(); }}) : null,
+    skBolme({acarlar: ['r:' + kim], yaz: 'r:' + kim}),
+    el('div', {class: 'row'}, x ? el('button', {class: 'b', type: 'button', id: 'qbYSil', text: 'Sətri sil', onclick: () => { skNovSil('r:' + x.kimlik); q.setir.splice(i, 1); qbQSaxla(); pdBagla(); qbSetirlerCiz(); }}) : null,
       el('button', {class: 'b esas', type: 'button', id: 'qbYYaz', text: x ? 'Yadda saxla' : 'Əlavə et', onclick: yaz}))));
   setTimeout(() => ad.focus(), 60);
 }
@@ -4297,6 +4307,7 @@ async function qbGonder() {
     if (QB.qs[uid] && QB.qs[uid].kimlik === q.kimlik) delete QB.qs[uid]; qbQSaxla();      // yalnız göndərilən qaralama silinir (yenisi başlanıbsa toxunulmur)
     await qbYenileGozle();
     qbCiz();
+    if (SK.nov.length) skGonder(true);                                       // 0.3.34: sətirlər mərkəzə çatdı — gözləyən şəkillər getsin
     toast(`✔ Qəbul yazıldı: ${n} mal — sənəd gözləyir` + (yeni ? ` (${yeni} yeni mal — sənəd gələndə özü bağlanacaq)` : '') + (r.tekrar ? ' (təkrar göndəriş — ikinci qəbul yaranmadı)' : ''), 5);
   } catch (e) { qbQXeta(e.message); if (e.kod === 'AUTH') girisForm('Sessiya bitib — yenidən daxil olun (qaralama itmir).'); }
   finally { QB.gonderilir = false; const k2 = $('#qbQaral'); if (k2) k2.classList.remove('qbkilid'); const b2 = $('#qbGonder'); if (b2) b2.disabled = false; }
@@ -4351,6 +4362,7 @@ function qbFaktAc(g) {                                                       // 
     el('div', {class: 'alt', text: `Gələn ${say(g.gelib)}` + (g.geri > QB_EPS ? ` · satıcıya geri qaytarılıb ${say(g.geri)}` : '') + (g.sarf > QB_EPS ? ` · silinmə ilə çıxıb ${say(g.sarf)}` : '') + ` · qalan ${say(g.qalan)}`}),
     ...(g.bk ? [el('div', {class: 'alt', text: '▮ ' + g.bk})] : []), el('div', {class: 'alt', text: 'Anbar: ' + g.anbar.join(', ')})),
     el('div', {class: 'qeyd', text: 'Rəsmi qalığa daxil deyil. Sənəd (UyumSoft mədaxil faylı) yüklənəndə özü bağlanır; admin sətrə toxunub mövcud mala bağlaya bilər.'}),
+    skBolme({setirler: g.set.map(s => s.id).slice(0, 100), yaz: 'auto'}),
     el('div', {class: 'qegr', text: 'Qəbul sətirləri'}), ...setir));
 }
 function qbSetirKart(s) {
@@ -4398,7 +4410,7 @@ function qbSetirAc(s) {                                                      // 
       const n = ededOxu($('#qbQMiq').value); if (!isFinite(n) || n <= 0) { xeta.textContent = 'Düzəldilmiş miqdarı yazın.'; return; }
       await qbEmel({emr: 'qerar', id: s.id, qerar: 'duzelt', miq: n}); pdBagla(); toast('Qəbul miqdarı düzəldildi'); })})));
   if (admin && s.st === 'bagli') duymeler.push(el('div', {class: 'qeyd', text: 'Bağlı qəbulu ayırmaq üçün kompüterdəki proqramdan istifadə edin.'}));
-  pdAc(el('div', null, el('div', {class: 'kart'}, el('div', {class: 'ad', text: qbMalAdi(s)}), el('div', {class: 'cem'}, el('b', {text: say(s.miq)}), ' ' + (s.vh || '')), ...al), ...duymeler, xeta));
+  pdAc(el('div', null, el('div', {class: 'kart'}, el('div', {class: 'ad', text: qbMalAdi(s)}), el('div', {class: 'cem'}, el('b', {text: say(s.miq)}), ' ' + (s.vh || '')), ...al), skBolme({setirler: [s.id], yaz: 'auto'}), ...duymeler, xeta));
 }
 function qbMalBagla(s) {                                                     // admin: kodsuz sətri mövcud mala bağla (skan edilən barkod da həmin mala bağlanır)
   const ax = el('input', {id: 'qbMBAx', type: 'search', placeholder: 'Mövcud mal: adı və ya kodu', autocomplete: 'off'}), yer = el('div', {class: 'siy'}), xeta = el('div', {class: 'xeta'});
@@ -4467,13 +4479,145 @@ $('#yeniVerBtn').addEventListener('click', proqramiYenile);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - sonVerYoxla > 30 * 60000) versiyaYoxla(true); });
 setTimeout(() => versiyaYoxla(true), 4000);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// ---------------------------------------------------------------- mal şəkli (sql/054, telefon 0.3.34): bir mal kodu üçün ən çox 3 şəkil, məcburi deyil
+// Telefon şəkli özü kiçildir (uzun tərəf 720 px, JPEG ~60–90 KB + 160 px önbaxış), növbəyə qoyur və göndərir; internet yoxdursa və ya sətir hələ mərkəzə çatmayıbsa növbə özü təkrar cəhd edir.
+// Açarlar: k:<kod> (rəsmi kart), q:<Q-kod> (sayımda tapılan rəsmi olmayan mal), r:<sətrin kimlik-i> (kartı olmayan qəbul / sayım sətri) — mal kartla bağlananda mərkəz özü kartın şəklinə çevirir.
+// Şəkil heç vaxt əsas siyahıya / sinxrona qatılmır — yalnız kart açılanda sorulur. Mərkəzdə 054 yoxdursa bölmə görünmür (KOHNE).
+const SK_MAX = 3, SK_UZUN = 720, SK_HEDEF = 90000, SK_QEBUL = new Set(['LIMIT', 'YER', 'OLCU', 'FAYL', 'RIGHT', 'YOXDUR', 'ARG']);
+const SK = {hazir: null, yoxT: 0, nov: [], gonderilir: false, kes: new Map(), tam: new Map(), setir: new Map()};
+const skUid = () => (tkMe() || {}).id;
+const skNovSaxla = () => KV.set('sekilNov', SK.nov);
+const skKartAcar = kod => 'k:' + String(kod || '').trim().toLowerCase();
+async function skSix(file) {                                                // → {b64, thumb, w, h, z} | null (şəkil oxunmadı)
+  let bm;
+  try { bm = await createImageBitmap(file, {imageOrientation: 'from-image'}); } catch (e) { try { bm = await createImageBitmap(file); } catch (e2) { return null; } }
+  const cek = (en, q) => {
+    const k = Math.min(1, en / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(bm.width * k)); c.height = Math.max(1, Math.round(bm.height * k));
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bm, 0, 0, c.width, c.height);
+    return new Promise(r => c.toBlob(b => r(b ? {b, w: c.width, h: c.height} : null), 'image/jpeg', q));
+  };
+  try {
+    let en = SK_UZUN, q = 0.72, r = await cek(en, q);
+    for (let i = 0; r && r.b.size > SK_HEDEF && i < 6; i++) { if (q > 0.5) q = Math.round((q - 0.07) * 100) / 100; else en = Math.round(en * 0.85); r = await cek(en, q); }
+    const th = await cek(160, 0.6);
+    if (!r || !th || r.b.size < 200 || r.b.size > 280000) return null;
+    return {b64: await tkB64(r.b), thumb: await tkB64(th.b), w: r.w, h: r.h, z: r.b.size};
+  } finally { if (bm.close) bm.close(); }
+}
+function skGorunenYenile() { const k = document.querySelector('#skBolme'); if (k && k._yenile) k._yenile(); }
+async function skSiyahi(acarlar) {                                          // → siyahı | null (internet yoxdur / mərkəzdə 054 yoxdur)
+  if (!S.giris || !acarlar.length) return acarlar.length ? null : [];
+  if (SK.hazir === false && Date.now() - SK.yoxT < TK_KOHNE_GOZLE) return null;
+  const a = acarlar.slice(0, 12), ad = a.join('|');
+  try { const r = await api('api_sekil_siyahi', tok(), {acarlar: a}); SK.hazir = true; SK.kes.set(ad, r.s || []); return r.s || []; }
+  catch (e) { if (e.kod === 'KOHNE' || e.kod === 'RIGHT') { SK.hazir = false; SK.yoxT = Date.now(); return null; } return SK.kes.get(ad) || null; }
+}
+async function skSetirAcar(idler) {                                         // qəbul sətirlərinin şəkil açarları (başqa cihazda yaranan sətirlərin kimlik-ini telefon bilmir)
+  const yox = idler.filter(i => !SK.setir.has(i)).slice(0, 100);
+  if (yox.length && S.giris) {
+    try { const r = await api('api_sekil_setir', tok(), {ids: yox}); SK.hazir = true; for (const k in r.a || {}) SK.setir.set(+k, r.a[k]); }
+    catch (e) { if (e.kod === 'KOHNE' || e.kod === 'RIGHT') { SK.hazir = false; SK.yoxT = Date.now(); } }
+  }
+  return [...new Set(idler.map(i => SK.setir.get(i)).filter(Boolean))];
+}
+function skNovSil(acar) { const n = SK.nov.length; SK.nov = SK.nov.filter(x => x.acar !== acar); if (SK.nov.length !== n) skNovSaxla(); }
+async function skGonder(zorla) {                                            // növbədəki şəkilləri göndər; yalnız bu istifadəçinin şəkilləri
+  if (SK.gonderilir || !S.giris || navigator.onLine === false) return;
+  const uid = skUid(), indi = Date.now();
+  SK.nov = SK.nov.filter(x => indi - x.at < 3 * 86400000 || x.uid !== uid);             // 3 gündür sətri mərkəzə çatmayan şəkil atılır
+  const l = SK.nov.filter(x => x.uid === uid && (zorla || x.sonra <= indi));
+  if (!l.length) return;
+  SK.gonderilir = true; let deyisdi = false;
+  try {
+    for (const x of l) {
+      if (!SK.nov.includes(x)) continue;
+      try {
+        const p = {kimlik: x.id, acar: x.acar, b64: x.b64, w: x.w, h: x.h}; if (x.thumb) p.thumb = x.thumb;
+        await api('api_sekil_yukle', tok(), p);
+        SK.hazir = true; SK.nov = SK.nov.filter(z => z !== x); SK.kes.clear(); SK.setir.clear(); deyisdi = true;
+      } catch (e) {
+        if (e.kod === 'OFFLINE' || e.kod === 'AUTH') break;
+        if (e.kod === 'KOHNE') { SK.hazir = false; SK.yoxT = Date.now(); x.sonra = Date.now() + TK_KOHNE_GOZLE; continue; }
+        if (SK_QEBUL.has(e.kod)) { SK.nov = SK.nov.filter(z => z !== x); deyisdi = true; toast('✘ Şəkil yazılmadı: ' + e.message, 6); continue; }
+        x.say = (x.say || 0) + 1; x.sonra = Date.now() + Math.min(600000, 30000 * 2 ** Math.min(x.say, 5));         // SETIR (sətir hələ çatmayıb) və ya keçici xəta — sonra yenə
+      }
+    }
+  } finally { SK.gonderilir = false; }
+  if (deyisdi) { await skNovSaxla(); skGorunenYenile(); }
+}
+async function skAc(s) {                                                    // tam ölçülü şəkil (yalnız toxunanda gətirilir)
+  try {
+    let url = SK.tam.get(s.id);
+    if (!url) {
+      toast('Yüklənir…', 20); const r = await api('api_sekil_oxu', tok(), s.id); $('#toast').hidden = true;
+      url = 'data:image/jpeg;base64,' + r.b64; SK.tam.set(s.id, url); if (SK.tam.size > 8) SK.tam.delete(SK.tam.keys().next().value);
+    }
+    const o = el('div', {class: 'sorgu skbig', onclick: () => o.remove()}, el('div', null, el('img', {src: url, alt: 'Malın şəkli'}),
+      el('div', {class: 'alt', text: [s.ad, s.at ? vaxtQisa(s.at.replace(' ', 'T')) : '', s.z ? tkOlcu(s.z) : ''].filter(Boolean).join(' · ')}),
+      el('button', {class: 'b', type: 'button', text: 'Bağla'})));
+    document.body.append(o);
+  } catch (e) { $('#toast').hidden = true; toast(e.message || String(e), 4); }
+}
+// bölmə: o = {acarlar: [açarlar], setirler: [qəbul sətri id-ləri], yaz: açar | 'auto' (setirlərin ilk açarı) | null (yalnız baxış)}
+function skBolme(o) {
+  const kok = el('div', {class: 'kart skb', id: 'skBolme', hidden: SK.hazir === false}), qeyd = el('div', {class: 'qeyd'}), sira = el('div', {class: 'skr'});
+  const fayl = el('input', {type: 'file', accept: 'image/*', hidden: true, id: 'skFayl'});
+  let acarlar = (o.acarlar || []).slice(), yazA = o.yaz && o.yaz !== 'auto' ? o.yaz : null, list = [], hazir = !(o.setirler && o.setirler.length), sonYok = false;
+  const novBu = () => SK.nov.filter(x => x.uid === skUid() && (acarlar.includes(x.acar) || x.acar === yazA));
+  const render = () => {
+    const nov = novBu(), n = list.length + nov.length, yaza = !!yazA && n < SK_MAX;
+    kok.hidden = SK.hazir === false && !nov.length;
+    const bas = el('div', {class: 'skb-bas'}, el('b', {text: '📷 Malın şəkli'}), el('span', {class: 'alt', text: ` ${n} / ${SK_MAX} · istəyə bağlı`}));
+    const th = [];
+    for (const s of list) {
+      const im = s.t ? el('img', {src: 'data:image/jpeg;base64,' + s.t, alt: 'şəkil', onclick: () => skAc(s)}) : el('div', {class: 'skph', text: '🖼', onclick: () => skAc(s)});
+      th.push(el('div', {class: 'skth'}, im, s.sil ? el('button', {class: 'skx', type: 'button', text: '×', 'aria-label': 'Şəkli sil', onclick: async () => {
+        if (!await sorus('Bu şəkil silinsin?', 'Sil', 'Ləğv')) return;
+        try { await api('api_sekil_sil', tok(), s.id); SK.kes.clear(); toast('Şəkil silindi'); yenile(); } catch (e) { toast(e.message || String(e), 4); } }}) : null,
+        el('span', {class: 'skz', text: s.z ? tkOlcu(s.z) : ''})));
+    }
+    for (const x of nov) th.push(el('div', {class: 'skth nov'}, el('img', {src: 'data:image/jpeg;base64,' + x.thumb, alt: 'göndərilir'}),
+      el('button', {class: 'skx', type: 'button', text: '×', 'aria-label': 'Göndərməyi ləğv et', onclick: () => { SK.nov = SK.nov.filter(z => z !== x); skNovSaxla(); render(); }}),
+      el('span', {class: 'skz', text: '⏳ ' + tkOlcu(x.z)})));
+    if (yaza) th.push(el('button', {class: 'skadd', type: 'button', id: 'skElave', text: '＋ Əlavə et', onclick: () => fayl.click()}));
+    sira.replaceChildren(...th);
+    qeyd.textContent = !yazA ? 'Şəkil əlavə etmək üçün mal kartını və ya qəbul sətrini açın.' : n >= SK_MAX ? 'Bu mal üçün 3 şəkil var — yenisi üçün əvvəl birini silin.'
+      : 'Şəkil avtomatik kiçildilir (təxminən 60 KB). Bir mal kodu üçün ən çox 3 şəkil — bu mala bütün qəbullarda eyni şəkillər görünür.';
+    kok.replaceChildren(bas, sira, qeyd, fayl);
+  };
+  const yenile = async () => {
+    if (o.setirler && o.setirler.length) { const a = await skSetirAcar(o.setirler); acarlar = [...new Set([...(o.acarlar || []), ...a])]; if (o.yaz === 'auto') yazA = a[0] || null; hazir = true; }
+    if (!kok.isConnected) return;
+    const l = await skSiyahi(acarlar);
+    if (!kok.isConnected) return;
+    if (l) list = l; sonYok = !l; render();
+  };
+  fayl.addEventListener('change', async () => {
+    const f = fayl.files && fayl.files[0]; fayl.value = '';
+    if (!f || !yazA) return;
+    if (!S.giris) { toast('Əvvəlcə daxil olun (Ayarlar)'); return; }
+    toast('Şəkil hazırlanır…', 10);
+    const r = await skSix(f).catch(() => null);
+    $('#toast').hidden = true;
+    if (!r) { toast('Şəkil oxunmadı — başqa şəkil seçin', 4); return; }
+    SK.nov.push({id: yeniUuid(), uid: skUid(), acar: yazA, b64: r.b64, thumb: r.thumb, w: r.w, h: r.h, z: r.z, at: Date.now(), sonra: 0, say: 0});
+    await skNovSaxla(); render(); skGonder(true);
+  });
+  kok._yenile = yenile; render(); setTimeout(yenile, 0);
+  return kok;
+}
+setInterval(() => { if (SK.nov.length && !document.hidden) skGonder(); }, 20000);
+window.addEventListener('online', () => { if (SK.nov.length) skGonder(true); });
+
 (async () => {
   try { await yukle(); } catch (e) { toast('Yaddaş oxunmadı: ' + (e.message || e), 5); }
   const q = qosOxu(location.hash);                                        // proqramın QR kodu telefonun öz kamerası ilə açılıbsa
   if (q) history.replaceState(null, '', location.pathname + location.search);
   ciz();
   if (q) await qosQebul(q); else if (S.giris) yenile(true);
-  if (navigator.onLine !== false) setTimeout(() => skanerYoxla().catch(() => {}), 1500);       // kitabxana oflayn üçün əvvəlcədən keşlənsin
+  if (navigator.onLine !== false) setTimeout(() => skanerYoxla().catch(() => {}), 1500);
+  if (SK.nov.length) setTimeout(() => skGonder(true), 4000);                                   // 0.3.34: göndərilməmiş mal şəkilləri       // kitabxana oflayn üçün əvvəlcədən keşlənsin
 })();
 </script>
 </body>
