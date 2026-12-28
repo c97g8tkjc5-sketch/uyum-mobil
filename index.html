@@ -200,7 +200,7 @@ nav.sx button { font-size: 11px; letter-spacing: -.2px; } nav.sx i { right: 0; }
 <datalist id="dlTey"></datalist><datalist id="dlKont"></datalist>
 <script>
 'use strict';
-const SURUM = '0.3.32 · 28.12.2026';
+const SURUM = '0.3.33 · 28.12.2026';
 const LIB = 'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.3/dist/iife/ponyfill.min.js';
 const FORMATLAR = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code', 'data_matrix'];
 const NOV_AD = {MEDAXIL: 'Mədaxil', MEXARIC: 'Çıxış'};
@@ -4218,7 +4218,7 @@ function qbSetirForm(m, barkod, i) {                                         // 
     const n = ededOxu(miq.value);
     if (!miq.value.trim() || !isFinite(n) || n <= 0 || n > 1e7) { xeta.textContent = 'Miqdarı yazın (0-dan böyük).'; miq.focus(); return; }
     const s = {kimlik: x ? x.kimlik : yeniUuid(), kod, ad, barkod: x ? x.barkod : (barkod || ''), miq: n, vahid, wh: +wh.value};
-    const dg = da.value.trim().replace(/\s+/g, ' '); if (dg) s.da = dg;                       // 051: sənədə bağlananda malın «Faktiki ad» xanasına yazılır (xana boşdursa)
+    const dg = da.value.trim().replace(/\s+/g, ' '); if (dg) s.da = dg;                       // 053: qəbul göndəriləndə malın «Faktiki ad» xanasına dərhal yazılır (xana boşdursa)
     QB.sonWh = s.wh;
     if (i >= 0) q.setir[i] = s; else q.setir.push(s);
     qbQSaxla(); pdBagla(); qbSetirlerCiz();
@@ -4228,7 +4228,7 @@ function qbSetirForm(m, barkod, i) {                                         // 
       barkod || (x && x.barkod) ? el('div', {class: 'alt', text: '▮ ' + (barkod || x.barkod)}) : null),
     (barkod && barkodEmsal(barkod) !== 1) ? el('div', {class: 'qeyd', id: 'qbQutu', text: `Bu qutu barkodudur: 1 qutu = ${say(barkodEmsal(barkod))} ${vahid || 'vahid'}. Miqdarı ${vahid || 'vahid'} ilə yazın (qutu sayı × ${say(barkodEmsal(barkod))}).`}) : null,
     el('label', {class: 'sahe'}, 'Gələn miqdar' + (vahid ? ` (${vahid})` : ''), miq), el('label', {class: 'sahe'}, 'Hansı anbara gəlib', wh),
-    el('label', {class: 'sahe'}, 'Doğru ad (istəyə bağlı)', da), el('div', {class: 'qeyd', text: 'Sistemdəki ad natamam və ya yanlışdırsa, düzgün adı yazın — sənəd gələndə malın «Faktiki ad» xanasına yazılacaq.'}), xeta,
+    el('label', {class: 'sahe'}, 'Doğru ad (istəyə bağlı)', da), el('div', {class: 'qeyd', text: 'Sistemdəki ad natamam və ya yanlışdırsa, düzgün adı yazın — qəbul göndəriləndə malın «Faktiki ad» xanasına yazılacaq (xana boşdursa). Eyni mal yenə qəbul olunanda bağlı ad özü görünəcək.'}), xeta,
     el('div', {class: 'row'}, i >= 0 ? el('button', {class: 'b', type: 'button', id: 'qbFSil', text: 'Sətri sil', onclick: () => { q.setir.splice(i, 1); qbQSaxla(); pdBagla(); qbSetirlerCiz(); }}) : null,
       el('button', {class: 'b esas', type: 'button', id: 'qbFYaz', text: i >= 0 ? 'Yadda saxla' : 'Əlavə et', onclick: yaz}))));
   setTimeout(() => miq.focus(), 60);
