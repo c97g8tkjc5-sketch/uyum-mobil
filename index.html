@@ -4047,7 +4047,7 @@ let qbSaxT = 0, qbTik = 0;
 function qbSaxla() { clearTimeout(qbSaxT); qbSaxT = setTimeout(() => KV.set('qebul', {uid: QB.uid, hazir: QB.hazir === true, rev: QB.rev, anbar: QB.anbar, sat: QB.sat, sb: QB.sb === true, set: QB.set, bas: QB.bas}), 300); }
 const qbQSaxla = () => KV.set('qebulQ', QB.qs);                              // qaralamalar istifadəçi id-sinə görə (başqası öz qaralamasını əzmir)
 function qbYukle(d) { if (d && d.uid) { QB.uid = d.uid; QB.hazir = d.hazir === true ? true : null; QB.rev = d.rev || 0; QB.anbar = d.anbar || []; QB.sat = d.sat || []; QB.sb = d.sb === true; QB.set = d.set || []; QB.bas = d.bas || []; } }
-function qbSifirla() { QB.hazir = null; QB.uid = null; QB.rev = 0; QB.anbar = []; QB.sat = []; QB.sb = false; QB.set = []; QB.bas = []; QB.oflayn = false; QB.sonWh = null; }
+function qbSifirla() { QB.fq = ''; QB.suz = 'aciq'; const fx = document.getElementById('qbFAx'); if (fx) fx.value = ''; QB.hazir = null; QB.uid = null; QB.rev = 0; QB.anbar = []; QB.sat = []; QB.sb = false; QB.set = []; QB.bas = []; QB.oflayn = false; QB.sonWh = null; }
 const qbAdmin = () => tkMe().role === 'admin';
 const qbYazar = () => QB.anbar.filter(a => a[3]);
 const qbAnbarKod = id => { const a = QB.anbar.find(x => x[0] === id); return a ? a[1] : '?'; };
@@ -4119,10 +4119,10 @@ function qbIskelet() {
 function qbCiz(yalnizSiyahi) {
   qbIskelet();
   const durum = $('#qbDurum');
-  if (!S.giris) { durum.textContent = 'Əvvəlcə daxil olun (Ayarlar).'; $('#qbQaral').replaceChildren(); $('#qbSuz').replaceChildren(); $('#qbSiy').replaceChildren(); return; }
+  if (!S.giris) { durum.textContent = 'Əvvəlcə daxil olun (Ayarlar).'; $('#qbQaral').replaceChildren(); $('#qbSuz').replaceChildren(); $('#qbFAx').hidden = true; $('#qbSiy').replaceChildren(); return; }
   if (QB.hazir !== true || QB.uid !== tkMe().id) {
     durum.textContent = (QB.hazir === false && QB.uid === tkMe().id) ? 'Mal qəbulu mərkəzdə hələ qoşulmayıb (administratora deyin).' : 'Yüklənir…';
-    $('#qbQaral').replaceChildren(); $('#qbSuz').replaceChildren(); $('#qbSiy').replaceChildren(); return;
+    $('#qbQaral').replaceChildren(); $('#qbSuz').replaceChildren(); $('#qbFAx').hidden = true; $('#qbSiy').replaceChildren(); return;
   }
   const say0 = QB.set.filter(s => s.st === 'gozleyir' && !qbTamGeri(s)).length;
   durum.textContent = (QB.oflayn ? 'İnternet yoxdur — son yüklənən məlumat. ' : '') + (say0 ? `${say0} mal sənəd gözləyir.` : 'Sənəd gözləyən mal yoxdur.') +
