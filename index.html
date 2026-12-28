@@ -4376,6 +4376,7 @@ function qbSetirAc(s) {                                                      // 
   if (s.bk) al.push(el('div', {class: 'alt', text: '▮ ' + s.bk}));
   if (qbSenedsiz(s) && (qbGeri(s) > QB_EPS || qbSarf(s) > QB_EPS)) al.push(el('div', {class: 'qeyd', text: `Qalan ${say(qbQalan(s))} ${s.vh || ''} — ${qbIzah(s)}`.trim()}));
   if (s.da) al.push(el('div', {class: 'alt', text: 'Doğru ad: ' + s.da}));
+  else if (s.kod && s.kad) al.push(el('div', {class: 'alt', text: 'Malın «Faktiki ad»ı: ' + s.kad}));                       // 053: kartın bağlı adı (eyni mal əvvəl də belə adla qəbul olunub) — sətrin öz yazısı deyil
   if (s.st === 'mal_yox') al.push(el('div', {class: 'qeyd', text: 'Bu mal sistemdə yoxdur. Sənəd (UyumSoft mədaxil faylı) yüklənəndə eyni anbar, miqdar, satıcı və oxşar ad olanda özü həmin sənədə bağlanacaq.'}));
   if (s.sn) al.push(el('div', {class: 'alt', text: `Sənəd: ${s.sn}${s.sg ? ' · ' + tarixAz(s.sg) : ''}${s.sm != null ? ' · sənəddə ' + say(s.sm) : ''}`}));
   if (s.st === 'ferq' || s.qr) al.push(el('div', {class: 'qeyd', text: `Qəbul: ${say(s.miq)} ${s.vh || ''} · sənəd: ${s.sm != null ? say(s.sm) : '—'}` + (s.qr ? ` · ${QB_QERAR[s.qr] || s.qr}${s.qk ? ' (' + s.qk + ')' : ''}` : '')}));
